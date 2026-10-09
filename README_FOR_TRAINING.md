@@ -52,19 +52,15 @@ huggingface-cli download Maincode/matilda-jev-v1 --local-dir ./models/matilda-je
 
 ## 2. 配置 Token
 
-### 2.1 Wandb（训练曲线）
+**Token（github / hf / wandb）不在这里** —— 它们在独立的交接文档里直接发给训练方，不进 GitHub 仓库。
+训练方拿到交接文档后，按里面的 token 设置环境变量：
+
 ```bash
-export WANDB_API_KEY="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"
+export WANDB_API_KEY="<见交接文档>"
 export WANDB_BASE_URL="https://forge.coreweave.com"
 export WANDB_ENTITY="zhy1780"
 export WANDB_PROJECT="jevbot-training"
-```
-
-**查看训练曲线**：https://forge.coreweave.com/zhy1780/jevbot-training
-
-### 2.2 HuggingFace（模型备份）
-```bash
-export HF_TOKEN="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"
+export HF_TOKEN="<见交接文档>"
 export HF_REPO="KagUYa66/JB1"
 ```
 
