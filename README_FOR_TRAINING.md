@@ -33,6 +33,21 @@ huggingface-cli download Maincode/matilda-jev-v1 --local-dir ./models/matilda-je
 
 模型大小：**52GB BF16 权重**，需要多卡或 A100 80GB。
 
+### 1.4 ⚠️ AMD MI325X（ROCm）环境注意事项 —— 必读
+
+`requirements.txt` 是 **NVIDIA CUDA 版**（在 5090 上验证过），**不能直接在 AMD MI325X 上用**。
+8×MI325X 是 ROCm 环境（gfx942），需要重配以下依赖：
+
+| 依赖 | CUDA 版（requirements.txt） | AMD ROCm 需要改成 |
+|---|---|---|
+| torch | 2.14.0（CUDA） | **ROCm 版 torch 2.10~2.11**，用 `pip install torch --index-url https://download.pytorch.org/whl/rocm7.2` |
+| flash-linear-attention | 0.5.2（CUDA Triton） | **ROCm 不兼容**，换 ROCm 版或禁用改用 sdpa attention |
+| transformers | 5.17.0 | 依赖 torch 2.14，**需降级**到能配 ROCm torch 2.10/2.11 的版本 |
+| DeepSpeed | （未写） | 装 **ROCm 版** DeepSpeed |
+
+这些版本组合**没在 AMD 真机上验证过**，需要"那边"的 coding agent 在 MI325X 上重配。
+`jev_train.py` 的训练逻辑（损失、数据、循环）与硬件无关，可以直接用；卡的只是上面的依赖版本。
+
 ---
 
 ## 2. 配置 Token

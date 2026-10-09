@@ -1,4 +1,7 @@
-# JevBot training - Python 3.12.3, CUDA 12.8
+# JevBot training - Python 3.12.3
+# ⚠️ 这是 NVIDIA CUDA 版（在 5090 上验证过）。
+# ⚠️ 8×AMD MI325X（ROCm）不能用这个文件，需按 README 1.4 节重配：
+#    torch 换 ROCm 版 2.10~2.11，flash-linear-attention 换 ROCm 版或禁用，transformers 降级，DeepSpeed 装 ROCm 版。
 transformers==5.17.0
 flash-linear-attention==0.5.2
 safetensors==0.8.0
@@ -11,3 +14,4 @@ uvicorn==0.52.4
 httpx==0.28.1
 wandb
 huggingface_hub
+# deepspeed: 多卡 ZeRO-3 训练需要。NVIDIA 用 `pip install deepspeed`；AMD ROCm 需装 ROCm 版。
