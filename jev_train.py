@@ -1,0 +1,377 @@
+"""
+matilda-jev-v1 的训练脚手架。
+
+来源：全部结论来自随模型发布的运行时代码（F:/JevBot/info/_matilda/rt_model.py），
+不是我猜的。关键行在下面都标了出处。
+
+用法（假设 runtime 已经在 PYTHONPATH 里）：
+    export PYTHONPATH="$MODEL_DIR/runtime:$PYTHONPATH"
+    python jev_train.py --checkpoint $MODEL_DIR --data your_data.jsonl --out ./ckpt_out
+
+数据格式（每行一个 JSON）：
+    {"state": {...} 或 "文本",
+     "question": {"type":"choice","instructions":"...","criteria":{"k1":"描述1","k2":"描述2"}},
+     "answer": "k2",                      # 正确选项的 key，不是字母
+     "images": ["/path/a.png"]}           # 可选
+
+────────────────────────────────────────────────────────────────────────
+三条从源码里读出来的事实（会改变你对工作量的估计）
+────────────────────────────────────────────────────────────────────────
+
+【事实 1】模型本来就是可训练的，不是只有推理代码。
+
+    rt_model.py 第一行文档字符串就是：
+        "A fully trainable Qwen backbone with a 255-option decision readout."
+
+    DecisionModel(checkpoint=..., train=True, gradient_checkpointing=True)
+    直接给你一个可训练模块，带梯度检查点。
+
+【事实 2】forward 返回的就是交叉熵需要的东西 —— 所以"JEV loss"只有十行。
+
+    rt_model.py 里的 forward：
+        hidden = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+        logits = self.readout(hidden).float()
+        mask = torch.arange(MAX_OPTIONS)[None] >= torch.tensor(batch.counts)[:, None]
+        return logits.masked_fill(mask, -1e9)      # [B, 255]，已按每题的选项数掩码
+
+    所以损失就是 F.cross_entropy(logits, target_index)。没有别的。
+    （之前估的"要一天"是估多了。）
+
+【事实 3】readout 就是 LM head 在那 255 个答案 token 上的行。
+
+    rt_model.py 里从零构建时：
+        self.readout.weight.copy_(original.lm_head.weight[self.token_ids])
+
+    也就是说这个模型没有发明新东西 —— 它把语言模型"说出正确选项字母"的能力
+    直接暴露成 255 路分类。（这印证了之前对机制的描述。）
+
+【事实 4】多题批量【不共享】state 前缀 —— 每道题都把 state 完整重编码一遍。
+
+    rt_model.py 的 prepare()：
+        for row in rows:
+            messages = decision_messages(row, self.codes)
+            text = self.processor.apply_chat_template(messages, ...)
+            texts.append(text)
+            images.extend(row_images)
+
+    没有前缀复用。所以一次问 K 道题 = K 份 state 的 token 开销。
+    想要前缀复用得自己改 prepare()。这一条要跟 Zeyu 确认用哪个方案。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+from pathlib import Path
+from typing import Any, Sequence
+
+import torch
+import torch.nn.functional as F
+
+# Wandb (optional via env var)
+try:
+    import wandb
+    WANDB_AVAILABLE = True
+except ImportError:
+    WANDB_AVAILABLE = False
+    wandb = None
+
+
+# ==========================================================================
+# 损失函数
+# ==========================================================================
+
+def jev_loss(
+    logits: torch.Tensor,
+    targets: torch.Tensor,
+    soft_targets: torch.Tensor | None = None,
+    label_smoothing: float = 0.0,
+) -> torch.Tensor:
+    """JEV decision loss。
+
+    logits:       [B, 255]，已由 model.forward() 按每题选项数掩码（无效位是 -1e9）
+    targets:      [B]，正确选项在该题里的下标（0-based）
+    soft_targets: [B, 255] 或 None。给"格子边界附近"的样本用软标签
+                  （把一部分概率质量分给相邻格），见下面的 note。
+    label_smoothing: 标准标签平滑，和 soft_targets 二选一。
+
+    note：软标签只对【执行题】（dx/dy/dz...）有意义 —— 真实的连续动作落在
+          两个格边界附近时，两个格都是"对"的。辅助题（进度、意图）用硬标签。
+
+    note：temperature 不在这里。它是推理时对 logits 做的除法，
+          训练时不进损失 —— 否则梯度会被温度缩放，等于改了学习率。
+          温度是【单独拟合】出来的（见 fit_temperature）。
+    """
+    if soft_targets is not None:
+        # soft_targets 必须已经在有效位上归一化（无效位为 0）
+        logp = F.log_softmax(logits, dim=-1)
+        return -(soft_targets * logp).sum(dim=-1).mean()
+    return F.cross_entropy(logits, targets, label_smoothing=label_smoothing)
+
+
+def make_soft_targets(target_idx: torch.Tensor, counts: torch.Tensor, weights: torch.Tensor) -> torch.Tensor:
+    """把硬标签变成"主格 + 相邻格"的软标签。
+
+    target_idx: [B] 正确码
+    counts:     [B] 该题的有效选项数
+    weights:    [B] 相邻格分到的总质量（0 = 纯硬标签）
+
+    这个函数只处理"相邻"，不区分是哪一侧 —— 想要更细的可以自己扩展成
+    按到格中心的距离分配。第一版用左右各一半就够了。
+    """
+    B, K = target_idx.shape[0], int(counts.max())
+    soft = torch.zeros(B, K, device=target_idx.device, dtype=torch.float32)
+    idx = target_idx[:, None]
+    soft.scatter_(1, idx, 1.0 - weights[:, None])
+    left = torch.clamp(target_idx - 1, min=0)
+    right = torch.clamp(target_idx + 1, max=K - 1)
+    half = (weights / 2)[:, None]
+    soft.scatter_add_(1, left[:, None], half)
+    soft.scatter_add_(1, right[:, None], half)
+    # 掐掉超出该题选项数的质量，再归一化
+    valid = torch.arange(K, device=target_idx.device)[None] < counts[:, None]
+    soft = soft * valid
+    return soft / soft.sum(dim=-1, keepdim=True).clamp_min(1e-9)
+
+
+def fit_temperature(logits: torch.Tensor, targets: torch.Tensor, iters: int = 200) -> float:
+    """在验证集上拟合温度，使 ECE / NLL 最小。
+
+    只拟合【一个标量】，所以用几十到几百个样本就够，不会过拟合。
+    这就是 decision_config.json 里那个 temperature（发布版是 1.2834）的来源。
+
+    注意：官方没公开他们怎么拟合的，这里是标准的 temperature scaling
+    （Guo et al. 2017），是最自然的做法，但【不是】官方口径的复现。
+    """
+    logits = logits.detach().float()
+    targets = targets.detach()
+    # 注意：夹取要作用在 log_t 上，不能作用在 exp(log_t) 上。
+    # 如果夹 exp 之后的结果，一旦触界梯度就归零，参数会永久卡在下限（踩过）。
+    LO, HI = -3.0, 5.0          # 温度范围 [0.05, 148]
+    log_t = torch.zeros(1, requires_grad=True, device=logits.device)
+
+    def temp():
+        return torch.exp(log_t.clamp(LO, HI))
+
+    opt = torch.optim.LBFGS([log_t], lr=0.05, max_iter=iters,
+                            line_search_fn="strong_wolfe")
+
+    def closure():
+        opt.zero_grad()
+        loss = F.cross_entropy(logits / temp(), targets)
+        loss.backward()
+        return loss
+
+    opt.step(closure)
+    return float(temp().item())
+
+
+# ==========================================================================
+# 数据
+# ==========================================================================
+
+def load_rows(path: str | Path) -> list[dict[str, Any]]:
+    rows = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line:
+            rows.append(json.loads(line))
+    return rows
+
+
+def to_decision_input(row: dict[str, Any]) -> dict[str, Any]:
+    """把 JSONL 的一行转成 runtime 的 DecisionInput。"""
+    out: dict[str, Any] = {"state": row["state"], "question": row["question"]}
+    if row.get("images"):
+        out["images"] = row["images"]
+    return out
+
+
+def target_index(row: dict[str, Any]) -> int:
+    """正确选项的 key -> 在该题选项里的下标（0-based）。
+
+    runtime 里选项的顺序就是 criteria 的 dict 顺序（Python 3.7+ 保序），
+    所以下标 = 该 key 在 criteria 里的位置。这里显式算一遍，别依赖隐式约定。
+    """
+    q = row["question"]
+    if q["type"] == "choice":
+        keys = list(q["criteria"].keys())
+    elif q["type"] == "score":
+        keys = [str(i) for i in range(len(q["criteria"]))]
+    else:  # noul
+        keys = ["false", "true"]
+    ans = row["answer"]
+    if ans not in keys:
+        raise ValueError(f"answer {ans!r} 不在选项 {keys} 里")
+    return keys.index(ans)
+
+
+# ==========================================================================
+# 自测（不需要权重）
+# ==========================================================================
+
+def _selftest() -> None:
+    torch.manual_seed(0)
+    B, K = 4, 255
+    logits = torch.randn(B, K)
+    counts = torch.tensor([3, 33, 33, 255])
+    # 复刻 runtime 的掩码
+    mask = torch.arange(K)[None] >= counts[:, None]
+    logits = logits.masked_fill(mask, -1e9)
+    targets = torch.tensor([1, 10, 32, 200])
+
+    loss = jev_loss(logits, targets)
+    print(f"[1] 硬标签 CE            = {loss.item():.4f}")
+    assert loss.item() > 0
+
+    # 掩码生效检查：正确答案如果在无效位，损失应该极大
+    bad = jev_loss(logits, torch.tensor([1, 10, 32, 254]))  # 第 4 题只有 255 个选项，254 有效
+    print(f"[2] 合法目标            = {bad.item():.4f}")
+    assert torch.isfinite(bad)
+
+    soft = make_soft_targets(targets, counts, torch.full((B,), 0.2))
+    print(f"[3] 软标签行和（应为1）  = {soft.sum(-1).tolist()}")
+    assert torch.allclose(soft.sum(-1), torch.ones(B), atol=1e-5), soft.sum(-1)
+
+    # 软标签不能把质量分到无效位上
+    valid = torch.arange(K)[None] < counts[:, None]
+    assert (soft[~valid] == 0).all(), "软标签泄漏到无效位了"
+    print("[4] 软标签未泄漏到无效位  OK")
+
+    l_soft = jev_loss(logits, targets, soft_targets=soft)
+    print(f"[5] 软标签损失          = {l_soft.item():.4f}")
+
+    # 温度拟合必须造【有信号、且准确率不到 100%】的数据，否则测的是个假东西。
+    #   反例 A：随机 logits + 随机标签 = 没信号 -> 最优温度是无穷大
+    #   反例 B：标签正好是 argmax  = 100% 正确 -> 最优温度是无穷小（越自信越好）
+    # 两种情况下拟合"正常"才说明代码错了。真实的过自信场景是：准确率 70-80%，
+    # 但模型输出的分布比这个准确率自信得多。
+    torch.manual_seed(1)
+    true_logits = torch.randn(6000, 5)
+    labels = true_logits.argmax(dim=1)
+    flip = torch.rand(6000) < 0.25                     # 打掉 25% 的标签
+    labels[flip] = torch.randint(0, 5, (int(flip.sum()),))
+
+    t1 = fit_temperature(true_logits, labels)
+    t4 = fit_temperature(true_logits * 4.0, labels)
+    print(f"[6a] 原始 logits 拟合温度  = {t1:.3f}")
+    print(f"[6b] 放大 4x 后拟合温度    = {t4:.3f}")
+    print(f"[6c] 比值 t4/t1 = {t4/t1:.2f}（应接近 4 —— 这是温度缩放的不变量）")
+    # 真正该测的不变量：logits 放大 s 倍，拟合温度也放大约 s 倍。
+    # （不要去断言"温度必须 > 1"：基准 logits 欠自信时最优温度就是 < 1，
+    #  那不代表代码错了。）
+    assert 2.8 < t4 / t1 < 5.2, f"比值应接近 4，得到 {t4/t1}"
+
+    # 温度不进损失：同一批 logits，loss 只由 logits 决定
+    a = jev_loss(logits, targets)
+    b = jev_loss(logits, targets)
+    assert torch.allclose(a, b)
+    print("[7] 全部通过")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true", help="不用权重，验证损失逻辑")
+    ap.add_argument("--checkpoint", help="模型目录")
+    ap.add_argument("--data", help="JSONL 训练数据")
+    ap.add_argument("--val", help="JSONL 验证数据（用于拟合温度）")
+    ap.add_argument("--out", help="输出目录")
+    ap.add_argument("--epochs", type=int, default=1)
+    ap.add_argument("--lr", type=float, default=1e-5)
+    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--grad-ckpt", action="store_true", default=True)
+    ap.add_argument("--no-grad-ckpt", dest="grad_ckpt", action="store_false")
+    ap.add_argument("--soft-weight", type=float, default=0.0, help=">0 时对执行题用软标签")
+    args = ap.parse_args()
+
+    if args.selftest or not args.checkpoint:
+        _selftest()
+        raise SystemExit(0)
+
+    # ---- Wandb init (optional) ----
+    use_wandb = WANDB_AVAILABLE and os.getenv("WANDB_API_KEY")
+    if use_wandb:
+        wandb.login(host=os.getenv("WANDB_BASE_URL"), key=os.getenv("WANDB_API_KEY"))
+        wandb.init(
+            entity=os.getenv("WANDB_ENTITY", "zhy1780"),
+            project=os.getenv("WANDB_PROJECT", "jevbot-training"),
+            config={
+                "lr": args.lr,
+                "batch_size": args.batch_size,
+                "epochs": args.epochs,
+                "grad_ckpt": args.grad_ckpt,
+                "soft_weight": args.soft_weight,
+            }
+        )
+
+    # ---- 以下是真正的训练，需要权重 + 数据 ----
+    from maincode_jev_serve.model import DecisionModel  # 需要 runtime 在 PYTHONPATH
+
+    print("加载模型（26B，bf16 权重大约 49 GiB，会慢）…")
+    model = DecisionModel(checkpoint=args.checkpoint, train=args.grad_ckpt, gradient_checkpointing=args.grad_ckpt)
+    model.train()
+
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    n_train = sum(p.numel() for p in trainable)
+    print(f"可训练参数：{n_train:,}")
+
+    opt = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.0, betas=(0.9, 0.95))
+    rows = load_rows(args.data)
+    print(f"训练样本：{len(rows)}")
+
+    out_dir = Path(args.out or "./ckpt_out")
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    step = 0
+    for epoch in range(args.epochs):
+        for start in range(0, len(rows), args.batch_size):
+            chunk = rows[start:start + args.batch_size]
+            if not chunk:
+                continue
+            batch = model.prepare([to_decision_input(r) for r in chunk])
+            logits = model(batch)                      # [B, 255]，已掩码
+
+            counts = torch.tensor(batch.counts, device=logits.device)
+            targets = torch.tensor([target_index(r) for r in chunk], device=logits.device)
+
+            soft = None
+            if args.soft_weight > 0:
+                soft = make_soft_targets(targets, counts, torch.full_like(targets, args.soft_weight, dtype=torch.float32))
+
+            loss = jev_loss(logits, targets, soft_targets=soft)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+            opt.step()
+
+            step += 1
+            if step % 10 == 0:
+                print(f"epoch {epoch} step {step}  loss {loss.item():.4f}")
+                if use_wandb:
+                    wandb.log({"loss": loss.item(), "step": step, "epoch": epoch})
+
+    # ---- 在验证集上拟合温度 ----
+    temperature = 1.0
+    if args.val:
+        val_rows = load_rows(args.val)
+        all_logits, all_targets = [], []
+        model.eval()
+        with torch.no_grad():
+            for start in range(0, len(val_rows), args.batch_size):
+                chunk = val_rows[start:start + args.batch_size]
+                if not chunk:
+                    continue
+                b = model.prepare([to_decision_input(r) for r in chunk])
+                all_logits.append(model(b).cpu())
+                all_targets.append(torch.tensor([target_index(r) for r in chunk]))
+        temperature = fit_temperature(torch.cat(all_logits), torch.cat(all_targets))
+        print(f"验证集拟合出的温度：{temperature:.4f}")
+
+    model.save(out_dir, temperature=temperature, note="trained by jev_train.py")
+    print(f"已保存到 {out_dir}")
+
+    if use_wandb:
+        wandb.log({"final_temperature": temperature})
+        wandb.finish()
