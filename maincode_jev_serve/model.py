@@ -137,7 +137,7 @@ class DecisionModel(torch.nn.Module):
     def __init__(
         self, checkpoint: str | Path | None = None, train: bool = False, device: str | None = None,
         *, base_model: str | Path = BASE_MODEL, gradient_checkpointing: bool = False,
-        cpu_threads: int = 8, dtype: torch.dtype | None = None,
+        cpu_threads: int = 8, dtype: torch.dtype | None = None, defer_device: bool = False,
     ) -> None:
         super().__init__()
         torch.set_num_threads(cpu_threads)
@@ -178,7 +178,9 @@ class DecisionModel(torch.nn.Module):
         self.requires_grad_(train)
         if train and gradient_checkpointing:
             self.backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-        self.to(self.device_name)
+        # defer_device=True 时由 DeepSpeed ZeRO-3 负责参数分片放置，这里不搬设备。
+        if not defer_device:
+            self.to(self.device_name)
         self.temperature = saved["temperature"] if saved else 1.0
         if not math.isfinite(self.temperature) or self.temperature <= 0:
             raise ValueError("Temperature must be positive and finite.")

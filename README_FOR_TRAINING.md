@@ -102,35 +102,47 @@ python jev_train.py \
 - `--val` 验证集用于拟合 temperature（可选但推荐）
 - 单卡 5090 (31GB) **装不下 BF16 26B**，需要多卡或 A100 80GB
 
-### 4.2 多卡训练（8×MI325X）
+### 4.2 多卡训练（8×MI325X，DeepSpeed ZeRO-3）
+
+26B BF16 权重 52GB，单卡装不下，用 DeepSpeed ZeRO-3 分片：
+
 ```bash
-torchrun --nproc_per_node=8 jev_train.py \
+deepspeed --num_gpus=8 jev_train.py \
+  --deepspeed-config ds_config.json \
   --checkpoint ./models/matilda-jev-v1 \
   --data train.jsonl \
   --val val.jsonl \
   --out ./ckpt_out \
   --epochs 3 \
-  --lr 1e-5 \
   --batch-size 4 \
   --grad-ckpt
 ```
 
-（如果需要分布式训练代码修改，联系原作者）
+**说明**：
+- 学习率、batch_size、bf16、梯度裁剪都在 `ds_config.json` 里配，命令行 `--lr` / `--batch-size` 在 DeepSpeed 模式下无效（以 config 为准）
+- 保存产物是 **DeepSpeed 分片格式**（`ckpt_out/final/`），不是 HF 格式
+
+**⚠️ 状态：ZeRO-3 训练代码是按标准写法补的，但没在 AMD MI325X 上真机验证过。**
+第一次跑很可能有环境问题（DeepSpeed ROCm 版、flash-linear-attention 的 Triton kernel、
+Qwen3.5 的 sdpa attention），需要真机调试。见下方"待办：真机首跑"。
 
 ---
 
 ## 5. 上传最好的 Checkpoint
 
-训练完成后，**只上传最好的 checkpoint** 到 HuggingFace：
+**⚠️ 依赖第 4.2 的产物先转成 HF 格式。** DeepSpeed 保存的是分片格式，不能直接上传。
+转换脚本（`convert_deepspeed_to_hf.py`）尚未完成，见下方"待办"。
+
+转换完成、得到 HF 格式 checkpoint 后，**只上传最好的那个**：
 
 ```bash
 python upload_best_checkpoint.py \
-  --checkpoint-dir ./ckpt_out \
+  --checkpoint-dir ./ckpt_hf \
   --metric validation_loss
 ```
 
 这个脚本会：
-1. 遍历 `./ckpt_out/` 里的所有 checkpoint
+1. 遍历 `./ckpt_hf/` 里的所有 checkpoint
 2. 读取每个 `decision_config.json` 里的 `validation_loss`
 3. 选出 loss 最低的那个
 4. 上传到 `HF_REPO`（环境变量里配的 `KagUYa66/JB1`）
@@ -162,6 +174,28 @@ python upload_best_checkpoint.py \
 **解决**：
 - 检查 `HF_TOKEN` 是否有 **Write 权限**
 - 检查仓库 `KagUYa66/JB1` 是否存在（脚本会自动创建）
+
+---
+
+## 6.5 待办 / 未完成（诚实清单）
+
+以下还没就绪，**不要当成"能跑"**：
+
+1. **DeepSpeed → HF 格式转换脚本（`convert_deepspeed_to_hf.py`）未写。**
+   训练产出的 `ckpt_out/final/` 是 DeepSpeed 分片格式，需要 gather 成完整权重再写成
+   HF 的 backbone + readout.safetensors 格式。这一步依赖 DeepSpeed 的
+   `_zero3_consolidated_16bit_state_dict` 内部 API，没在真机验证过，写出来也可能要调。
+   原作者会在真机首跑后补这个脚本。
+
+2. **ZeRO-3 训练代码未在 AMD MI325X 上真机验证。** 三个环境风险点：
+   - DeepSpeed 的 ROCm 版本兼容性
+   - `flash-linear-attention==0.5.2` 的 Triton kernel 在 ROCm 上能否编译
+   - Qwen3.5 的 `sdpa` attention 在 ROCm 上是否正常
+   第一次跑大概率要 debug 环境，不是代码逻辑问题。
+
+3. **训练循环没记录 validation_loss。** `upload_best_checkpoint.py` 依赖
+   `decision_config.json` 里的 `validation_loss` 字段来挑最好 checkpoint，但 `jev_train.py`
+   目前只在末尾拟合温度、没把验证 loss 写进 metadata。这一条要在真机首跑时补上。
 
 ---
 

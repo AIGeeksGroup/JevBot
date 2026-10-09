@@ -284,14 +284,32 @@ if __name__ == "__main__":
     ap.add_argument("--grad-ckpt", action="store_true", default=True)
     ap.add_argument("--no-grad-ckpt", dest="grad_ckpt", action="store_false")
     ap.add_argument("--soft-weight", type=float, default=0.0, help=">0 时对执行题用软标签")
+    ap.add_argument("--deepspeed-config", default=None,
+                    help="DeepSpeed ZeRO 配置 JSON 路径（如 ds_config.json）。给则启用分布式训练。")
+    ap.add_argument("--local_rank", type=int, default=-1,
+                    help="DeepSpeed launcher 自动注入，不要手动传")
     args = ap.parse_args()
 
     if args.selftest or not args.checkpoint:
         _selftest()
         raise SystemExit(0)
 
-    # ---- Wandb init (optional) ----
-    use_wandb = WANDB_AVAILABLE and os.getenv("WANDB_API_KEY")
+    # ---- 分布式初始化（可选）----
+    use_deepspeed = args.deepspeed_config is not None
+    if use_deepspeed:
+        import deepspeed  # 延迟导入，单卡环境不装也能跑 selftest
+        deepspeed.init_distributed()
+        local_rank = int(os.environ.get("LOCAL_RANK", "0"))
+        world_size = int(os.environ.get("WORLD_SIZE", "1"))
+        torch.cuda.set_device(local_rank)
+        device = f"cuda:{local_rank}"
+        is_main = local_rank == 0
+    else:
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        is_main = True
+
+    # ---- Wandb init (optional，只在主进程避免多写) ----
+    use_wandb = WANDB_AVAILABLE and os.getenv("WANDB_API_KEY") and is_main
     if use_wandb:
         wandb.login(host=os.getenv("WANDB_BASE_URL"), key=os.getenv("WANDB_API_KEY"))
         wandb.init(
@@ -303,34 +321,69 @@ if __name__ == "__main__":
                 "epochs": args.epochs,
                 "grad_ckpt": args.grad_ckpt,
                 "soft_weight": args.soft_weight,
+                "deepspeed": use_deepspeed,
             }
         )
 
-    # ---- 以下是真正的训练，需要权重 + 数据 ----
+    # ---- 加载模型 ----
     from maincode_jev_serve.model import DecisionModel  # 需要 runtime 在 PYTHONPATH
 
-    print("加载模型（26B，bf16 权重大约 49 GiB，会慢）…")
-    model = DecisionModel(checkpoint=args.checkpoint, train=args.grad_ckpt, gradient_checkpointing=args.grad_ckpt)
-    model.train()
+    if is_main:
+        print("加载模型（26B，bf16 权重约 52 GiB）…")
 
-    trainable = [p for p in model.parameters() if p.requires_grad]
-    n_train = sum(p.numel() for p in trainable)
-    print(f"可训练参数：{n_train:,}")
+    if use_deepspeed:
+        # ZeRO-3：用 zero.Init 让 from_pretrained 在创建参数时就分片到各卡，避免单卡装不下 52 GiB。
+        with deepspeed.zero.Init():
+            raw_model = DecisionModel(
+                checkpoint=args.checkpoint, train=True,
+                gradient_checkpointing=args.grad_ckpt,
+                device=device, defer_device=True,
+            )
+    else:
+        raw_model = DecisionModel(
+            checkpoint=args.checkpoint, train=args.grad_ckpt,
+            gradient_checkpointing=args.grad_ckpt, device=device,
+        )
+    raw_model.train()
 
-    opt = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.0, betas=(0.9, 0.95))
+    trainable = [p for p in raw_model.parameters() if p.requires_grad]
+    if is_main:
+        print(f"可训练参数：{sum(p.numel() for p in trainable):,}")
+
+    # ---- 优化器 + 引擎 ----
+    if use_deepspeed:
+        import json
+        with open(args.deepspeed_config) as f:
+            ds_cfg = json.load(f)
+        model, optimizer, _, _ = deepspeed.initialize(
+            model=raw_model, model_parameters=trainable, config=ds_cfg,
+        )
+    else:
+        model = raw_model
+        optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.0, betas=(0.9, 0.95))
+
+    # 训练循环里取 batch 用 raw_model.prepare，forward 走 model（engine 或裸模块）
+    prepare_fn = raw_model.prepare
+
+    # ---- 数据（分布式下按 rank 交错切分）----
     rows = load_rows(args.data)
-    print(f"训练样本：{len(rows)}")
+    total_rows = len(rows)
+    if use_deepspeed:
+        rows = rows[local_rank::world_size]
+    if is_main:
+        print(f"训练样本：总 {total_rows}，本进程 {len(rows)}")
 
     out_dir = Path(args.out or "./ckpt_out")
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    # ---- 训练循环 ----
     step = 0
     for epoch in range(args.epochs):
         for start in range(0, len(rows), args.batch_size):
             chunk = rows[start:start + args.batch_size]
             if not chunk:
                 continue
-            batch = model.prepare([to_decision_input(r) for r in chunk])
+            batch = prepare_fn([to_decision_input(r) for r in chunk])
             logits = model(batch)                      # [B, 255]，已掩码
 
             counts = torch.tensor(batch.counts, device=logits.device)
@@ -341,36 +394,49 @@ if __name__ == "__main__":
                 soft = make_soft_targets(targets, counts, torch.full_like(targets, args.soft_weight, dtype=torch.float32))
 
             loss = jev_loss(logits, targets, soft_targets=soft)
-            opt.zero_grad(set_to_none=True)
-            loss.backward()
-            torch.nn.utils.clip_grad_norm_(trainable, 1.0)
-            opt.step()
+
+            if use_deepspeed:
+                # ZeRO-3：gradient_clipping 在 ds_config 里配好，backward+step 由 engine 管
+                model.backward(loss)
+                model.step()
+            else:
+                optimizer.zero_grad(set_to_none=True)
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+                optimizer.step()
 
             step += 1
-            if step % 10 == 0:
+            if step % 10 == 0 and is_main:
                 print(f"epoch {epoch} step {step}  loss {loss.item():.4f}")
                 if use_wandb:
                     wandb.log({"loss": loss.item(), "step": step, "epoch": epoch})
 
-    # ---- 在验证集上拟合温度 ----
+    # ---- 验证集温度拟合（只在主进程做，减少重复计算）----
     temperature = 1.0
-    if args.val:
+    if args.val and is_main:
         val_rows = load_rows(args.val)
         all_logits, all_targets = [], []
-        model.eval()
+        raw_model.eval()
         with torch.no_grad():
             for start in range(0, len(val_rows), args.batch_size):
                 chunk = val_rows[start:start + args.batch_size]
                 if not chunk:
                     continue
-                b = model.prepare([to_decision_input(r) for r in chunk])
-                all_logits.append(model(b).cpu())
+                b = raw_model.prepare([to_decision_input(r) for r in chunk])
+                all_logits.append(raw_model(b).cpu())
                 all_targets.append(torch.tensor([target_index(r) for r in chunk]))
         temperature = fit_temperature(torch.cat(all_logits), torch.cat(all_targets))
         print(f"验证集拟合出的温度：{temperature:.4f}")
 
-    model.save(out_dir, temperature=temperature, note="trained by jev_train.py")
-    print(f"已保存到 {out_dir}")
+    # ---- 保存（只在主进程）----
+    if is_main:
+        if use_deepspeed:
+            # ZeRO-3 保存为 DeepSpeed 分片格式（不 gather 到单卡，避免 52 GiB 超过单卡 25 GiB）。
+            # 训练结束后用 convert_deepspeed_to_hf.py 在 CPU 上合并成 HF 格式。
+            model.save_checkpoint(out_dir, tag="final")
+        else:
+            model.save(out_dir, temperature=temperature, note="trained by jev_train.py")
+        print(f"已保存到 {out_dir}")
 
     if use_wandb:
         wandb.log({"final_temperature": temperature})
