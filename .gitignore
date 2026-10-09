@@ -4,3 +4,4 @@ ckpt_out/
 *.jsonl
 !example_sample.jsonl
 _objective_results.txt
+_dl_tmp/
