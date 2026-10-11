@@ -411,8 +411,9 @@ if __name__ == "__main__":
                 if use_wandb:
                     wandb.log({"loss": loss.item(), "step": step, "epoch": epoch})
 
-    # ---- 验证集温度拟合（只在主进程做，减少重复计算）----
+    # ---- 验证集：损失 + 温度拟合（只在主进程做，减少重复计算）----
     temperature = 1.0
+    validation_loss: float | None = None
     if args.val and is_main:
         val_rows = load_rows(args.val)
         all_logits, all_targets = [], []
@@ -425,10 +426,15 @@ if __name__ == "__main__":
                 b = raw_model.prepare([to_decision_input(r) for r in chunk])
                 all_logits.append(raw_model(b).cpu())
                 all_targets.append(torch.tensor([target_index(r) for r in chunk]))
-        temperature = fit_temperature(torch.cat(all_logits), torch.cat(all_targets))
+            val_logits = torch.cat(all_logits)
+            val_targets = torch.cat(all_targets)
+            # 验证损失 = 掩码 CE（原始 logits，不除温度；温度是推理时的事）
+            validation_loss = float(jev_loss(val_logits, val_targets).item())
+        temperature = fit_temperature(val_logits, val_targets)
+        print(f"验证集损失（masked CE）：{validation_loss:.4f}")
         print(f"验证集拟合出的温度：{temperature:.4f}")
 
-    # ---- 保存（只在主进程）----
+    # ---- 保存 + 训练指标（只在主进程）----
     if is_main:
         if use_deepspeed:
             # ZeRO-3 保存为 DeepSpeed 分片格式（不 gather 到单卡，避免 52 GiB 超过单卡 25 GiB）。
@@ -437,6 +443,18 @@ if __name__ == "__main__":
         else:
             model.save(out_dir, temperature=temperature, note="trained by jev_train.py")
         print(f"已保存到 {out_dir}")
+
+        # DeepSpeed 分片没有 decision_config.json，指标单独写成 training_metrics.json。
+        # convert_deepspeed_to_hf.py --metrics 和 upload_best_checkpoint.py 都吃这个文件。
+        metrics = {
+            "validation_loss": validation_loss,   # 没给 --val 时为 null
+            "temperature": float(temperature),
+            "epochs": args.epochs,
+            "train_samples": total_rows,          # 所有 rank 的样本总数（交错切分前）
+        }
+        metrics_path = out_dir / "training_metrics.json"
+        metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"训练指标已写入 {metrics_path}：{metrics}")
 
     if use_wandb:
         wandb.log({"final_temperature": temperature})
