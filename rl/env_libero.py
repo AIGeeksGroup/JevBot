@@ -449,10 +449,14 @@ class LiberoRLEnv:
         if self._last_cmd is not None:
             state["last_cmd"] = [round(float(v), 3) for v in self._last_cmd]
         out = {"state": state}
-        # TODO(images)：图像先不做（state-only RL，简化起步）。
-        #   真机上运行时键名是 obs["agentview_image"]（官方 create_dataset.py 验证）；
-        #   加上后 out["images"] = [obs["agentview_image"]] 即与 BC 行对齐。
-        #   到时模型侧走 DecisionModel 的图像输入（predict 已支持 images 字段）。
+        # 图像：BC 训练看双视角（agentview + eye_in_hand），RL 必须一致 ——
+        #   否则 backbone 的 hidden 分布错配，readout 在错配分布上学坏。
+        #   numpy array 要转 PIL Image（DecisionModel.open_image 认 PIL/路径/base64）。
+        from PIL import Image as _PILImage
+        imgs = [_PILImage.fromarray(np.asarray(obs[cam]))
+                for cam in ("agentview_image", "eye_in_hand_image") if cam in obs]
+        if imgs:
+            out["images"] = imgs
         return out
 
     def _dense_dist(self):

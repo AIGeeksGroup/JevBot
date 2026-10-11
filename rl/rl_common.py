@@ -169,7 +169,11 @@ def to_env_action(row, counts7) -> np.ndarray:
 
 def rows_for_obs(obs, questions) -> list[dict]:
     """env obs -> 7 行 DecisionInput（对齐 make_questions.py 的输出行格式）。"""
-    return [{"state": obs["state"], "question": q} for q in questions]
+    rows = [{"state": obs["state"], "question": q} for q in questions]
+    if obs.get("images"):
+        for r in rows:
+            r["images"] = obs["images"]
+    return rows
 
 
 # ----------------------------------------------------------------------------
