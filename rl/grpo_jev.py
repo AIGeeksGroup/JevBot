@@ -158,7 +158,13 @@ def rollout_iter(model, tasks, task_questions, counts7, args, it,
             r_t = torch.as_tensor(rs, dtype=torch.float32)
             adv = (r_t - r_t.mean()) / (r_t.std() + 1e-8)   # 组内相对优势
             for g in range(args.group_size):
-                samples.append({"state": obs_t["state"], "task": task,
+                # 存【完整 obs】（state + images），不是只有 state：update() 必须用
+                # 与 rollout 完全相同的 rows 重建 minibatch，否则更新阶段的前向缺图像，
+                # 和 rollout 的前向（带图像）落在两个输入分布上，梯度是错的。
+                # _obs() 每次调用返回全新 dict（图像也是新的 PIL 对象），obs_t 在这
+                # 之后只是被重绑定到新 obs，旧对象不会被改，引用安全；G 个样本共享
+                # 同一个 obs 引用，内存 O(T) 而非 O(T·G)。
+                samples.append({"obs": obs_t, "task": task,
                                 "act": acts[g], "lp": lp[g], "adv": adv[g]})
             sum_r += float(rs.sum())
             n_succ += int(succ_flags.sum())
@@ -198,8 +204,8 @@ def update(model, ref_weight, opt, samples, task_questions, counts7, args):
             rows = []
             for k in mb:
                 s = samples[int(k)]
-                rows.extend(rows_for_obs({"state": s["state"]},
-                                         task_questions[s["task"]]))
+                # 与 rollout 一字不差：rows_for_obs(完整 obs, 题面)，含图像
+                rows.extend(rows_for_obs(s["obs"], task_questions[s["task"]]))
             batch = model.prepare(rows)
             c7 = counts7_of(batch, len(mb))
             if c7 != counts7:

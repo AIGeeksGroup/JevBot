@@ -121,7 +121,7 @@ def rollout(model, value_head, envs, questions, counts7, args, tasks, rotate, it
         acts = acts.cpu()
         lp = lp.cpu()
 
-        states, rew_l, don_l = [], [], []
+        step_obses, rew_l, don_l = [], [], []
         for i, env in enumerate(envs):
             prev_obs = obses[i]
             obs2, r, done, info = env.step(to_env_action(acts[i].numpy(), counts7))
@@ -135,10 +135,15 @@ def rollout(model, value_head, envs, questions, counts7, args, tasks, rotate, it
                 obses[i] = env.reset(seed=base_seed + i + 100_000 * ep_count[i])
             else:
                 obses[i] = obs2
-            states.append(prev_obs["state"])
+            # 存【完整 obs】（state + images），不是只有 state：update() 必须用与
+            # rollout 完全相同的 rows 重建 minibatch，否则更新阶段的前向缺图像，
+            # 和 rollout 的前向（带图像）落在两个输入分布上，梯度是错的。
+            # _obs() 每次调用返回全新 dict（图像也是新的 PIL 对象），prev_obs 在这
+            # 之后不会被改（obses[i] 只是被重绑定），引用安全。
+            step_obses.append(prev_obs)
             rew_l.append(float(r))
             don_l.append(bool(done))
-        steps.append({"states": states, "acts": acts, "lp": lp, "val": values,
+        steps.append({"obses": step_obses, "acts": acts, "lp": lp, "val": values,
                       "rew": rew_l, "done": don_l})
 
     # bootstrap：每个 env 最后一步之后那个 obs 的价值（最后一步已 done 的置 0）
@@ -200,8 +205,8 @@ def update(model, value_head, opt, steps, questions, counts7, adv, ret, args):
             rows = []
             for k in mb:
                 n_i, t_i = divmod(int(k), t_len)
-                rows.extend(rows_for_obs({"state": steps[t_i]["states"][n_i]},
-                                         questions[n_i]))
+                # 与 rollout 一字不差：rows_for_obs(完整 obs, 题面)，含图像
+                rows.extend(rows_for_obs(steps[t_i]["obses"][n_i], questions[n_i]))
             batch = model.prepare(rows)
             c7 = counts7_of(batch, len(mb))
             if c7 != counts7:

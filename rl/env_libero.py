@@ -4,9 +4,13 @@
 LIBERO OSC_POSE 动作送进仿真器，返回 BC 同款 state、稀疏成功奖励（可选稠密项），
 供 PPO / GRPO 采样动作、拿奖励。
 
-⚠️ 状态：py_compile 通过；【未在真实 LIBERO 环境上跑过】。首次在训练机上跑
-之前，先跑一次 `python env_libero.py` 冒烟（reset + 全停 5 步），确认 obs 键名
-与仿真器版本一致。
+⚠️ 状态：py_compile 通过；env_libero **整体**仍未在训练机上端到端跑过（首次上机
+先跑一次 `python env_libero.py` 冒烟（reset + 全停 5 步），确认 obs 键名与仿真器
+版本一致）。例外（均于 2026-10-11 在 3090 实测）：init 状态加载这条路径已按下面的
+调用序列通过（OffScreenRenderEnv → reset → set_init_state(init_np 的 pickle 行) →
+空走 10 步，obs/check_success 正常，sim state 维度 92 与 pickle 行一致）；相机 obs
+键名也已通过（_get_observations() 给 agentview_image + robot0_eye_in_hand_image，
+见 _obs() 注释）。
 
 结构与约定一律沿用已验证的实现，不另起炉灶（对应关系见每处注释）：
   - 格码 -> 动作值解码：data_prep/schemes.py 的 PerAxisScheme.decode
@@ -15,6 +19,11 @@ LIBERO OSC_POSE 动作送进仿真器，返回 BC 同款 state、稀疏成功奖
     （直接 import，一字不改）
   - 环境启动 / 落定 / 判成功：autodl/libero_bridge.py 的约定
     （OffScreenRenderEnv + SETTLE_STEPS + env.check_success()）
+  - 初始状态（LIBERO-Pro 口径）：镜像 LIBERO 官方评测脚本
+    libero/lifelong/evaluate.py —— env.reset() 后 env.set_init_state(init_states[i])
+    （ControlEnv.set_init_state = sim.set_state_from_flattened + sim.forward +
+    重算 obs），再空走几步；init 文件与 bddl 的后缀匹配沿用 autodl/eval_pro.py
+    在 LIBERO-Pro 上验证过的约定（见 resolve_init_file / load_inits）
   - state 字段：data_prep/make_questions.py 的 build_state（键与精度一致）
   - eef 旋转：LIBERO 官方 scripts/create_dataset.py 的
     ee_ori = T.quat2axisangle(obs["robot0_eef_quat"])
@@ -40,6 +49,7 @@ from __future__ import annotations
 
 import json
 import os
+import pickle
 import sys
 import warnings
 from pathlib import Path
@@ -71,6 +81,11 @@ GRIP_CODES = ("open", "close", "hold")
 # robosuite action[6]：-1 张开 / +1 闭合（bridge selftest 里实测定标过）
 GRIP_TO_ACTION = {0: -1.0, 1: 1.0, 2: 0.0}
 SETTLE_STEPS = 30  # env.reset() 后物体悬在半空，先落定（bridge 的 rollout 约定）
+# set_init_state 后的空走步数：官方 libero/lifelong/evaluate.py 用 5 步零动作
+# （"simulate the physics without any actions"）；本项目在 LIBERO-Pro 上验证过的
+# autodl/eval_pro.py 用 10 步、夹爪保持张开 —— 照搬后者。init 态本身是采集时已落定
+# 的状态，空走只是对齐观测/物理量，不需要 SETTLE_STEPS 那么长。
+INIT_SETTLE_STEPS = 10
 
 
 # ----------------------------------------------------------------------------
@@ -253,8 +268,16 @@ def option_keys_to_action(option_keys, half=16):
 class LiberoRLEnv:
     """LIBERO 上的 gym 式接口：reset(task) -> obs，step(action) -> (obs, r, done, info)。
 
-    obs 一律是 BC 同款 dict：{"state": {...}}（键与 build_state 一致）。
-    图像先不做（state-only RL），见 _obs() 里的 TODO。
+    obs 是 BC 同款 dict：{"state": {...}}（键与 build_state 一致），
+    外加 "images": [agentview, wrist]（与 BC 训练双视角同款，见 _obs()）。
+    注意：训练侧必须整份 obs 进 rows_for_obs（rollout 和 update 都用同一个
+    obs 重建 rows），只取 obs["state"] 会让更新阶段的前向缺图像。
+
+    初始状态（LIBERO-Pro 口径）：构造时给 init_dir=...（转好的 init pickle 目录，
+    或目录列表），用 load_inits(task) 取该任务的状态列表、set_init_state(state)
+    设定后 reset(task) 就从该状态起 episode —— 这是 LIBERO 官方评测
+    （libero/lifelong/evaluate.py：reset 后 env.set_init_state(init_states[i])）
+    的同一条路径。不给 init_dir 就完全是 seed-only（不是 LIBERO-Pro 口径）。
 
     训练 rollout 用 Panda（OffScreenRenderEnv 默认 robots=["Panda"]，示范数据
     也是 Panda 采的）；RM75 是评测台，与本环境无关。
@@ -262,18 +285,30 @@ class LiberoRLEnv:
 
     def __init__(self, task=None, bddl_files_dir=None, *, scheme_artifact=None,
                  horizon=None, n_bins=33, max_steps=300, dense_reward=False,
-                 dense_scale=1.0, settle_steps=SETTLE_STEPS, camera_heights=128,
-                 camera_widths=128, seed=None, **env_kwargs):
+                 dense_scale=1.0, settle_steps=SETTLE_STEPS,
+                 init_dir=None, init_settle_steps=INIT_SETTLE_STEPS,
+                 camera_heights=128, camera_widths=128, seed=None, **env_kwargs):
         self.bddl_files_dir = Path(bddl_files_dir or BDDL_FILES_DIR)
         self.task = task
         self.max_steps = int(max_steps)
         self.dense_reward = bool(dense_reward)
         self.dense_scale = float(dense_scale)
         self.settle_steps = int(settle_steps)
+        self.init_dir = init_dir                        # 原样保留（报告/日志用）
+        self._init_dirs = self._normalize_init_dirs(init_dir)
+        self.init_settle_steps = int(init_settle_steps)
+        self._init_state = None                         # 见 set_init_state()
         self.camera_heights = int(camera_heights)
         self.camera_widths = int(camera_widths)
         self.seed_value = seed
         self.env_kwargs = dict(env_kwargs)
+        # robosuite 在 timestep >= horizon 后 done=True，再 step 直接
+        # raise ValueError("executing action in terminated episode")。LIBERO
+        # ControlEnv 的默认 horizon=1000 机器人步，而本环境一步决策 = 决策 horizon
+        # 个机器人步（不是同一个 horizon，别混；max_steps=300×8 会超 1000）——
+        # 抬高 robosuite 侧上限。eval_pro.py 在 LIBERO-Pro 真实评测里也是这么干的
+        # （env.env.horizon = 100000）。
+        self.env_kwargs.setdefault("horizon", 100000)
 
         if scheme_artifact is not None:
             self.reps, self.horizon = load_scheme_artifact(scheme_artifact)
@@ -316,6 +351,88 @@ class LiberoRLEnv:
         qs.append(make_grip_question(self.horizon))
         return qs
 
+    # ---- 初始状态（LIBERO-Pro 口径；镜像 LIBERO 官方评测脚本） ----
+
+    @staticmethod
+    def _normalize_init_dirs(init_dir):
+        """init_dir：None / 单个路径 / 路径列表 -> list[Path]。"""
+        if init_dir is None:
+            return []
+        if isinstance(init_dir, (str, os.PathLike)):
+            return [Path(init_dir)]
+        return [Path(d) for d in init_dir]
+
+    def resolve_init_file(self, task=None):
+        """在该任务的 init 目录里找到对应的 init pickle，返回 Path。
+
+        匹配约定（沿用 autodl/eval_pro.py 在 LIBERO-Pro 上验证过的规则）：
+        LIBERO-Pro 的 init 文件名 = f"{场景前缀}_{bddl 词干}.pkl"
+        （如 KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.pkl；
+        也有整个目录都是裸词干的，如 libero_spatial_swap/），和 bddl 名不是
+        一一对应 —— 按「文件名去 .pkl 后以 bddl 词干结尾」匹配；同名（词干完全
+        相等）的优先。匹配不唯一时报错，不猜。
+
+        目录约定：init_dir 直接包含 *.pkl；若里面没有，再看
+        init_dir/<bddl 所在目录名>/（init_np/ 这种按 suite 分目录的父目录会
+        自动下钻到与 --bddl-dir 同名的子目录）。
+        """
+        if not self._init_dirs:
+            raise FileNotFoundError(
+                "没有配置 init_dir：构造 LiberoRLEnv 时传 init_dir=..."
+                "（eval_vla 用 --init-dir）")
+        bddl = self._resolve_bddl(task if task is not None else self.task)
+        stem = bddl.stem
+        searched = []
+        for root in self._init_dirs:
+            for d in (root, root / bddl.parent.name):
+                if d in searched or not d.is_dir():
+                    continue
+                searched.append(d)
+                cands = sorted(f for f in d.glob("*.pkl") if f.stem.endswith(stem))
+                if not cands:
+                    continue
+                exact = [f for f in cands if f.stem == stem]
+                if exact:
+                    return exact[0]
+                if len(cands) == 1:
+                    return cands[0]
+                raise ValueError(
+                    f"init 匹配不唯一（{d}）：{stem} -> "
+                    f"{[f.name for f in cands]}")
+        raise FileNotFoundError(
+            f"没找到 {stem} 的 init 文件；查过：{[str(d) for d in searched]}")
+
+    def load_inits(self, task=None):
+        """读 init pickle，返回初始状态列表（list[np.ndarray]，每条一维）。
+
+        文件由 autodl/convert_inits.py 从 LIBERO-Pro 的 .pruned_init（torch 存档）
+        一次性转成普通 pickle：list[50] × np.ndarray(state_dim≈92)（仿真 venv
+        里没有 torch，只读这个）。每条就是一条扁平 MuJoCo sim state，直接喂
+        set_init_state / robosuite 的 set_state_from_flattened。
+        """
+        path = self.resolve_init_file(task)
+        with open(path, "rb") as fh:
+            raw = pickle.load(fh)
+        if not isinstance(raw, (list, tuple)) or len(raw) == 0:
+            raise ValueError(f"init 文件结构不对（应为状态列表）：{path}")
+        return [np.asarray(s, float).ravel() for s in raw]
+
+    def set_init_state(self, state):
+        """设定 episode 初始状态；state=None 清除（回到 seed-only）。
+
+        state：一条 init 状态（np 数组，如 load_inits()[i]）。缓存给下一次
+        reset() —— reset 里 env.reset() 之后应用（镜像 LIBERO 官方评测脚本
+        libero/lifelong/evaluate.py 的顺序：reset -> set_init_state -> 空走几步）；
+        若 env 已存在，也立即应用一次（镜像 LIBERO ControlEnv.set_init_state
+        的即时语义），此时返回 obs，否则返回 None。
+
+        注意：_init_state 不随任务切换自动清空，换任务/换 init 要显式再 set。
+        """
+        self._init_state = None if state is None else np.asarray(state, float).ravel()
+        if self._init_state is not None and self._env is not None:
+            return self._env.set_init_state(self._init_state)
+        return None
+
     # ---- 环境启动（镜像 bridge 的约定） ----
 
     def _resolve_bddl(self, task):
@@ -356,6 +473,8 @@ class LiberoRLEnv:
         """重建 / 重置环境，返回 BC 同款 obs。
 
         task：bddl 文件名（带不带 .bddl 都行）或完整路径；省略则沿用当前任务。
+        若之前 set_init_state(...) 过，则 env.reset() 之后应用该初始状态
+        （镜像 LIBERO 官方评测脚本的顺序），并从它开始空走落定；否则 seed-only。
         """
         if seed is not None:
             self.seed_value = seed
@@ -369,10 +488,17 @@ class LiberoRLEnv:
         if self.seed_value is not None:
             self._env.seed(self.seed_value)
         self._env.reset()
-        # 落定：bridge 的 rollout 约定（物体悬在半空先跑 SETTLE_STEPS；夹爪保持张开）
-        for _ in range(self.settle_steps):
+        if self._init_state is not None:
+            # LIBERO 官方评测（libero/lifelong/evaluate.py）同一条线：
+            # reset 后 set_init_state（sim.set_state_from_flattened + forward +
+            # 重算 obs）。init 态本身已落定，空走步数用 INIT_SETTLE_STEPS。
+            self._env.set_init_state(self._init_state)
+            settle = self.init_settle_steps
+        else:
+            settle = self.settle_steps      # 落定：bridge 约定（物体悬在半空先落定）
+        for _ in range(settle):
             a = np.zeros(7)
-            a[6] = -1.0
+            a[6] = -1.0                     # 夹爪保持张开（bridge / eval_pro 同款）
             self._env.step(a)
         self._step = 0
         self._last_cmd = None
@@ -452,9 +578,15 @@ class LiberoRLEnv:
         # 图像：BC 训练看双视角（agentview + eye_in_hand），RL 必须一致 ——
         #   否则 backbone 的 hidden 分布错配，readout 在错配分布上学坏。
         #   numpy array 要转 PIL Image（DecisionModel.open_image 认 PIL/路径/base64）。
+        # 键名 2026-10-11 在 3090 实测（libero_spatial_swap + libero_object_swap 两任务）：
+        #   env.env._get_observations() 的相机键就是 "agentview_image" +
+        #   "robot0_eye_in_hand_image"（128×128×3 uint8；注册名 agentview /
+        #   robot0_eye_in_hand）—— 没有裸 "eye_in_hand_image"（那是演示数据 h5 里的
+        #   eye_in_hand_rgb，别混）。顺序与 BC 训练行一致：agentview 前、腕相机后
+        #   （make_questions.py 的 ["agentview", "eye_in_hand"]）。缺哪个跳哪个。
         from PIL import Image as _PILImage
         imgs = [_PILImage.fromarray(np.asarray(obs[cam]))
-                for cam in ("agentview_image", "eye_in_hand_image") if cam in obs]
+                for cam in ("agentview_image", "robot0_eye_in_hand_image") if cam in obs]
         if imgs:
             out["images"] = imgs
         return out
@@ -481,16 +613,28 @@ if __name__ == "__main__":
     ap.add_argument("--task", default=None, help="bddl 文件名；省略取目录下第一个")
     ap.add_argument("--steps", type=int, default=5)
     ap.add_argument("--scheme", default=None, help="scheme 工件 JSON（可选）")
+    ap.add_argument("--bddl-dir", default=None, help="bddl 目录（默认 env_libero.BDDL_FILES_DIR）")
+    ap.add_argument("--init-dir", default=None,
+                    help="转好的 init pickle 目录（按后缀匹配 bddl；给了就从该 init 起）")
+    ap.add_argument("--init-index", type=int, default=0, help="用 init 列表里的第几条")
     args = ap.parse_args()
 
-    env = LiberoRLEnv(task=args.task, scheme_artifact=args.scheme)
-    if args.task is None:
+    env = LiberoRLEnv(task=args.task, bddl_files_dir=args.bddl_dir,
+                      scheme_artifact=args.scheme, init_dir=args.init_dir)
+    task = args.task
+    if task is None:
         files = sorted(f for f in os.listdir(env.bddl_files_dir) if f.endswith(".bddl"))
         if not files:
             raise SystemExit(f"bddl 目录是空的：{env.bddl_files_dir}")
-        env.reset(files[0])
-    else:
-        env.reset(args.task)
+        task = files[0]
+    if args.init_dir:
+        inits = env.load_inits(task)
+        path = env.resolve_init_file(task)
+        idx = args.init_index % len(inits)
+        env.set_init_state(inits[idx])
+        print(json.dumps({"init_file": path.name, "init_index": idx,
+                          "n_inits": len(inits)}), flush=True)
+    env.reset(task)
     for _ in range(args.steps):
         action = np.zeros(7, int)   # 全停 + hold
         action[6] = 2

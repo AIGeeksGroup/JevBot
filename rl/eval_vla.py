@@ -9,10 +9,28 @@
 rollout 的按温度采样是另一条路径，见 rl_common.sample_actions）。
 每任务默认 50 集；任务来自 held-out 的 bddl/init 文件（LIBERO-Pro 测试集，
 训练从未见过），逐集确定性种子 ep_seed = base_seed + task_idx*1000 + ep_idx。
+
+初始状态（LIBERO-Pro 的核心口径）：--init-dir 指向转好的 init pickle 目录
+（如 /root/autodl-tmp/init_np/<suite>，由 autodl/convert_inits.py 从官方
+.pruned_init 转换而来；也可以给 init_np/ 这种按 suite 分目录的父目录，会自动
+下钻到与 --bddl-dir 同名的子目录）。目录里的文件按「文件名以 bddl 词干结尾」
+后缀匹配到任务（LIBERO-Pro 的 init 名带场景前缀，如 KITCHEN_SCENE3_xxx.pkl，
+和 bddl 名不是一一对应；规则与 env_libero.resolve_init_file / autodl/eval_pro.py
+一致）。
+第 ep 集用 init[ep % len(inits)]，经 env.set_init_state(...) 在 reset 后应用
+—— 即 LIBERO 官方评测（libero/lifelong/evaluate.py）里
+env.set_init_state(init_states[i]) 的同一条线。给了 init 就不再是纯种子变化，
+但这才是 LIBERO-Pro 的 benchmark 口径。
+没给 --init-dir、或某任务没有对应 init 文件时，退化 seed-only 重置并打警告
+（那【不是】LIBERO-Pro 口径，结果不能当 Pro 分数用）。
+每集用的 init 文件名/下标记录在 eval_results.json 的 episodes_detail 里。
+
 录像：每 --save-video-every 集（默认 25）录一段 mp4，帧取模型看到的
 agentview（env obs["images"][0]），写 <out>/videos/。
 
-⚠️ 状态：py_compile 通过；【未在真实 LIBERO 环境上验证过】。首次上训练机先跑
+⚠️ 状态：py_compile 通过。init 加载这条路径（set_init_state 的调用序列 +
+init_np 的 pickle + 官方 bddl）已于 2026-10-11 在 3090 上按同一调用序列实测
+通过；eval_vla 整体仍未在训练机上端到端跑过 —— 首次上机先跑
 `python env_libero.py` 冒烟确认 env 接口，再小规模（--episodes 2 --tasks <一个任务>）
 试跑对表。mp4 需要 imageio + imageio-ffmpeg（本地 requirements.txt 没列；
 缺了会自动跳过录像并打警告，不影响成功率统计）。
@@ -20,6 +38,8 @@ agentview（env obs["images"][0]），写 <out>/videos/。
 用法：
     python eval_vla.py --rl-ckpt ./ckpt_rl_ppo --scheme ../data_prep/train.jsonl.scheme.json \
         --base-ckpt ../ckpt_hf --episodes 50 --tasks <task1> <task2> ... \
+        --bddl-dir /root/autodl-tmp/.../bddl_files/<suite> \
+        --init-dir /root/autodl-tmp/init_np/<suite> \
         --out ./eval_results --save-video-every 25
 
 --rl-ckpt 可以是 ppo_jev.py 的 --out（readout.safetensors + rl_config.json，配合
@@ -59,6 +79,10 @@ def parse_args():
                     help="bddl 任务名（省略 = bddl 目录下全部任务，同 ppo_jev.py 的约定）")
     ap.add_argument("--bddl-dir", default=None,
                     help="bddl 目录（默认 env_libero.BDDL_FILES_DIR；指到 LIBERO-Pro 测试集目录）")
+    ap.add_argument("--init-dir", default=None,
+                    help="转好的 init pickle 目录（LIBERO-Pro 初始状态，如 "
+                         "/root/autodl-tmp/init_np/<suite>；按后缀匹配 bddl，每集 ep 用 "
+                         "init[ep % n]）。不给 = 全部 seed-only，不是 LIBERO-Pro 口径")
     ap.add_argument("--out", default="./eval_results", help="结果 JSON 与视频的输出目录")
     ap.add_argument("--save-video-every", type=int, default=25,
                     help="每多少集录一段 mp4（集号 0, N, 2N...；0 = 不录）")
@@ -177,6 +201,24 @@ def resolve_tasks(args) -> list[str]:
     return tasks
 
 
+def resolve_task_inits(env, task):
+    """该任务的 init：(init 文件名, inits 状态列表)；没有就 (None, []) 并警告。
+
+    退化的情况（没配置 --init-dir / 没匹配到 init 文件 / 匹配不唯一）都会打
+    「不是 LIBERO-Pro 口径」的警告 —— Pro 分数必须每集从 init 起，seed-only 只能冒烟。
+    """
+    if env.init_dir is None:
+        return None, []
+    try:
+        init_file = env.resolve_init_file(task).name
+        inits = env.load_inits(task)
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"[warn] {task}: 没有可用的 init 文件（{exc}）—— 该任务退化为 seed-only，"
+              f"这不是 LIBERO-Pro 口径", flush=True)
+        return None, []
+    return init_file, inits
+
+
 # ----------------------------------------------------------------------------
 # 主流程：任务 × 集数，逐决策步贪心 rollout
 # ----------------------------------------------------------------------------
@@ -190,6 +232,15 @@ def main():
     if args.scheme is None:
         print("[warn] 没给 --scheme：env 会用均匀兜底格，与 BC 检查点的 quantile 题面"
               "不一致 —— 只能冒烟，正式评测必须给与检查点训练时同一份 scheme 工件。",
+              flush=True)
+
+    if args.init_dir is None:
+        print("[warn] 没给 --init-dir：所有 episode 都是 seed-only 重置 —— 这不是 "
+              "LIBERO-Pro 口径（Pro = 每集从该任务自己的 perturbed init 起，"
+              "见 env.set_init_state / LIBERO 官方 libero/lifelong/evaluate.py），"
+              "结果只能当冒烟/对照，不能当 Pro 分数。", flush=True)
+    else:
+        print(f"[setup] init 目录：{args.init_dir}（按后缀匹配 bddl；第 ep 集用 init[ep % n]）",
               flush=True)
 
     video_ok = args.save_video_every > 0
@@ -221,7 +272,8 @@ def main():
             bddl_files_dir=args.bddl_dir, scheme_artifact=args.scheme,
             max_steps=args.max_steps,
             dense_reward=False,           # 评测只看 check_success，用稀疏奖励
-            camera_heights=args.camera_size, camera_widths=args.camera_size)
+            camera_heights=args.camera_size, camera_widths=args.camera_size,
+            init_dir=args.init_dir)       # LIBERO-Pro 初始状态（None = seed-only）
         questions = env.questions
         counts7_ref = None
         task_text = None
@@ -229,8 +281,19 @@ def main():
         n_succ = 0
         sum_steps = 0.0
         try:
+            # 该任务的 init（每集 ep % n；没有就警告并退化为 seed-only）
+            init_file, inits = resolve_task_inits(env, task)
+            if inits:
+                print(f"[setup] {task}: init {init_file}（{len(inits)} 条初始状态，"
+                      f"逐集 ep % n）", flush=True)
             for ep in range(args.episodes):
                 seed = args.seed + ti * 1000 + ep
+                # LIBERO-Pro 口径：先 set_init_state，reset 后由 env 内部应用
+                #（镜像官方评测 reset -> set_init_state -> 空走几步的顺序）
+                init_idx = None
+                if inits:
+                    init_idx = ep % len(inits)
+                    env.set_init_state(inits[init_idx])
                 record = video_ok and ep % args.save_video_every == 0
                 obs = env.reset(task, seed=seed)
                 if task_text is None:
@@ -287,9 +350,12 @@ def main():
                 sum_steps += steps
                 details.append({"ep": ep, "seed": seed, "success": success,
                                 "steps": steps, "reward_sum": round(reward_sum, 4),
+                                "init_idx": init_idx,
+                                "init_file": init_file if init_idx is not None else None,
                                 "video": video_rel})
                 print(f"[{ti + 1}/{len(tasks)}] {task} ep {ep + 1}/{args.episodes} "
-                      f"seed={seed} success={int(success)} steps={steps} "
+                      f"seed={seed} init={init_idx if init_idx is not None else '-'} "
+                      f"success={int(success)} steps={steps} "
                       f"reward={reward_sum:.3f}", flush=True)
         finally:
             env.close()
@@ -299,6 +365,7 @@ def main():
             "task": task, "task_text": task_text,
             "episodes": args.episodes, "successes": n_succ,
             "success_rate": rate, "mean_steps": sum_steps / args.episodes,
+            "init_file": init_file, "init_count": len(inits),
             "episodes_detail": details,
         })
         tot_eps += args.episodes
@@ -308,12 +375,14 @@ def main():
               f"mean_steps={sum_steps / args.episodes:.1f}", flush=True)
 
     elapsed = time.time() - t0
+    used_inits = any(t["init_count"] > 0 for t in per_task)
     result = {
         "protocol": "VLA 风格：图像(agentview+wrist)+state 文本 -> 7 题联合动作"
                     "（6 轴 × n_bins + 夹爪 3 选项）-> env.step -> LIBERO check_success()",
         "decoding": "greedy（每题有效选项上 argmax；不采样、不除温度）",
         "held_out": "LIBERO-Pro bddl/init 文件 = 测试集（零样本，训练从未见过）",
-        "unverified": "未在真实 LIBERO 环境上验证过（首次上机先小规模对表）",
+        "unverified": "eval_vla 整体未在训练机端到端验证过（首次上机先小规模对表）；"
+                      "init 加载路径（set_init_state 调用序列）2026-10-11 已在 3090 实测通过",
         "rl_ckpt": str(Path(args.rl_ckpt).resolve()),
         "model_mode": mode, "base_checkpoint": base_used,
         "scheme_artifact": args.scheme,
@@ -322,6 +391,11 @@ def main():
         "base_seed": args.seed,
         "max_steps": args.max_steps, "camera_size": args.camera_size,
         "bddl_dir": str(args.bddl_dir or BDDL_FILES_DIR),
+        "init_dir": str(args.init_dir) if args.init_dir else None,
+        "init_protocol": ("LIBERO-Pro：每集从该任务的 init[ep % n] 起"
+                          "（逐集见 episodes_detail 的 init_idx/init_file）"
+                          if used_inits else
+                          "seed-only（不是 LIBERO-Pro 口径；每集只换种子）"),
         "started_at": started, "elapsed_sec": round(elapsed, 1),
         "overall": {
             "tasks": len(per_task), "episodes": tot_eps, "successes": tot_succ,
