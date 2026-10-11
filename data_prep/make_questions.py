@@ -275,6 +275,12 @@ def main():
     scheme.fit(np.concatenate(fit_chunks, 0))
     print(f"已在 {len(fit_chunks)} 段上拟合格子边界")
 
+    # 保存 scheme 工件（bins 代表值 + horizon），RL 侧 env_libero 加载用，两边格子定义一致
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "rl"))
+    from env_libero import save_scheme_artifact
+    save_scheme_artifact(scheme, str(Path(args.out).with_suffix(".scheme.json")))
+    print(f"scheme 工件已保存：{Path(args.out).with_suffix('.scheme.json')}")
+
     # ---- 出题 ----
     img_dir = Path(args.image_dir)
     if args.images != "none":
