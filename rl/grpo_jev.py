@@ -105,6 +105,7 @@ def rollout_iter(model, tasks, task_questions, counts7, args, it,
     n_samp = 0
     n_ep = 0
     n_ep_succ = 0
+    _img_checked = False       # 图像自检只做一次（见下方 obs_t 检查）
 
     for j in range(k):
         task = tasks[(offset + j) % len(tasks)]
@@ -117,6 +118,17 @@ def rollout_iter(model, tasks, task_questions, counts7, args, it,
             task_questions[task] = questions
 
         obs_t = trunk.reset(task, seed=ep_seed)
+        # 启动自检（只做一次）：obs 必须带双视角图像（与 BC 训练一致）。缺图像会让
+        #   RL 静默退化成 state-only，hidden 分布错配，策略学不出来。
+        if not _img_checked:
+            _n_img = len(obs_t.get("images") or [])
+            print(f"[grpo] obs 图像数 = {_n_img}"
+                  f"（BC 训练为双视角 2；0 表示缺图像，训练必然学坏）", flush=True)
+            if _n_img == 0:
+                raise RuntimeError(
+                    "obs 没有图像（BC 训练是双视角）。RL 会在错配的输入分布上训练，"
+                    "必须先在 env_libero._obs() 里把相机键名改对，或确认 env 已开渲染。")
+            _img_checked = True
         trunk_acts = []        # 本集已执行的主干动作（回放前缀）
         warned = False
         last_success = False

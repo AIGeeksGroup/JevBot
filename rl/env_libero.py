@@ -298,6 +298,7 @@ class LiberoRLEnv:
         self._init_dirs = self._normalize_init_dirs(init_dir)
         self.init_settle_steps = int(init_settle_steps)
         self._init_state = None                         # 见 set_init_state()
+        self._warned_no_image = False                   # 缺相机只警告一次（见 _obs()）
         self.camera_heights = int(camera_heights)
         self.camera_widths = int(camera_widths)
         self.seed_value = seed
@@ -585,10 +586,21 @@ class LiberoRLEnv:
         #   eye_in_hand_rgb，别混）。顺序与 BC 训练行一致：agentview 前、腕相机后
         #   （make_questions.py 的 ["agentview", "eye_in_hand"]）。缺哪个跳哪个。
         from PIL import Image as _PILImage
+        _CAMS = ("agentview_image", "robot0_eye_in_hand_image")
         imgs = [_PILImage.fromarray(np.asarray(obs[cam]))
-                for cam in ("agentview_image", "robot0_eye_in_hand_image") if cam in obs]
+                for cam in _CAMS if cam in obs]
         if imgs:
             out["images"] = imgs
+        elif not self._warned_no_image:
+            # 静默降级是致命的：BC 训练带图像，这里缺图像 → hidden 分布错配，
+            # 策略学不出东西，而且不会报错。缺一个也警告（双视角必须都在）。
+            miss = [c for c in _CAMS if c not in obs]
+            warnings.warn(
+                f"[env] obs 里缺相机 {miss} —— 该 obs 没有图像，RL 会退化成 state-only，"
+                f"与 BC 训练（双视角）输入分布不一致，训练必然学坏。"
+                f"先确认 robosuite 的观测键名（env.env._get_observations()），"
+                f"并把键名补进 _obs() 的 _CAMS。", stacklevel=2)
+            self._warned_no_image = True
         return out
 
     def _dense_dist(self):

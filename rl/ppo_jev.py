@@ -107,6 +107,15 @@ def rollout(model, value_head, envs, questions, counts7, args, tasks, rotate, it
     sum_r = 0.0
     n_succ = 0
     n_done = 0
+    # 启动自检：obs 必须带双视角图像（与 BC 训练一致）。缺图像会让 RL 静默退化成
+    #   state-only，hidden 分布错配，策略学不出来 —— 所以这里大声报出来。
+    _n_img = len(obses[0].get("images") or [])
+    print(f"[ppo] obs 图像数 = {_n_img}（BC 训练为双视角 2；0 表示缺图像，训练必然学坏）",
+          flush=True)
+    if _n_img == 0:
+        raise RuntimeError(
+            "obs 没有图像（BC 训练是双视角）。RL 会在错配的输入分布上训练，必须先在 "
+            "env_libero._obs() 里把相机键名改对，或确认 env 已开渲染。")
     for t in range(args.rollout_steps):
         rows = [row for i in range(n) for row in rows_for_obs(obses[i], questions[i])]
         batch = model.prepare(rows)
