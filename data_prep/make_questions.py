@@ -213,6 +213,98 @@ def soft_weight(d1: float, d2: float, w_max: float, t_lo: float = 0.25) -> float
 
 
 # ==========================================================================
+# 图像增广（LIBERO 风格的轻量增广，纯 numpy，无 torch/torchvision）
+# ==========================================================================
+
+def _aug_seed(*parts: int | str, bits: int = 32) -> int:
+    """稳定种子：md5(parts) -> 32bit。
+
+    不依赖内置 hash()（其字符串哈希跨进程随机化），所以重跑/换机器结果一致。
+    """
+    import hashlib
+    s = "|".join(str(p) for p in parts).encode("utf-8")
+    return int(hashlib.md5(s).hexdigest(), 16) & ((1 << bits) - 1)
+
+
+def _translate(img: np.ndarray, dy: int, dx: int) -> np.ndarray:
+    """把 HxWx3 图像平移 (dy, dx) 像素，空出来的边界用边缘像素补齐（mode=edge）。"""
+    H, W = img.shape[:2]
+    top = max(0, dy)
+    bottom = max(0, -dy)
+    left = max(0, dx)
+    right = max(0, -dx)
+    padded = np.pad(img, ((top, bottom), (left, right), (0, 0)), mode="edge")
+    y0 = top - dy
+    x0 = left - dx
+    return padded[y0:y0 + H, x0:x0 + W]
+
+
+def augment_image(arr: np.ndarray, rng) -> np.ndarray:
+    """颜色抖动（亮度/对比度/饱和度，小因子）+ 少量随机平移。返回新的 uint8 数组。
+
+    arr 只读不改；所有随机数取自传入的 rng，保证按种子可复现。
+    """
+    img = arr.astype(np.float32)
+
+    brightness = float(rng.uniform(0.85, 1.15))
+    contrast = float(rng.uniform(0.85, 1.15))
+    saturation = float(rng.uniform(0.85, 1.15))
+
+    # 亮度 -> 对比度 -> 饱和度（跟 torchvision 的顺序一致，只是因子更小）
+    img = img * brightness
+    mean = img.mean(axis=(0, 1), keepdims=True)
+    img = (img - mean) * contrast + mean
+    gray = img.mean(axis=2, keepdims=True)
+    img = gray + (img - gray) * saturation
+    img = np.clip(img, 0.0, 255.0)
+
+    dy = int(rng.randint(-4, 5))   # -4 .. +4 像素
+    dx = int(rng.randint(-4, 5))
+    img = _translate(img, dy, dx)
+
+    return img.astype(np.uint8)
+
+
+def augment_copies(img_dir, suite, task_stem, ep_idx, t0, axis_key, frame_arrays, n_copies):
+    """为一条题 (ep, t0, axis_key) 生成 n_copies 份增广图像。
+
+    每份 = 每个相机一帧；文件名带 `_{axis_key}_aug{copy:02d}` 后缀，绝不覆盖干净图。
+    种子 = (ep_idx, t0, axis_key, cam, copy) —— 与题、相机、份数一一对应，重跑结果一致。
+    返回 [(copy, [abs_path, ...]), ...]，路径顺序和干净 `imgs` 一致（agentview 在前）。
+    """
+    import imageio.v2 as imageio
+    out = []
+    for copy in range(1, n_copies + 1):
+        paths = []
+        for cam, arr in frame_arrays.items():
+            rng = np.random.RandomState(_aug_seed(ep_idx, t0, axis_key, cam, copy))
+            aug = augment_image(arr, rng)
+            p = img_dir / f"{suite}_{task_stem[:12]}_e{ep_idx:02d}_t{t0:04d}_{cam}_{axis_key}_aug{copy:02d}.png"
+            if not p.exists():
+                imageio.imwrite(p, aug)
+            paths.append(str(p.resolve()))
+        out.append((copy, paths))
+    return out
+
+
+def emit_rows(fo, row, aug):
+    """写干净行 + （可选）增广行。返回写出的行数。
+
+    aug 为 None（不增广）时行为与老版本完全一致：只写一行干净行。
+    """
+    fo.write(json.dumps(row, ensure_ascii=False) + "\n")
+    n = 1
+    if aug:
+        for copy, paths in aug:
+            r = dict(row)
+            r["images"] = paths
+            r["meta"] = {**row.get("meta", {}), "aug": copy}
+            fo.write(json.dumps(r, ensure_ascii=False) + "\n")
+            n += 1
+    return n
+
+
+# ==========================================================================
 # 主流程
 # ==========================================================================
 
@@ -231,6 +323,10 @@ def main():
     ap.add_argument("--val-frac", type=float, default=0.2, help="val 占每个任务的比例")
     ap.add_argument("--audit-leak", action="store_true", help="扫描 state 里有没有几何泄漏")
     ap.add_argument("--limit", type=int, default=0, help="最多输出多少行（0=不限）")
+    ap.add_argument("--augment", action="store_true",
+                    help="对训练集图像做 LIBERO 风格轻量增广（颜色抖动+少量平移），val 保持干净")
+    ap.add_argument("--augment-copies", type=int, default=1,
+                    help="每个原始帧额外导出几份增广（仅训练集，需 --augment）")
     args = ap.parse_args()
 
     data_dir = Path(args.data)
@@ -285,6 +381,8 @@ def main():
     img_dir = Path(args.image_dir)
     if args.images != "none":
         img_dir.mkdir(parents=True, exist_ok=True)
+    if args.augment and args.images == "none":
+        print("!! --augment 需要 --images（agentview/wrist/both），当前 --images none，增广不生效")
 
     n_rows = 0
     n_skipped = 0
@@ -323,16 +421,25 @@ def main():
                 target = chunk[:, :POS_DIM].sum(axis=0)          # [6]
 
                 imgs = []
+                frame_arrays = {}          # cam -> 原始帧（增广用；val 只用干净图，不增广）
                 if args.images != "none":
                     for cam in (["agentview"] if args.images == "agentview" else
                                 ["eye_in_hand"] if args.images == "wrist" else
                                 ["agentview", "eye_in_hand"]):
                         arr = ep[cam][min(t0, len(ep[cam]) - 1)]
+                        frame_arrays[cam] = arr
                         p = img_dir / f"{suite}_{task_stem[:12]}_e{ep_idx:02d}_t{t0:04d}_{cam}.png"
                         if not p.exists():
                             import imageio.v2 as imageio
                             imageio.imwrite(p, arr)
                         imgs.append(str(p.resolve()))
+
+                def aug_for(axis_key):
+                    """该题（axis_key）的增广份列表；不开增广 / 无图 / val 时返回 None。"""
+                    if not (args.augment and frame_arrays and not is_val):
+                        return None
+                    return augment_copies(img_dir, suite, task_stem, ep_idx, t0,
+                                          axis_key, frame_arrays, args.augment_copies)
 
                 # 6 道轴题
                 for d in range(POS_DIM):
@@ -356,8 +463,7 @@ def main():
                                           (np.abs(reps[i - 1] - target[d]) if i > 0 else np.inf)) else i - 1
                             if 0 <= j < len(reps):
                                 row["soft"] = {bin_key(j, len(reps)): round(w, 4)}
-                    fo.write(json.dumps(row, ensure_ascii=False) + "\n")
-                    n_rows += 1
+                    n_rows += emit_rows(fo, row, aug_for(AXIS_NAMES[d]))
 
                 # 1 道夹爪题
                 g = chunk[:, GRIP_DIM]
@@ -373,8 +479,7 @@ def main():
                 }
                 if imgs:
                     row["images"] = imgs
-                fo.write(json.dumps(row, ensure_ascii=False) + "\n")
-                n_rows += 1
+                n_rows += emit_rows(fo, row, aug_for("grip"))
 
                 if args.audit_leak:
                     leak_flags.extend(audit_state(build_state(task_text, t0, T, ep, last)))
@@ -386,6 +491,8 @@ def main():
 
     print(f"\n写出 {n_rows} 行 -> {out_path}")
     print(f"（每题一行：每个决策 {POS_DIM + 1} 题）")
+    if args.augment and args.images != "none":
+        print(f"（已开启 --augment：训练集每题额外 {args.augment_copies} 份增广，val 保持干净）")
     if args.audit_leak:
         uniq = sorted(set(leak_flags))
         print("\n=== 几何泄漏扫描 ===")

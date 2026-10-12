@@ -4,7 +4,10 @@
 - 动作空间：离散 7 题联合动作（6 轴 bins + 夹爪 3 选项）；每题独立按温度
   softmax 采样，策略对数概率 = 7 题对数概率之和。
 - 算法：标准 PPO —— clipped objective 作用在 7 题联合对数概率上，
-  value loss = MSE(GAE returns)，entropy bonus；Adam lr 1e-4（readout 尺度）。
+  value loss = MSE(归一化 GAE returns)，entropy bonus；Adam lr 1e-4（readout 尺度）。
+  value target 归一化：returns 先在 buffer 内标准化 R_norm = (R − mean(R)) /
+  (std(R) + eps)，value head 拟合 R_norm；优势从归一化回报重算 A = R_norm − V(s)，
+  再做一次 buffer 级优势归一化（见 compute_gae 与 update 的注释）。
 - 环境：本目录 env_libero.py 的 LiberoRLEnv
   （reset(task) -> obs；step(7 维 int) -> (obs, reward, done, info)）。
 
@@ -173,10 +176,21 @@ def rollout(model, value_head, envs, questions, counts7, args, tasks, rotate, it
 
 
 def compute_gae(steps, v_end, args):
-    """GAE + returns（每个 env 一条轨迹，done 处截断），优势按整个 buffer 归一。"""
+    """算 λ-returns，归一化后重算优势（每个 env 一条轨迹，done 处截断）。
+
+    具体配方（value target 归一化的修复点）：
+      1. 每条轨迹倒推 GAE(λ) 回报 R = gae + V（TD-λ return，done 处截断）。
+      2. R_norm = (R − mean(R)) / (std(R) + eps)    ← buffer 级标准化 value target
+      3. A = R_norm − V(s)                          ← 优势从归一化回报重算，与
+         value head 拟合的目标保持一致（V 拟合 R_norm，A 近似零均值）。
+      4. A = (A − mean(A)) / (std(A) + eps)         ← 与旧代码一致，再做一次优势归一。
+
+    为什么必须归一：稠密奖励在 ~300 步上累积，returns 量级 8~30，而 value head 是
+    新初始化的线性层；直接 MSE 会拿到巨大梯度，value loss 4.9 → 38.9、grad norm
+    100 → 267 正是这个病。归一化后 value target 落到 O(1)，训练才稳。
+    """
     n = len(steps[0]["done"])
     t_len = len(steps)
-    adv = torch.zeros(n, t_len)
     ret = torch.zeros(n, t_len)
     for i in range(n):
         gae = 0.0
@@ -186,12 +200,16 @@ def compute_gae(steps, v_end, args):
             mask = 0.0 if s["done"][i] else 1.0
             delta = s["rew"][i] + args.gamma * next_val * mask - s["val"][i].item()
             gae = delta + args.gamma * args.lam * mask * gae
-            adv[i, t] = gae
             ret[i, t] = gae + s["val"][i].item()
-    adv = adv.view(-1)
     ret = ret.view(-1)
+    # --- 归一化 value target：R_norm = (R − mean(R)) / (std(R) + eps) ---
+    ret_norm = (ret - ret.mean()) / (ret.std() + 1e-8)
+    # --- 优势从归一化回报重算：A = R_norm − V(s)（与 value target 保持一致） ---
+    vals = torch.stack([s["val"] for s in steps], dim=1).reshape(-1)  # [N*T] n-major
+    adv = ret_norm - vals
+    # --- 与旧代码一致：优势再做一次 buffer 级归一化 ---
     adv = (adv - adv.mean()) / (adv.std() + 1e-8)
-    return adv, ret
+    return adv, ret_norm
 
 
 # ----------------------------------------------------------------------------
@@ -229,6 +247,8 @@ def update(model, value_head, opt, steps, questions, counts7, adv, ret, args):
             a = adv[mb].to(logits.device)
             clipped = torch.clamp(ratio, 1.0 - args.clip, 1.0 + args.clip)
             policy_loss = -torch.min(ratio * a, clipped * a).mean()
+            # value head 拟合归一化回报 R_norm（compute_gae 里已标准化），量级 O(1)，
+            # 避免稠密奖励在 ~300 步累积到 8~30 把新初始化的 value head 打爆。
             value_loss = F.mse_loss(values, ret[mb].to(logits.device))
             ent = joint_entropy(logits, counts7).mean()
 

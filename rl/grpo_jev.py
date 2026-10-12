@@ -2,23 +2,30 @@
 
 - 粒度：readout-only —— 冻结 backbone，只训 255 路 readout（无 value head）。
 - 动作空间：离散 7 题联合动作（6 轴 bins + 夹爪 3 选项），每题独立按温度采样。
-- 算法：GRPO —— 每个决策步对同一 obs 采样 G 个动作（--group-size），各自在
-  环境里执行，组内相对优势 (r − mean(r)) / (std(r) + eps)，policy gradient
-  更新在 7 题联合对数概率上，加对参考 readout（本迭代更新前的策略，第一迭代
-  就是 BC 检查点的 readout）的 KL 惩罚。
+- 算法：EPISODE-level GRPO。对同一（任务 + 起始状态）用同一 seed reset，rollout
+  G 条完整 episode（--group-size，默认 4；完整 episode 成本高：每组 G × ep_len
+  个决策步的 env 交互）。第 g 条 episode 的回报 R_g = Σ 该集每一步实际收到的奖励
+  （稠密距离项 + 终止成功奖励，不折现）。组内相对优势
+  A_g = (R_g − mean(R)) / (std(R) + eps)，policy gradient 作用在该 episode 的
+  全部 7 题决策步上（每步同一权重 A_g），加对参考 readout（本迭代更新前的策略，
+  第一迭代就是 BC 检查点的 readout）的 KL 惩罚。
+  为什么是 episode 级而不是旧的"每步对同一 obs 采样 G 个动作"：环境奖励 = 稠密
+  距离项 + 成功时的 1.0 终止奖励，成功是终止事件，几乎从不落在单步奖励里。按
+  单步奖励算优势只能优化短视的每步距离，策略永远学不会完成任务（对应旧日志：
+  reward 平、KL 涨到 8-9 nats、entropy 塌缩、success≈0）。episode 级把"成功奖励"
+  放回回报里，优势才包含"完成整条任务"的信号。
 - 环境：本目录 env_libero.py 的 LiberoRLEnv
   （reset(task) -> obs；step(7 维 int) -> (obs, reward, done, info)）。
 
-  环境没有 clone()，所以"同一 obs 分支 G 次"用【同种子 reset + 回放已走动作】
-  实现（要求环境确定性；每集每步校验，不一致会打警告）。代价是每集 O(G·T²)
-  次 env.step —— 给 env 加上状态 fork（clone）后应删掉回放，回到 O(G·T)。
+  G 条 episode 各自从同一 seed reset 后独立走满（--ep-len 是每条 episode 的决策
+  步上限），不需要 env 的 clone()，也没有旧版的"同种子 reset + 回放已走动作"。
 
 ⚠️ 状态：py_compile 通过；【未在真实 LIBERO 环境上验证过】。首次跑大概率要
 配合调 rollout / 奖励 / 超参。GRPO 在文本 LLM 后训练里成熟，在 VLA 上验证少于
 PPO —— 本脚本是方法对比。
 
 用法（与操作手册 v2-2 一致）：
-    python grpo_jev.py --ckpt ../ckpt_hf --out ./ckpt_rl_grpo --group-size 8 \
+    python grpo_jev.py --ckpt ../ckpt_hf --out ./ckpt_rl_grpo --group-size 4 \
         --steps 50000 --lr 1e-4 --data ../data/libero
 """
 
@@ -28,7 +35,6 @@ import argparse
 import json
 import math
 import os
-import warnings
 from pathlib import Path
 
 import numpy as np
@@ -58,9 +64,11 @@ def parse_args():
     ap.add_argument("--horizon", type=int, default=8)
     ap.add_argument("--n-bins", type=int, default=33)
     ap.add_argument("--steps", type=int, default=50000, help="总决策步预算")
-    ap.add_argument("--group-size", type=int, default=8,
-                    help="GRPO 组大小 G：每个决策步对同一 obs 采样/执行的动作数（4~8）")
-    ap.add_argument("--ep-len", type=int, default=40, help="每集最多多少决策步")
+    ap.add_argument("--group-size", type=int, default=4,
+                    help="GRPO 组大小 G：同一（任务 + 起始状态）rollout 多少条完整 episode"
+                         "（完整 episode 贵，每组 G × ep_len 次 env.step，默认 4）")
+    ap.add_argument("--ep-len", type=int, default=40,
+                    help="每条 episode 最多多少决策步（即每集的决策步上限）")
     ap.add_argument("--tasks-per-iter", type=int, default=4,
                     help="每迭代轮换几个任务（每个任务跑一集）")
     ap.add_argument("--lr", type=float, default=1e-4)
@@ -92,16 +100,14 @@ def parse_args():
 
 
 # ----------------------------------------------------------------------------
-# Rollout：每任务一集；每个决策步对同一 obs 采样 G 个动作并各自执行
+# Rollout：每任务一个组观察（同一 seed 的起始状态）→ rollout G 条完整 episode
 # ----------------------------------------------------------------------------
 
-def rollout_iter(model, tasks, task_questions, counts7, args, it,
-                 trunk_cache, branch_cache):
+def rollout_iter(model, tasks, task_questions, counts7, args, it, env_cache):
     k = min(args.tasks_per_iter, len(tasks))
     offset = (it * k) % len(tasks)
     samples = []
     sum_r = 0.0
-    n_succ = 0
     n_samp = 0
     n_ep = 0
     n_ep_succ = 0
@@ -110,92 +116,74 @@ def rollout_iter(model, tasks, task_questions, counts7, args, it,
     for j in range(k):
         task = tasks[(offset + j) % len(tasks)]
         ep_seed = args.seed + it * 1024 + j
-        trunk = trunk_cache.get(task)
-        branch = branch_cache.get(task)
+        env = env_cache.get(task)
         questions = task_questions.get(task)
         if questions is None:
-            questions = trunk.questions
+            questions = env.questions
             task_questions[task] = questions
 
-        obs_t = trunk.reset(task, seed=ep_seed)
-        # 启动自检（只做一次）：obs 必须带双视角图像（与 BC 训练一致）。缺图像会让
-        #   RL 静默退化成 state-only，hidden 分布错配，策略学不出来。
-        if not _img_checked:
-            _n_img = len(obs_t.get("images") or [])
-            print(f"[grpo] obs 图像数 = {_n_img}"
-                  f"（BC 训练为双视角 2；0 表示缺图像，训练必然学坏）", flush=True)
-            if _n_img == 0:
-                raise RuntimeError(
-                    "obs 没有图像（BC 训练是双视角）。RL 会在错配的输入分布上训练，"
-                    "必须先在 env_libero._obs() 里把相机键名改对，或确认 env 已开渲染。")
-            _img_checked = True
-        trunk_acts = []        # 本集已执行的主干动作（回放前缀）
-        warned = False
-        last_success = False
-        for t in range(args.ep_len):
-            rows = rows_for_obs(obs_t, questions)
-            batch = model.prepare(rows)
-            c7 = counts7_of(batch, 1)
-            if counts7 is not None and c7 != counts7:
-                raise ValueError(f"rollout 选项数与首迭代不一致：{c7} vs {counts7}")
-            counts7 = c7
-            with torch.no_grad():
-                _hidden, logits = forward_hidden_logits(model, batch)
-                acts, lp = sample_actions(logits, counts7, 1, args.temp,
-                                          groups=args.group_size)
-            acts = acts.cpu()
-            lp = lp.cpu()
+        # 组内 G 条完整 episode：同一 seed reset 出同一起始状态，各自独立走满。
+        # ep[g] 收集该 episode 每个决策步的 (obs, act, lp)，回报 R_g = Σ 每步奖励。
+        ep = [[] for _ in range(args.group_size)]
+        R = torch.zeros(args.group_size)
+        ep_succ = [False] * args.group_size
 
-            rs = np.zeros(args.group_size)
-            dones = np.zeros(args.group_size, bool)
-            succ_flags = np.zeros(args.group_size, bool)
-            for g in range(args.group_size):
-                # 分支：同种子 reset + 回放主干动作 → 复现同一 obs_t（要求确定性）
-                obs_b = branch.reset(task, seed=ep_seed)
-                for a in trunk_acts:
-                    branch.step(a)
-                if obs_b["state"] != obs_t["state"] and not warned:
-                    warnings.warn(
-                        f"[grpo] 回放假设不成立（任务 {task} 第 {t} 步）：分支 env 回放后"
-                        f"状态与主干不一致 —— 环境不确定或种子失效，组内优势不可信。"
-                        f"给 env 加 clone() 接口后应删掉回放。", stacklevel=2)
-                    warned = True
-                _obs2, r, done, info = branch.step(to_env_action(acts[g].numpy(), counts7))
-                rs[g] = float(r)
-                dones[g] = bool(done)
-                if info.get("success"):
-                    succ_flags[g] = True
-                    last_success = True
-
-            r_t = torch.as_tensor(rs, dtype=torch.float32)
-            adv = (r_t - r_t.mean()) / (r_t.std() + 1e-8)   # 组内相对优势
-            for g in range(args.group_size):
+        for g in range(args.group_size):
+            obs_t = env.reset(task, seed=ep_seed)
+            # 启动自检（只做一次）：obs 必须带双视角图像（与 BC 训练一致）。缺图像会让
+            #   RL 静默退化成 state-only，hidden 分布错配，策略学不出来。
+            if not _img_checked:
+                _n_img = len(obs_t.get("images") or [])
+                print(f"[grpo] obs 图像数 = {_n_img}"
+                      f"（BC 训练为双视角 2；0 表示缺图像，训练必然学坏）", flush=True)
+                if _n_img == 0:
+                    raise RuntimeError(
+                        "obs 没有图像（BC 训练是双视角）。RL 会在错配的输入分布上训练，"
+                        "必须先在 env_libero._obs() 里把相机键名改对，或确认 env 已开渲染。")
+                _img_checked = True
+            ep_r = 0.0
+            for t in range(args.ep_len):
+                rows = rows_for_obs(obs_t, questions)
+                batch = model.prepare(rows)
+                c7 = counts7_of(batch, 1)
+                if counts7 is not None and c7 != counts7:
+                    raise ValueError(f"rollout 选项数与首迭代不一致：{c7} vs {counts7}")
+                counts7 = c7
+                with torch.no_grad():
+                    _hidden, logits = forward_hidden_logits(model, batch)
+                    acts, lp = sample_actions(logits, counts7, 1, args.temp)
+                acts = acts.cpu()
+                lp = lp.cpu()
                 # 存【完整 obs】（state + images），不是只有 state：update() 必须用
                 # 与 rollout 完全相同的 rows 重建 minibatch，否则更新阶段的前向缺图像，
                 # 和 rollout 的前向（带图像）落在两个输入分布上，梯度是错的。
                 # _obs() 每次调用返回全新 dict（图像也是新的 PIL 对象），obs_t 在这
-                # 之后只是被重绑定到新 obs，旧对象不会被改，引用安全；G 个样本共享
-                # 同一个 obs 引用，内存 O(T) 而非 O(T·G)。
-                samples.append({"obs": obs_t, "task": task,
-                                "act": acts[g], "lp": lp[g], "adv": adv[g]})
-            sum_r += float(rs.sum())
-            n_succ += int(succ_flags.sum())
-            n_samp += args.group_size
+                # 之后只是被重绑定到新 obs，旧对象不会被改，引用安全。
+                ep[g].append({"obs": obs_t, "act": acts[0], "lp": lp[0]})
+                obs_t, r, done, info = env.step(to_env_action(acts[0].numpy(), counts7))
+                ep_r += float(r)
+                sum_r += float(r)
+                n_samp += 1
+                if info.get("success"):
+                    ep_succ[g] = True
+                if done:
+                    break
 
-            pick = int(torch.argmax(r_t))   # 组内奖励最高的动作当主干继续走
-            trunk_action = to_env_action(acts[pick].numpy(), counts7)
-            if dones[pick]:
-                break
-            obs_t, _r, done, _info = trunk.step(trunk_action)
-            trunk_acts.append(trunk_action)
-            if done:
-                break
+            R[g] = ep_r
+            n_ep += 1
+            n_ep_succ += int(ep_succ[g])
 
-        n_ep += 1
-        n_ep_succ += int(last_success)
+        # episode 级组内相对优势：A_g = (R_g − mean(R)) / (std(R) + eps)。
+        # 该 episode 的全部决策步共享同一个 A_g。
+        adv = (R - R.mean()) / (R.std() + 1e-8)
+        for g in range(args.group_size):
+            for s in ep[g]:
+                s["adv"] = adv[g]
+                s["task"] = task
+                samples.append(s)
 
     stats = {"mean_reward": sum_r / max(n_samp, 1),
-             "success_rate": n_succ / max(n_samp, 1),
+             "success_rate": n_ep_succ / max(n_ep, 1),
              "episodes": n_ep,
              "episode_successes": n_ep_succ}
     return samples, counts7, stats
@@ -263,10 +251,8 @@ def main():
           f"backbone 已冻结；无 value head", flush=True)
 
     max_tasks = args.tasks_per_iter + 2
-    trunk_cache = TaskEnvCache(lambda task: make_env(task, scheme, args, args.seed),
-                               max_tasks)
-    branch_cache = TaskEnvCache(lambda task: make_env(task, scheme, args, args.seed),
-                                max_tasks)
+    env_cache = TaskEnvCache(lambda task: make_env(task, scheme, args, args.seed),
+                             max_tasks)
     task_questions: dict[str, list[dict]] = {}
     counts7 = None
 
@@ -299,7 +285,8 @@ def main():
         "env": {"dense_reward": args.dense_reward, "dense_scale": args.dense_scale,
                 "max_env_steps": args.max_env_steps,
                 "libero_path": os.environ.get("LIBERO_PATH", "/root/autodl-tmp/LIBERO")},
-        "group_branch": "同种子 reset + 回放主干动作（env 无 clone，要求环境确定性）",
+        "group_branch": f"episode 级 GRPO：同一 seed 起始状态 rollout G={args.group_size} 条"
+                        f"完整 episode（每组 G × ep_len 次 env.step），回报取每集奖励之和",
         "rebuild": f"backbone 不变：DecisionModel(checkpoint='{args.ckpt}') 后 "
                    f"readout.load_state_dict(load_file('<out>/readout.safetensors'))；"
                    f"或直接加载 --merge-checkpoint 产出的目录。",
@@ -312,7 +299,7 @@ def main():
             ref_weight = model.readout.weight.detach().clone()   # 参考 = 本迭代更新前的 readout
             samples, counts7, roll_stats = rollout_iter(
                 model, tasks, task_questions, counts7, args, it,
-                trunk_cache, branch_cache)
+                env_cache)
 
             model.train()
             upd = update(model, ref_weight, opt, samples, task_questions, counts7, args)
@@ -334,8 +321,7 @@ def main():
         save_rl_artifact(args.out, model, None, config)
         if args.merge_checkpoint:
             merge_checkpoint(args.ckpt, args.merge_checkpoint, model, None)
-        trunk_cache.close_all()
-        branch_cache.close_all()
+        env_cache.close_all()
         print(f"[done] 产物在 {args.out}（readout.safetensors + rl_config.json）", flush=True)
 
 

@@ -56,6 +56,13 @@ matilda-jev-v1 的训练脚手架。
 
     没有前缀复用。所以一次问 K 道题 = K 份 state 的 token 开销。
     想要前缀复用得自己改 prepare()。这一条要跟 Zeyu 确认用哪个方案。
+
+【事实 5】LoRA 与 DeepSpeed ZeRO-3 的组合【未验证】。
+
+    --lora 会把 peft 的 LoRA 适配器挂到 backbone 的注意力投影层上（冻结 backbone，
+    readout 保持可训练）。LoRA 参数在 deepspeed.zero.Init() 之后才创建，和 ZeRO-3 的
+    参数分片很可能冲突 —— 训练机上可能要退回 stage-2，或改用 peft-native 的保存/加载
+    路径。这条路径没在任何真机上验证过，首次跑必须人工确认。
 """
 
 from __future__ import annotations
@@ -64,6 +71,7 @@ import argparse
 import json
 import math
 import os
+import shutil
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -209,6 +217,93 @@ def target_index(row: dict[str, Any]) -> int:
 
 
 # ==========================================================================
+# LoRA / 保存 辅助
+# ==========================================================================
+
+_ATTN_PROJ_SUFFIXES = ("q_proj", "k_proj", "v_proj", "o_proj")
+
+
+def resolve_lora_targets(backbone: torch.nn.Module) -> list[str]:
+    """在 backbone 里定位注意力投影层，返回 peft target_modules 用的【短后缀】列表。
+
+    标准 Qwen 命名是 <...>.self_attn.{q,k,v,o}_proj；这里先在运行时把真实名字打出来，
+    再按后缀匹配，避免盲猜。名字不是这套时，退化成"attention 子模块里的 Linear 叶名"。
+    """
+    names = [name for name, _ in backbone.named_modules()]
+    attn_sample = [n for n in names if "attn" in n.lower()][:6]
+    print(f"[lora] backbone 模块总数 {len(names)}；注意力相关样本：{attn_sample}")
+
+    hits = sorted({n.rsplit(".", 1)[-1] for n in names if n.endswith(_ATTN_PROJ_SUFFIXES)})
+    if hits:
+        print(f"[lora] 按后缀匹配到注意力投影：{hits}")
+        return hits
+
+    # 兜底：名字不叫 q/k/v/o_proj 时，收集 attention 子模块里的 Linear 叶名
+    fallback: list[str] = []
+    for name, mod in backbone.named_modules():
+        if isinstance(mod, torch.nn.Linear):
+            parts = name.split(".")
+            if any("attn" in p.lower() or "attention" in p.lower() for p in parts):
+                fallback.append(parts[-1])
+    fallback = sorted(set(fallback))
+    if fallback:
+        print(f"[warn] 未找到标准 q/k/v/o_proj，按注意力子模块 Linear 叶名兜底：{fallback}")
+        return fallback
+    raise RuntimeError("--lora 找不到任何注意力投影模块，无法挂 LoRA")
+
+
+def _patch_decision_config(directory: Path, **fields: Any) -> None:
+    """把 fitted temperature / val 指标回填进单卡 checkpoint 的 decision_config.json。"""
+    path = directory / "decision_config.json"
+    if not path.is_file():
+        return
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    for key, value in fields.items():
+        if value is not None:
+            cfg[key] = value
+    path.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _save_lora_artifact(model: Any, destination: Path, temperature: float | None, note: str) -> None:
+    """LoRA 单卡保存：基础 backbone + readout + processor + LoRA adapter。
+
+    model.backbone 是 peft 的 PeftModel；.base_model 才是原始 Qwen3_5Model。
+    复用 save_artifact 保证与 DecisionModel.save 同构的 HF 目录，再额外存 adapter。
+    （LoRA 加载路径未验证，见 docstring。）
+    """
+    from maincode_jev_serve.model import save_artifact
+
+    base_backbone = model.backbone.base_model
+    save_artifact(
+        destination,
+        lambda d: base_backbone.save_pretrained(str(d), max_shard_size="5GB"),
+        model.readout.weight,
+        model.processor,
+        base_model=model.base_model,
+        revision=model.revision,
+        codes=model.codes,
+        token_ids=model.token_ids,
+        temperature=model.temperature if temperature is None else temperature,
+        metadata={"note": note},
+    )
+    try:
+        model.backbone.save_pretrained(str(destination))
+        print(f"[lora] LoRA adapter 已保存到 {destination}")
+    except Exception as exc:  # peft 版本差异兜底，别让训练白跑
+        print(f"[warn] LoRA adapter 保存失败（未验证路径，需人工确认）：{exc}")
+
+
+def _build_scheduler(optimizer: Any, scheduler_name: str, warmup_steps: int, total_steps: int) -> Any:
+    """cosine + warmup（transformers 实现）或恒定 lr。"""
+    if scheduler_name == "cosine":
+        from transformers import get_cosine_schedule_with_warmup
+        return get_cosine_schedule_with_warmup(
+            optimizer, num_warmup_steps=warmup_steps, num_training_steps=total_steps,
+        )
+    return torch.optim.lr_scheduler.LambdaLR(optimizer, lambda _: 1.0)
+
+
+# ==========================================================================
 # 自测（不需要权重）
 # ==========================================================================
 
@@ -276,7 +371,7 @@ if __name__ == "__main__":
     ap.add_argument("--selftest", action="store_true", help="不用权重，验证损失逻辑")
     ap.add_argument("--checkpoint", help="模型目录")
     ap.add_argument("--data", help="JSONL 训练数据")
-    ap.add_argument("--val", help="JSONL 验证数据（用于拟合温度）")
+    ap.add_argument("--val", help="JSONL 验证数据（用于早停与拟合温度）")
     ap.add_argument("--out", help="输出目录")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--lr", type=float, default=1e-5)
@@ -284,6 +379,18 @@ if __name__ == "__main__":
     ap.add_argument("--grad-ckpt", action="store_true", default=True)
     ap.add_argument("--no-grad-ckpt", dest="grad_ckpt", action="store_false")
     ap.add_argument("--soft-weight", type=float, default=0.0, help=">0 时对执行题用软标签")
+    ap.add_argument("--scheduler", choices=["constant", "cosine"], default="cosine",
+                    help="lr 调度：cosine + warmup 或恒定（默认 cosine）")
+    ap.add_argument("--warmup-ratio", type=float, default=0.03,
+                    help="warmup 占总步数的比例（默认 0.03）")
+    ap.add_argument("--weight-decay", type=float, default=0.01,
+                    help="AdamW weight decay（默认 0.01）")
+    ap.add_argument("--early-stop-patience", type=int, default=2,
+                    help="连续 N 轮验证 loss 未改善就早停；0 关闭（默认 2）")
+    ap.add_argument("--lora", action="store_true",
+                    help="冻结 backbone，只训 LoRA adapter + readout")
+    ap.add_argument("--lora-r", type=int, default=32)
+    ap.add_argument("--lora-alpha", type=int, default=32)
     ap.add_argument("--deepspeed-config", default=None,
                     help="DeepSpeed ZeRO 配置 JSON 路径（如 ds_config.json）。给则启用分布式训练。")
     ap.add_argument("--local_rank", type=int, default=-1,
@@ -322,6 +429,13 @@ if __name__ == "__main__":
                 "grad_ckpt": args.grad_ckpt,
                 "soft_weight": args.soft_weight,
                 "deepspeed": use_deepspeed,
+                "scheduler": args.scheduler,
+                "warmup_ratio": args.warmup_ratio,
+                "weight_decay": args.weight_decay,
+                "early_stop_patience": args.early_stop_patience,
+                "lora": args.lora,
+                "lora_r": args.lora_r,
+                "lora_alpha": args.lora_alpha,
             }
         )
 
@@ -344,26 +458,31 @@ if __name__ == "__main__":
             checkpoint=args.checkpoint, train=args.grad_ckpt,
             gradient_checkpointing=args.grad_ckpt, device=device,
         )
+
+    # ---- LoRA（可选）：冻结 backbone，只训 LoRA + readout ----
+    if args.lora:
+        if use_deepspeed and is_main:
+            print("[warn] LoRA + DeepSpeed ZeRO-3 未验证，可能冲突；训练机可能需要 stage-2 或 peft-native 路径")
+        raw_model.backbone.requires_grad_(False)  # 冻结基础模型，readout 保持原状态（可训练）
+        targets = resolve_lora_targets(raw_model.backbone)
+        from peft import LoraConfig, TaskType, get_peft_model
+        lora_config = LoraConfig(
+            r=args.lora_r,
+            lora_alpha=args.lora_alpha,
+            target_modules=targets,
+            lora_dropout=0.0,
+            bias="none",
+            task_type=TaskType.FEATURE_EXTRACTION,
+        )
+        raw_model.backbone = get_peft_model(raw_model.backbone, lora_config)
+        if is_main:
+            print(f"[lora] 已挂 LoRA（r={args.lora_r}, alpha={args.lora_alpha}, targets={targets}）")
+
     raw_model.train()
 
     trainable = [p for p in raw_model.parameters() if p.requires_grad]
     if is_main:
         print(f"可训练参数：{sum(p.numel() for p in trainable):,}")
-
-    # ---- 优化器 + 引擎 ----
-    if use_deepspeed:
-        import json
-        with open(args.deepspeed_config) as f:
-            ds_cfg = json.load(f)
-        model, optimizer, _, _ = deepspeed.initialize(
-            model=raw_model, model_parameters=trainable, config=ds_cfg,
-        )
-    else:
-        model = raw_model
-        optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.0, betas=(0.9, 0.95))
-
-    # 训练循环里取 batch 用 raw_model.prepare，forward 走 model（engine 或裸模块）
-    prepare_fn = raw_model.prepare
 
     # ---- 数据（分布式下按 rank 交错切分）----
     rows = load_rows(args.data)
@@ -373,12 +492,67 @@ if __name__ == "__main__":
     if is_main:
         print(f"训练样本：总 {total_rows}，本进程 {len(rows)}")
 
+    val_rows = load_rows(args.val) if (args.val and is_main) else []
+
     out_dir = Path(args.out or "./ckpt_out")
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    # ---- 步数 / 优化器 / 调度器 ----
+    steps_per_epoch = math.ceil(len(rows) / args.batch_size)   # DeepSpeed 下 rows 是 per-process 行数
+    total_steps = args.epochs * steps_per_epoch
+    warmup_steps = int(total_steps * args.warmup_ratio)
+    if is_main:
+        print(f"步数：每轮 {steps_per_epoch}，共 {total_steps}，warmup {warmup_steps}")
+
+    if use_deepspeed:
+        with open(args.deepspeed_config) as f:
+            ds_cfg = json.load(f)
+        # 让 CLI 的 lr / weight_decay 在 DeepSpeed 下也生效（原 ds_config 里写死 1e-5 / 0.0）
+        opt_params = ds_cfg.setdefault("optimizer", {}).setdefault("params", {})
+        opt_params["lr"] = args.lr
+        opt_params["weight_decay"] = args.weight_decay
+        model, optimizer, _, _ = deepspeed.initialize(
+            model=raw_model, model_parameters=trainable, config=ds_cfg,
+        )
+        # DeepSpeed 的 initialize 参数名是 lr_scheduler；但 optimizer 由引擎按 config 创建，
+        # scheduler 只能拿到 optimizer 后再构建，再挂到 engine.lr_scheduler 上由引擎在
+        # optimizer.step() 后自动 step（训练循环里不要再手动 step）。
+        scheduler = _build_scheduler(optimizer, args.scheduler, warmup_steps, total_steps)
+        model.lr_scheduler = scheduler
+    else:
+        model = raw_model
+        optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=args.weight_decay, betas=(0.9, 0.95))
+        scheduler = _build_scheduler(optimizer, args.scheduler, warmup_steps, total_steps)
+
+    # 训练循环里取 batch 用 raw_model.prepare，forward 走 model（engine 或裸模块）
+    prepare_fn = raw_model.prepare
+
+    # ---- 早停 / best 追踪 ----
+    best_val_loss = float("inf")
+    best_epoch = -1
+    best_logits = best_targets = None
+    patience = 0
+    stopped_early = False
+
+    def _save_best() -> None:
+        """保存当前 best epoch 权重到 out_dir/best（覆盖旧的 best）。"""
+        dest = out_dir / "best"
+        if is_main and dest.exists():
+            shutil.rmtree(dest)
+        if use_deepspeed:
+            model.save_checkpoint(out_dir, tag="best")
+        elif args.lora:
+            _save_lora_artifact(model, dest, temperature=None, note=f"best epoch {best_epoch}")
+        else:
+            model.save(dest, temperature=None, note=f"best epoch {best_epoch}")
+
     # ---- 训练循环 ----
     step = 0
+    num_epochs_run = 0
     for epoch in range(args.epochs):
+        num_epochs_run = epoch + 1
+        epoch_loss_sum = 0.0
+        epoch_steps = 0
         for start in range(0, len(rows), args.batch_size):
             chunk = rows[start:start + args.batch_size]
             if not chunk:
@@ -396,7 +570,8 @@ if __name__ == "__main__":
             loss = jev_loss(logits, targets, soft_targets=soft)
 
             if use_deepspeed:
-                # ZeRO-3：gradient_clipping 在 ds_config 里配好，backward+step 由 engine 管
+                # ZeRO-3：gradient_clipping 在 ds_config 里配好，backward+step 由 engine 管，
+                # optimizer.step() 后引擎会自动 step 挂上去的 lr_scheduler。
                 model.backward(loss)
                 model.step()
             else:
@@ -404,58 +579,124 @@ if __name__ == "__main__":
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(trainable, 1.0)
                 optimizer.step()
+                if scheduler is not None:
+                    scheduler.step()
 
+            epoch_loss_sum += float(loss.item())
+            epoch_steps += 1
             step += 1
             if step % 10 == 0 and is_main:
-                print(f"epoch {epoch} step {step}  loss {loss.item():.4f}")
+                print(f"epoch {epoch} step {step}  loss {loss.item():.4f}  lr {float(optimizer.param_groups[0]['lr']):.2e}")
                 if use_wandb:
-                    wandb.log({"loss": loss.item(), "step": step, "epoch": epoch})
+                    wandb.log({"loss": loss.item(), "step": step, "epoch": epoch,
+                               "lr": float(optimizer.param_groups[0]["lr"])})
 
-    # ---- 验证集：损失 + 温度拟合（只在主进程做，减少重复计算）----
+        epoch_train_loss = epoch_loss_sum / max(epoch_steps, 1)
+
+        # ---- 每轮结束：验证 loss + 早停判断（主进程）----
+        epoch_val_loss: float | None = None
+        is_best = False
+        if args.val and is_main:
+            raw_model.eval()
+            val_logits_list, val_targets_list = [], []
+            with torch.no_grad():
+                for start in range(0, len(val_rows), args.batch_size):
+                    chunk = val_rows[start:start + args.batch_size]
+                    if not chunk:
+                        continue
+                    b = raw_model.prepare([to_decision_input(r) for r in chunk])
+                    val_logits_list.append(raw_model(b).cpu())
+                    val_targets_list.append(torch.tensor([target_index(r) for r in chunk]))
+            val_logits = torch.cat(val_logits_list)
+            val_targets = torch.cat(val_targets_list)
+            # 验证损失 = 掩码 CE（原始 logits，不除温度；温度是推理时的事）
+            epoch_val_loss = float(jev_loss(val_logits, val_targets).item())
+            raw_model.train()
+
+            if epoch_val_loss < best_val_loss:
+                best_val_loss = epoch_val_loss
+                best_epoch = epoch
+                best_logits, best_targets = val_logits, val_targets
+                is_best = True
+                patience = 0
+                if is_main:
+                    print(f"新的 best epoch：{best_epoch}，val loss {best_val_loss:.4f}")
+                    _save_best()
+            else:
+                patience += 1
+
+        if is_main:
+            lr_now = float(optimizer.param_groups[0]["lr"])
+            print(f"epoch {epoch}  train_loss {epoch_train_loss:.4f}  "
+                  f"val_loss {epoch_val_loss if epoch_val_loss is not None else float('nan'):.4f}  "
+                  f"lr {lr_now:.2e}  best={is_best}")
+            if use_wandb:
+                wandb.log({"epoch": epoch, "train_loss": epoch_train_loss,
+                           "val_loss": epoch_val_loss, "lr": lr_now, "best": int(is_best)})
+
+        # 早停（多卡下所有 rank 必须同步退出，否则下一个 collective 会死锁）
+        stop_now = args.early_stop_patience > 0 and patience >= args.early_stop_patience
+        if use_deepspeed:
+            stop_flag = torch.tensor(1 if stop_now else 0, dtype=torch.long, device=device)
+            torch.distributed.broadcast(stop_flag, src=0)
+            stop_now = bool(stop_flag.item())
+        if stop_now:
+            if is_main:
+                print(f"早停：val loss 连续 {args.early_stop_patience} 轮未改善"
+                      f"（best epoch {best_epoch}，val loss {best_val_loss:.4f}）")
+            stopped_early = True
+            break
+
+    # ---- 温度拟合（保留原"最终温度拟合"，在 best epoch 的 logits 上做）----
     temperature = 1.0
     validation_loss: float | None = None
-    if args.val and is_main:
-        val_rows = load_rows(args.val)
-        all_logits, all_targets = [], []
-        raw_model.eval()
-        with torch.no_grad():
-            for start in range(0, len(val_rows), args.batch_size):
-                chunk = val_rows[start:start + args.batch_size]
-                if not chunk:
-                    continue
-                b = raw_model.prepare([to_decision_input(r) for r in chunk])
-                all_logits.append(raw_model(b).cpu())
-                all_targets.append(torch.tensor([target_index(r) for r in chunk]))
-            val_logits = torch.cat(all_logits)
-            val_targets = torch.cat(all_targets)
-            # 验证损失 = 掩码 CE（原始 logits，不除温度；温度是推理时的事）
-            validation_loss = float(jev_loss(val_logits, val_targets).item())
-        temperature = fit_temperature(val_logits, val_targets)
-        print(f"验证集损失（masked CE）：{validation_loss:.4f}")
-        print(f"验证集拟合出的温度：{temperature:.4f}")
+    if best_epoch >= 0:
+        temperature = fit_temperature(best_logits, best_targets)
+        validation_loss = float(best_val_loss)
+        if is_main:
+            print(f"best epoch {best_epoch} 验证集损失（masked CE）：{best_val_loss:.4f}")
+            print(f"验证集拟合出的温度：{temperature:.4f}")
 
-    # ---- 保存 + 训练指标（只在主进程）----
+    # ---- 保存 final + 训练指标（只在主进程）----
     if is_main:
         if use_deepspeed:
             # ZeRO-3 保存为 DeepSpeed 分片格式（不 gather 到单卡，避免 52 GiB 超过单卡 25 GiB）。
             # 训练结束后用 convert_deepspeed_to_hf.py 在 CPU 上合并成 HF 格式。
             model.save_checkpoint(out_dir, tag="final")
+        elif args.lora:
+            _save_lora_artifact(model, out_dir / "final", temperature=temperature, note="final epoch")
         else:
-            model.save(out_dir, temperature=temperature, note="trained by jev_train.py")
-        print(f"已保存到 {out_dir}")
+            model.save(out_dir / "final", temperature=temperature, note="trained by jev_train.py")
+
+        # 把 fitted temperature / val 指标回填进单卡 checkpoint 的 decision_config.json
+        if not use_deepspeed:
+            if best_epoch >= 0:
+                _patch_decision_config(out_dir / "best", temperature=float(temperature),
+                                       validation_loss=float(best_val_loss), best_epoch=best_epoch)
+            _patch_decision_config(out_dir / "final", temperature=float(temperature),
+                                   validation_loss=validation_loss,
+                                   best_epoch=(best_epoch if best_epoch >= 0 else None))
+        print(f"已保存 best（epoch {best_epoch}）与 final 到 {out_dir}")
 
         # DeepSpeed 分片没有 decision_config.json，指标单独写成 training_metrics.json。
         # convert_deepspeed_to_hf.py --metrics 和 upload_best_checkpoint.py 都吃这个文件。
         metrics = {
-            "validation_loss": validation_loss,   # 没给 --val 时为 null
+            "validation_loss": validation_loss,   # best epoch 的验证损失；没给 --val 时为 null
             "temperature": float(temperature),
             "epochs": args.epochs,
+            "epochs_run": num_epochs_run,
+            "best_epoch": best_epoch,
             "train_samples": total_rows,          # 所有 rank 的样本总数（交错切分前）
+            "early_stopped": stopped_early,
+            "scheduler": args.scheduler,
+            "warmup_ratio": args.warmup_ratio,
+            "weight_decay": args.weight_decay,
+            "lora": args.lora,
         }
         metrics_path = out_dir / "training_metrics.json"
         metrics_path.write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"训练指标已写入 {metrics_path}：{metrics}")
 
     if use_wandb:
-        wandb.log({"final_temperature": temperature})
+        wandb.log({"final_temperature": temperature, "best_epoch": best_epoch})
         wandb.finish()
