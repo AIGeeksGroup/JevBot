@@ -1,0 +1,7 @@
+{
+  "status": "STOPPED",
+  "stage": "pilot",
+  "error_type": "InterfaceFault",
+  "error": "Cloud pilot remains stopped until user explicitly authorizes recovery after the saved fault",
+  "when_utc": "2026-10-12T17:07:05.076853+00:00"
+}

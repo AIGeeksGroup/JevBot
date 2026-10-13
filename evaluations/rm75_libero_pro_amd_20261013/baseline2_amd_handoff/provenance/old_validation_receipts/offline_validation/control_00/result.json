@@ -1,0 +1,234 @@
+{
+  "task_index": 0,
+  "init_index": 0,
+  "not_formal_metrics": true,
+  "status": "INTERFACE_PASS",
+  "metric_eligible": false,
+  "success": false,
+  "started_utc": "2026-10-12T17:06:39.480222+00:00",
+  "family": "libero_spatial",
+  "dimension": "position",
+  "max_control_steps": 220,
+  "source_manifest_sha256": "f5fabd9ab6566c50079625be276ef283a6f503f77f7f567b20335baba8594bb0",
+  "protocol_sha256": "ea4f572b428abac8a30c9c6bd742ae72d3ef8055150a3df14cd34efbf3b0bc91",
+  "official_bddl_sha256": "d48b60ebde545e9de0bae54a72633532833d9c5feea88687c0e020c27ee70269",
+  "official_init_sha256": "1291bf262b29d55603b55f640e97a352344208ab14da895a6b3c05ecc3a067b0",
+  "scene_setup_seconds": 4.993911335943267,
+  "settling_wall_seconds": 0.08627485507167876,
+  "initial_nonrobot_exact_match": true,
+  "counterfactual_goal_leakage_check": "PASS",
+  "robot": "RM75",
+  "integrator": "implicitfast",
+  "timestep_seconds": 0.002,
+  "observed_instruction": "pick the akita black bowl between the plate and the ramekin and place it on the plate",
+  "model_requests": 0,
+  "servo_direction_diagnostics": [
+    {
+      "axis": "z",
+      "sign": 1,
+      "tcp_delta_m": [
+        0.00155827182912055,
+        0.00958384648353023,
+        0.01414265390071412
+      ],
+      "last_command": {
+        "commanded_tcp_offset_m": [
+          0.0,
+          0.0,
+          0.006
+        ],
+        "ik_position_residual_m": 8.882822453105013e-06,
+        "grasp_stability_gate": false,
+        "orientation_error_rad": 1.4017079436279336,
+        "max_orientation_increment_rad": 0.04,
+        "joint_target": [
+          0.6039655787915564,
+          -1.3933608754034046,
+          -1.8064766185906598,
+          -1.3630757312578587,
+          -1.7137673503614834,
+          1.8239661606771989,
+          1.4688664958773792
+        ],
+        "finger_target": [
+          0.04,
+          -0.04
+        ],
+        "bounded_ik_mode": "IK_SCALED",
+        "target_fk_displacement_m": [
+          -1.0328601040721086e-05,
+          -5.745265475890632e-05,
+          0.005932907965969125
+        ],
+        "target_rotation_increment_rad": 0.03867659421137999,
+        "post_limit_fk_checked": true,
+        "local_fallback_used": false,
+        "joint_delta_scale": 1.0,
+        "free_hand_rotation_deferred": false
+      }
+    },
+    {
+      "axis": "z",
+      "sign": -1,
+      "tcp_delta_m": [
+        0.0011962663463125356,
+        -0.0072293407663990075,
+        -0.01606767005817744
+      ],
+      "last_command": {
+        "commanded_tcp_offset_m": [
+          0.0,
+          0.0,
+          -0.006
+        ],
+        "ik_position_residual_m": 9.955242189316594e-06,
+        "grasp_stability_gate": false,
+        "orientation_error_rad": 1.330134284227626,
+        "max_orientation_increment_rad": 0.04,
+        "joint_target": [
+          0.6147625287636631,
+          -1.4400409236330833,
+          -1.7576017019506562,
+          -1.4048812262505048,
+          -1.6750900834119313,
+          1.776425005122655,
+          1.3837670669654625
+        ],
+        "finger_target": [
+          0.04,
+          -0.04
+        ],
+        "bounded_ik_mode": "LOCAL_POSITION_PRIORITY",
+        "target_fk_displacement_m": [
+          5.819238288118367e-05,
+          5.615850800801819e-05,
+          -0.005991904508023893
+        ],
+        "target_rotation_increment_rad": 0.039489957831400864,
+        "post_limit_fk_checked": true,
+        "local_fallback_used": true,
+        "joint_delta_scale": 1.0,
+        "free_hand_rotation_deferred": false
+      }
+    },
+    {
+      "axis": "x",
+      "sign": 1,
+      "tcp_delta_m": [
+        0.014700647233641118,
+        0.004047972288593604,
+        0.0013118212534872775
+      ],
+      "last_command": {
+        "commanded_tcp_offset_m": [
+          0.006,
+          0.0,
+          0.0
+        ],
+        "ik_position_residual_m": 1.1366236340156509e-05,
+        "grasp_stability_gate": false,
+        "orientation_error_rad": 1.2626447436502324,
+        "max_orientation_increment_rad": 0.04,
+        "joint_target": [
+          0.6570047508979433,
+          -1.428452692031874,
+          -1.7792499749009054,
+          -1.5114859775667104,
+          -1.7125617082227869,
+          1.7848204828770504,
+          1.2450279832567022
+        ],
+        "finger_target": [
+          0.04,
+          -0.04
+        ],
+        "bounded_ik_mode": "IK_SCALED",
+        "target_fk_displacement_m": [
+          0.005923809233935873,
+          -3.1747661480931166e-05,
+          -4.723786524607476e-06
+        ],
+        "target_rotation_increment_rad": 0.0386511786346355,
+        "post_limit_fk_checked": true,
+        "local_fallback_used": false,
+        "joint_delta_scale": 1.0,
+        "free_hand_rotation_deferred": false
+      }
+    },
+    {
+      "axis": "x",
+      "sign": -1,
+      "tcp_delta_m": [
+        -0.010612539419567524,
+        -0.0037871577639393555,
+        -0.003056340838514471
+      ],
+      "last_command": {
+        "commanded_tcp_offset_m": [
+          -0.006,
+          0.0,
+          0.0
+        ],
+        "ik_position_residual_m": 6.484861164688638e-06,
+        "grasp_stability_gate": false,
+        "orientation_error_rad": 1.1916434699755396,
+        "max_orientation_increment_rad": 0.04,
+        "joint_target": [
+          0.6019445778795591,
+          -1.4257011768500942,
+          -1.7468194159364472,
+          -1.3779162730134231,
+          -1.6885315381174633,
+          1.7806702039621385,
+          1.2572924610203495
+        ],
+        "finger_target": [
+          0.04,
+          -0.04
+        ],
+        "bounded_ik_mode": "LOCAL_POSITION_PRIORITY",
+        "target_fk_displacement_m": [
+          -0.005959912162413872,
+          -8.275427016598419e-05,
+          -1.3296582468180773e-05
+        ],
+        "target_rotation_increment_rad": 0.03966000349296871,
+        "post_limit_fk_checked": true,
+        "local_fallback_used": true,
+        "joint_delta_scale": 1.0,
+        "free_hand_rotation_deferred": false
+      }
+    }
+  ],
+  "gripper_open_m": 0.07999099065145956,
+  "gripper_closed_m": 0.0009981966539148878,
+  "goal_atoms_bound": 1,
+  "goal_atom_statuses": [
+    false
+  ],
+  "control_probe": true,
+  "mujoco_warnings": {
+    "mjWARN_INERTIA": 0,
+    "mjWARN_CONTACTFULL": 0,
+    "mjWARN_CNSTRFULL": 0,
+    "mjWARN_VGEOMFULL": 0,
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "control": {
+    "control_steps": 40,
+    "settling_control_steps": 10,
+    "physics_steps": 1250,
+    "physics_wall_seconds": 0.44350942480377853,
+    "ik_wall_seconds": 0.9085939172655344,
+    "ik_unreachable_commands": 0,
+    "post_limit_holds": 0,
+    "local_ik_fallbacks": 17,
+    "simulation_seconds_after_settling": 2.0
+  },
+  "wall_seconds": 7.0745594459585845,
+  "worker_threads": 1,
+  "completed_utc": "2026-10-12T17:06:46.554721+00:00"
+}

@@ -1,0 +1,48 @@
+{
+  "language": "put both moka pots on the stove",
+  "goals": [
+    [
+      "on",
+      "moka_pot_1",
+      "flat_stove_1_cook_region"
+    ],
+    [
+      "on",
+      "moka_pot_2",
+      "flat_stove_1_cook_region"
+    ],
+    [
+      "turnon",
+      "flat_stove_1"
+    ]
+  ],
+  "initial_index": 6,
+  "state_shape": [
+    50,
+    47
+  ],
+  "state_transfer_joints": [
+    "moka_pot_1_joint0",
+    "moka_pot_2_joint0",
+    "flat_stove_1_button"
+  ],
+  "mount": [
+    -0.08,
+    -0.05,
+    1.25
+  ],
+  "initial_success": false,
+  "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+  "initial_state_sha256": "159cdf19f314e87b51088ee3a53e2555ade45e870e7923d6ea12b2aef8bacf2b",
+  "integrator": "implicitfast",
+  "integrator_id": 3,
+  "physics_timestep_seconds": 0.002,
+  "protocol_version": 3,
+  "startup_wait_seconds": 0.5,
+  "startup_physics_steps": 250,
+  "post_startup_success": false,
+  "execution_revision": 6,
+  "planning_attempt_limit": 3,
+  "exact_query_cache": true,
+  "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+}

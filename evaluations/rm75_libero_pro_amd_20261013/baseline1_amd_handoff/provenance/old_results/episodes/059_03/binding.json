@@ -1,0 +1,43 @@
+{
+  "language": "pick the bbq sauce and place it in the basket",
+  "goals": [
+    [
+      "in",
+      "bbq_sauce_1",
+      "basket_1_contain_region"
+    ]
+  ],
+  "initial_index": 3,
+  "state_shape": [
+    50,
+    110
+  ],
+  "state_transfer_joints": [
+    "tomato_sauce_1_joint0",
+    "basket_1_joint0",
+    "milk_1_joint0",
+    "butter_1_joint0",
+    "orange_juice_1_joint0",
+    "chocolate_pudding_1_joint0",
+    "bbq_sauce_1_joint0"
+  ],
+  "mount": [
+    -0.08,
+    -0.05,
+    0.31499999999999995
+  ],
+  "initial_success": false,
+  "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+  "initial_state_sha256": "2d167165f18f7b2810938fdd01d35a6564ff4ce68b5e5d8c37e26893ed3b315e",
+  "integrator": "implicitfast",
+  "integrator_id": 3,
+  "physics_timestep_seconds": 0.002,
+  "protocol_version": 3,
+  "startup_wait_seconds": 0.5,
+  "startup_physics_steps": 250,
+  "post_startup_success": false,
+  "execution_revision": 6,
+  "planning_attempt_limit": 3,
+  "exact_query_cache": true,
+  "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+}

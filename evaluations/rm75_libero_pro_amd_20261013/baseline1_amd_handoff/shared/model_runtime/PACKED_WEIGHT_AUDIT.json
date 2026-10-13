@@ -1,0 +1,7 @@
+{
+  "source_packed_build_audit": "/shared/yue/jev-nvfp4-20261007/artifacts/all/BUILD_AUDIT.json",
+  "source_packed_build_audit_sha256": "920a804a1013ab4c0d8113e95b3727233de610804c6955e44a9abdc8fd02b311",
+  "packed_weight_files_identical": true,
+  "runtime_changes": "Only W4A16 loading and per-matrix dequantization; weight bytes unchanged",
+  "no_gradient_training": true
+}

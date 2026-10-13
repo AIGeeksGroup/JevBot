@@ -1,0 +1,81 @@
+{
+  "success": true,
+  "failure_category": null,
+  "decisions": 17,
+  "wall_seconds": 43.86347214807756,
+  "official_goal_status": [
+    true
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 16.820000000001556,
+  "physics_steps": 8410,
+  "metadata": {
+    "language": "push the cream cheese to the front of the stove",
+    "goals": [
+      [
+        "on",
+        "cream_cheese_1",
+        "main_table_stove_front_region"
+      ]
+    ],
+    "initial_index": 5,
+    "state_shape": [
+      50,
+      79
+    ],
+    "state_transfer_joints": [
+      "akita_black_bowl_1_joint0",
+      "cream_cheese_1_joint0",
+      "wine_bottle_1_joint0",
+      "plate_1_joint0",
+      "wooden_cabinet_1_top_level",
+      "wooden_cabinet_1_middle_level",
+      "wooden_cabinet_1_bottom_level",
+      "flat_stove_1_button"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.25
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "171002d234a15e6544649ea6111f9c6ba7c2e732255dfb215651431779916d89",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 5.2909538119565696,
+    "startup_seconds": 0.05316936899907887,
+    "model_api_seconds": 34.88013067422435,
+    "control_preparation_seconds": 0.19752549938857555,
+    "physics_seconds": 2.2949234689585865,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 37,
+    "http_requests": 32,
+    "cache_hits": 5,
+    "unique_queries": 32,
+    "reused_duration_seconds": 4.867690045852214,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

@@ -1,0 +1,32 @@
+{
+  "complete": true,
+  "device": "AMD Instinct MI355X",
+  "tests": [
+    {
+      "shape": [
+        128,
+        128
+      ],
+      "bit_identical_to_ModelOpt": true,
+      "GEMM_bit_identical": true
+    },
+    {
+      "shape": [
+        6144,
+        5120
+      ],
+      "bit_identical_to_ModelOpt": true,
+      "GEMM_bit_identical": true
+    },
+    {
+      "shape": [
+        5120,
+        17408
+      ],
+      "bit_identical_to_ModelOpt": true,
+      "GEMM_bit_identical": true
+    }
+  ],
+  "all_fp4_codes_and_finite_positive_scale_codes_checked": true,
+  "runtime_compute": "FP4 weight storage; one-matrix Triton dequantization followed by BF16 GEMM"
+}

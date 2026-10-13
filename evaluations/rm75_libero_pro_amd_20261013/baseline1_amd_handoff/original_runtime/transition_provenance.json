@@ -1,0 +1,74 @@
+{
+  "old_root": "/root/autodl-tmp/baseline1_50ep_v5_20261011",
+  "old_source_hashes": {
+    "tasks.json": "f90e968bb5126c85210ba6994fbf63d20d9b5b408244799d41130c36dd065157",
+    "rm75_pro_worker.py": "431f1c4b6f206251171f114e517a375aeadea0c6357184585eb939208e3a5a16",
+    "baseline1_v3_integrity.py": "8e7ad4e02cf667a2c0ba37f44ff2faf1b6b03cfb8e4059ce640a23356d7ffc16",
+    "model_server_snapshot.json": "8e612f58bdc2cdcb61b98233d4f4d054d2d1f71824e6838a20e46c8b69d17af4",
+    "checkpoint_inventory.json": "95d70fb71e0e2a21dc3a9985b048acfea6f7fa252b8d50cab84a8b24e668369b",
+    "numerical_repair_provenance.json": "9a3cc6c67aada6103ad9c3bec74e6edda9b104bfa0b3e789aecd84c9921c4c2c",
+    "validation_plan.json": "e101248195bcc32d051ec78754de86ad2a333850d556cc9a4c5b9ef8ede88531",
+    "v3_adapter_reference.py": "6a18a58fc07707a9377d30e2c5b1b3dd098eede71b9567ab1bc0f97c3076cc26",
+    "controller_invariance_proof.json": "71acefd6562373cff5e7d6c1015c67f892d92773095e9211a6863b861caee6f9",
+    "validation_reuse_proof.json": "19a839e6d82adcff10968fc83fa8b0636d43e0a23e86f15fb6e0684c229d77b2",
+    "protocol_clarification.json": "84c22cd3490b59ef6f31e349e212cf1e1737e59b71bcc189b3bb027e85bdd0c0",
+    "v4_validation_plan.json": "c1754e6e5fb9fff9e8a55882380754ff28818292e67cf385edc18b6843e87b61",
+    "phase_plan.json": "c404fadbd241de32f910bdfdfe5b1eeaa86b5b628985bb9734087bfda559be2f",
+    "episode_import_provenance.json": "8696d98901b2d992a7555e713821604c988c4ee2e1933a824420a13be94976f2",
+    "transition_provenance.json": "48adf371a350626f8c4099db5aa07bbf9ffad30f2a71b70ffd899e48d54c2c43",
+    "ik_kinematics_equivalence_proof.json": "6419f9a3ab5e8bb22e21799c4e2207764810feabbf7b53042145726ae780011c",
+    "input/env_dump.npz": "12cea2d9fe2bbb4149776081adcd0546d46b74a1e26673803de7d7b1f2150317",
+    "libero_config/config.yaml": "db3fbf5f92851ac9585167bd42c5a2abced1f1b02afc84f63997c55d0049dcf5",
+    "rm75_pro_interface.py": "7a2c9f8bba3c19771ed471a9bf3a3ad56a1508350f22ec980341cb7cddd46b7b",
+    "rm75_pro_queue.py": "8fd696d569f87676f642729833683a1da01422bce7ed595615e780330ed10001",
+    "baseline1_split_schedule.py": "b8d38b26c4c7c9dbc447c86112ce8d7d867be12c57fa9d3879ecd072053a85ce",
+    "coordinate_split_v3.py": "1cf59fb2549db811caa7b77a0bb347f07e3a1e3b1bcad85d8eb007af4a50fd56",
+    "monitor_baseline1_split.py": "16bb8783d0664323becbc8ae9c8bb07a2c0d9348f80b61656c15714305a1b248",
+    "test_baseline1_split_schedule.py": "4ea862a7327eee20f42b18ac66db7548c116f9d4d5850fb41afbe0642ba4e03b",
+    "test_baseline1_phase_fault_guard.py": "f06551da044c4f69f9cb3e656deeb94a62b6c48a06c941bc2c8692cfe04106b6",
+    "test_v4_measurement_invariance.py": "5b54b2c6ccaaec38c874dde9df1f1bf9baaca8a1d1bd095e473b479cc99cc77e",
+    "test_ik_kinematics_equivalence.py": "e920c23ba810fa94ab37666834e8f146e4ba811daf5124368c154f0b5121b77e",
+    "source/libero_bridge.py": "d80182f79c63336067e34eec883f7a2a491104db14562aceaa3740ab2b1cb2f0",
+    "source/libero_rm75_policy.py": "968ade85ed053a9d2ab7f2856d1f7475274a143853746c77ad226418057e4603",
+    "source/libero_rm75_render.py": "5d26eaf1999f6a2479211889e16d1c30bd0afb279be0e473b0b8a25021efb2df",
+    "source/swap_robot.py": "02e7f22214cbb1f806b2a727799d8eaf435b7a978f28f6d503d215635804ae70",
+    "source/rm75.xml": "7599cd570abf7a86fa868b800ccea0e21e97275416a3f3f84d36bd666a3c22fd",
+    "source/libero_rm75_policy.original.py": "cd201088c25e249b1eeec2d84f45e844fe6837b1f453e4e68f5c9391e7610426",
+    "manifest.json": "291e0707687ac5b98370a06e1fd6598bc176b3ff86f48c9f2b0e1e8241cb9490"
+  },
+  "old_results_preserved": true,
+  "imported_scored_episodes": 0,
+  "old_owned_processes": [
+    {
+      "pid": 232338,
+      "role": "coordinate_split_v3.py",
+      "argv": [
+        "/root/autodl-tmp/libero_env/bin/python",
+        "-u",
+        "coordinate_split_v3.py",
+        "/root/autodl-tmp/baseline1_50ep_v5_20261011"
+      ],
+      "state": "T",
+      "start_ticks": "112260498"
+    }
+  ],
+  "changes": [
+    "Reject self-container and already-satisfied model-selected subtasks; at most 3 replans with feedback.",
+    "Deduplicate completed subtasks and remove undone relations.",
+    "Exact ordered query cache, episode-local, frozen stateless argmax service.",
+    "Keep historical inference duration for controller frame budgeting, not measured wall time."
+  ],
+  "unchanged": [
+    "weights",
+    "RM75 mount and morphology",
+    "official inputs and success checks",
+    "implicitfast",
+    "timestep .002",
+    "100 max decisions",
+    "2000 IK iterations and seeds",
+    "8 actual physics substeps",
+    "50 initializations",
+    "one worker",
+    "600s deadline"
+  ]
+}

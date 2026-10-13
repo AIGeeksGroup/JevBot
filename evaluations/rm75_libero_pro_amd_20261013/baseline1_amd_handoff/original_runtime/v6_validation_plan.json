@@ -1,0 +1,29 @@
+{
+  "cases": [
+    {
+      "task_index": 10,
+      "video": false
+    },
+    {
+      "task_index": 50,
+      "video": false
+    },
+    {
+      "task_index": 42,
+      "video": false
+    },
+    {
+      "task_index": 5,
+      "video": false
+    },
+    {
+      "task_index": 0,
+      "video": true
+    }
+  ],
+  "init_index": 0,
+  "max_decisions": 100,
+  "worker_timeout_seconds": 600,
+  "not_formal_metrics": true,
+  "acceptance": "Complete without infrastructure/numerical faults; no repeated completed-subtask loop; original actuator physics and scratch IK, exact-input memoization."
+}

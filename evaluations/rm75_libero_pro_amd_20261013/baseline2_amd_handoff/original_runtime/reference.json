@@ -1,0 +1,11 @@
+{
+  "baseline1_root": "/root/autodl-tmp/baseline1_50ep_v6_20261011",
+  "official_code_root": "/root/autodl-tmp/baseline1_extra3_20261011/LIBERO_PRO",
+  "official_code_revision": "eafdb809426b13153aa1e4c42d6601844217dfec",
+  "dataset_revision": "c86fc3b8293185a6f373677018ff3e37f8391602",
+  "libero_config_path": "/root/autodl-tmp/baseline2_prepare_20261012/libero_config",
+  "stage": "isolated_rm75_v1_validation",
+  "baseline1_manifest_sha256": "cc7d7ae23af94100716d0b022a8834324e122e3c00a5f9655f0f1f8f85c6250a",
+  "server_model_pid": 6414,
+  "formal_gate_closed": true
+}

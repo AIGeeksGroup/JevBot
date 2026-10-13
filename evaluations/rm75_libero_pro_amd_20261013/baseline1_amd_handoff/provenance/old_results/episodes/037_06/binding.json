@@ -1,0 +1,46 @@
+{
+  "language": "put the white mug on the left plate and put the yellow and white mug on the right plate",
+  "goals": [
+    [
+      "on",
+      "porcelain_mug_1",
+      "plate_1"
+    ],
+    [
+      "on",
+      "white_yellow_mug_1",
+      "plate_2"
+    ]
+  ],
+  "initial_index": 6,
+  "state_shape": [
+    50,
+    84
+  ],
+  "state_transfer_joints": [
+    "porcelain_mug_1_joint0",
+    "red_coffee_mug_1_joint0",
+    "white_yellow_mug_1_joint0",
+    "plate_1_joint0",
+    "plate_2_joint0"
+  ],
+  "mount": [
+    -0.08,
+    -0.05,
+    0.76
+  ],
+  "initial_success": false,
+  "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+  "initial_state_sha256": "addc3a2b7737bdacd8ec73126668ce6f02b584f4d712deb67fca8b6da05795cd",
+  "integrator": "implicitfast",
+  "integrator_id": 3,
+  "physics_timestep_seconds": 0.002,
+  "protocol_version": 3,
+  "startup_wait_seconds": 0.5,
+  "startup_physics_steps": 250,
+  "post_startup_success": false,
+  "execution_revision": 6,
+  "planning_attempt_limit": 3,
+  "exact_query_cache": true,
+  "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+}

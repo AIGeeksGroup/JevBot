@@ -1,0 +1,12 @@
+# New evaluation subtree only. Keep secrets, weights and runtime outputs local.
+__pycache__/
+.test_scratch/
+*.pyc
+.venv*/
+.env
+private/
+credentials/
+*.key
+models/
+runs/
+model-*.safetensors

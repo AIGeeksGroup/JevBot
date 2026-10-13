@@ -1,0 +1,45 @@
+{
+  "language": "put the white mug on the plate and put the chocolate pudding to the right of the plate",
+  "goals": [
+    [
+      "on",
+      "porcelain_mug_1",
+      "plate_1"
+    ],
+    [
+      "on",
+      "chocolate_pudding_1",
+      "living_room_table_plate_right_region"
+    ]
+  ],
+  "initial_index": 1,
+  "state_shape": [
+    50,
+    71
+  ],
+  "state_transfer_joints": [
+    "porcelain_mug_1_joint0",
+    "red_coffee_mug_1_joint0",
+    "plate_1_joint0",
+    "chocolate_pudding_1_joint0"
+  ],
+  "mount": [
+    -0.08,
+    -0.05,
+    0.76
+  ],
+  "initial_success": false,
+  "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+  "initial_state_sha256": "970cf4c0646b4270368649a68218b45e627c3eb828ed64d4ba4a9fd7a783e181",
+  "integrator": "implicitfast",
+  "integrator_id": 3,
+  "physics_timestep_seconds": 0.002,
+  "protocol_version": 3,
+  "startup_wait_seconds": 0.5,
+  "startup_physics_steps": 250,
+  "post_startup_success": false,
+  "execution_revision": 6,
+  "planning_attempt_limit": 3,
+  "exact_query_cache": true,
+  "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+}

@@ -1,0 +1,45 @@
+{
+  "language": "put the bottle in the bottom drawer of the cabinet and close it",
+  "goals": [
+    [
+      "close",
+      "white_cabinet_1_bottom_region"
+    ],
+    [
+      "in",
+      "wine_bottle_1",
+      "white_cabinet_1_bottom_region"
+    ]
+  ],
+  "initial_index": 2,
+  "state_shape": [
+    50,
+    51
+  ],
+  "state_transfer_joints": [
+    "akita_black_bowl_1_joint0",
+    "wine_bottle_1_joint0",
+    "white_cabinet_1_top_level",
+    "white_cabinet_1_middle_level",
+    "white_cabinet_1_bottom_level"
+  ],
+  "mount": [
+    -0.08,
+    -0.05,
+    1.25
+  ],
+  "initial_success": false,
+  "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+  "initial_state_sha256": "50581239e8d52f6ebeb950fd0f958567358d87871cec1e0f61e8723b61d666bc",
+  "integrator": "implicitfast",
+  "integrator_id": 3,
+  "physics_timestep_seconds": 0.002,
+  "protocol_version": 3,
+  "startup_wait_seconds": 0.5,
+  "startup_physics_steps": 250,
+  "post_startup_success": false,
+  "execution_revision": 6,
+  "planning_attempt_limit": 3,
+  "exact_query_cache": true,
+  "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+}

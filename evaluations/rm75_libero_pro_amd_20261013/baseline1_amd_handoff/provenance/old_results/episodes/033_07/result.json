@@ -1,0 +1,87 @@
+{
+  "success": false,
+  "failure_category": "decision_limit",
+  "decisions": 100,
+  "wall_seconds": 210.2470871489495,
+  "official_goal_status": [
+    false,
+    false,
+    true
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 96.4999999999565,
+  "physics_steps": 48250,
+  "metadata": {
+    "language": "put both moka pots on the stove",
+    "goals": [
+      [
+        "on",
+        "moka_pot_1",
+        "flat_stove_1_cook_region"
+      ],
+      [
+        "on",
+        "moka_pot_2",
+        "flat_stove_1_cook_region"
+      ],
+      [
+        "turnon",
+        "flat_stove_1"
+      ]
+    ],
+    "initial_index": 7,
+    "state_shape": [
+      50,
+      47
+    ],
+    "state_transfer_joints": [
+      "moka_pot_1_joint0",
+      "moka_pot_2_joint0",
+      "flat_stove_1_button"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.25
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "bbf3bd1895a7b5c4acc424c3c8e34eaab5078987ccb466b41d08cfc0a1153366",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 3.780329816043377,
+    "startup_seconds": 0.04661995614878833,
+    "model_api_seconds": 194.0606732754968,
+    "control_preparation_seconds": 0.4321567884180695,
+    "physics_seconds": 10.22434466285631,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 203,
+    "http_requests": 202,
+    "cache_hits": 1,
+    "unique_queries": 202,
+    "reused_duration_seconds": 0.6674346330109984,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

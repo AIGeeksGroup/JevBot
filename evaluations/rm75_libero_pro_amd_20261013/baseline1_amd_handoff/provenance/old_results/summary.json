@@ -1,0 +1,112 @@
+{
+  "stage": "evaluation",
+  "phase": "phase1_position_task",
+  "dimensions": [
+    "position",
+    "task"
+  ],
+  "status": "RUNNING",
+  "planned": 4000,
+  "completed": 840,
+  "success": 38,
+  "current": {
+    "task_index": 5,
+    "task": "libero_spatial_swap/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+    "init_index": 10,
+    "output": "/root/autodl-tmp/baseline1_50ep_v6_20261011/phases/phase1_position_task/05_libero_spatial_swap/init_10_attempt_1",
+    "log": "/root/autodl-tmp/baseline1_50ep_v6_20261011/phases/phase1_position_task/05_libero_spatial_swap/init_10_attempt_1.log",
+    "worker_pid": 524922
+  },
+  "suites": {
+    "libero_spatial_swap": {
+      "completed": 105,
+      "success": 0,
+      "failures": {
+        "decision_limit": 83,
+        "unreachable_target": 21,
+        "premature_finish": 1
+      }
+    },
+    "libero_spatial_task": {
+      "completed": 105,
+      "success": 0,
+      "failures": {
+        "decision_limit": 94,
+        "unreachable_target": 11
+      }
+    },
+    "libero_object_swap": {
+      "completed": 105,
+      "success": 20,
+      "failures": {
+        "unreachable_target": 10,
+        "decision_limit": 71,
+        "premature_finish": 4
+      }
+    },
+    "libero_object_task": {
+      "completed": 105,
+      "success": 5,
+      "failures": {
+        "decision_limit": 92,
+        "unreachable_target": 3,
+        "premature_finish": 5
+      }
+    },
+    "libero_goal_swap": {
+      "completed": 105,
+      "success": 0,
+      "failures": {
+        "unreachable_target": 75,
+        "decision_limit": 30
+      }
+    },
+    "libero_goal_task": {
+      "completed": 105,
+      "success": 10,
+      "failures": {
+        "unreachable_target": 47,
+        "decision_limit": 48
+      }
+    },
+    "libero_10_swap": {
+      "completed": 105,
+      "success": 3,
+      "failures": {
+        "unreachable_target": 63,
+        "decision_limit": 39
+      }
+    },
+    "libero_10_task": {
+      "completed": 105,
+      "success": 0,
+      "failures": {
+        "unreachable_target": 48,
+        "decision_limit": 57
+      }
+    }
+  },
+  "updated_utc": "2026-10-13T00:38:05.745417+00:00",
+  "official_success_predicates": true,
+  "time_estimate": {
+    "remaining_days_estimate": 5.40668355077128,
+    "remaining_hours_estimate": 129.76040521851073,
+    "measured_video_episodes": 24,
+    "measured_nonvideo_episodes": 816,
+    "video_mean_seconds": 171.55608155850982,
+    "nonvideo_mean_seconds": 147.82830974260716,
+    "nonvideo_estimate_from": "current_phase_complete_formal_episodes",
+    "timing_reference_episodes": 0,
+    "measured_task_conditions": 80,
+    "measured_task_families": [
+      "libero_10",
+      "libero_goal",
+      "libero_object",
+      "libero_spatial"
+    ],
+    "remaining_video_episodes": 0,
+    "unmeasured_video_overhead": false,
+    "short_validation_scaled_to_100": false,
+    "warning": "Provisional full-episode average; early task completion and 100-decision failures are included. Unmeasured video overhead and unseen tasks keep this estimate uncertain."
+  }
+}

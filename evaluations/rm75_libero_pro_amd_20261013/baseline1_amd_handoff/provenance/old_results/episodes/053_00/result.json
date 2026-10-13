@@ -1,0 +1,82 @@
+{
+  "success": false,
+  "failure_category": "decision_limit",
+  "decisions": 100,
+  "wall_seconds": 97.48731913790107,
+  "official_goal_status": [
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 96.4999999999565,
+  "physics_steps": 48250,
+  "metadata": {
+    "language": "pick the salad dressing and place it in the basket",
+    "goals": [
+      [
+        "in",
+        "salad_dressing_1",
+        "basket_1_contain_region"
+      ]
+    ],
+    "initial_index": 0,
+    "state_shape": [
+      50,
+      110
+    ],
+    "state_transfer_joints": [
+      "chocolate_pudding_1_joint0",
+      "basket_1_joint0",
+      "orange_juice_1_joint0",
+      "bbq_sauce_1_joint0",
+      "ketchup_1_joint0",
+      "salad_dressing_1_joint0",
+      "alphabet_soup_1_joint0"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      0.31499999999999995
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "9337bcf5d881467422a660e3ffcfe5812b48473a8c7000759578560912779296",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration",
+    "video_fps": 25,
+    "video_sampling": "simulation_time_at_25fps"
+  },
+  "timing": {
+    "scene_setup_seconds": 5.779049691976979,
+    "startup_seconds": 0.05776879005134106,
+    "model_api_seconds": 49.373066008556634,
+    "control_preparation_seconds": 1.4697528770193458,
+    "physics_seconds": 11.552437755279243,
+    "render_seconds": 6.532137873116881,
+    "video_write_seconds": 15.254616846097633,
+    "video_frames": 2401
+  },
+  "query_cache": {
+    "logical_requests": 206,
+    "http_requests": 44,
+    "cache_hits": 162,
+    "unique_queries": 44,
+    "reused_duration_seconds": 146.99572805990465,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": "/root/autodl-tmp/baseline1_50ep_v6_20261011/phases/phase1_position_task/53_libero_object_task/init_00_attempt_1/video.mp4",
+  "worker_threads": 1
+}

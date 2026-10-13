@@ -1,0 +1,44 @@
+{
+  "language": "put the wine bottle on the rack",
+  "goals": [
+    [
+      "on",
+      "wine_bottle_1",
+      "wine_rack_1_top_region"
+    ]
+  ],
+  "initial_index": 7,
+  "state_shape": [
+    50,
+    79
+  ],
+  "state_transfer_joints": [
+    "akita_black_bowl_1_joint0",
+    "cream_cheese_1_joint0",
+    "wine_bottle_1_joint0",
+    "plate_1_joint0",
+    "wooden_cabinet_1_top_level",
+    "wooden_cabinet_1_middle_level",
+    "wooden_cabinet_1_bottom_level",
+    "flat_stove_1_button"
+  ],
+  "mount": [
+    -0.08,
+    -0.05,
+    1.25
+  ],
+  "initial_success": false,
+  "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+  "initial_state_sha256": "1694c3325b854f4984962154a569689d0daca0e6356ea23588e3147052295035",
+  "integrator": "implicitfast",
+  "integrator_id": 3,
+  "physics_timestep_seconds": 0.002,
+  "protocol_version": 3,
+  "startup_wait_seconds": 0.5,
+  "startup_physics_steps": 250,
+  "post_startup_success": false,
+  "execution_revision": 6,
+  "planning_attempt_limit": 3,
+  "exact_query_cache": true,
+  "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+}

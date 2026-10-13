@@ -1,0 +1,83 @@
+{
+  "success": false,
+  "failure_category": "unreachable_target",
+  "decisions": 8,
+  "wall_seconds": 46.927681571105495,
+  "official_goal_status": [
+    false,
+    true
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 7.219999999999427,
+  "physics_steps": 3610,
+  "metadata": {
+    "language": "put the left moka pot on the stove",
+    "goals": [
+      [
+        "on",
+        "moka_pot_1",
+        "flat_stove_1_cook_region"
+      ],
+      [
+        "turnon",
+        "flat_stove_1"
+      ]
+    ],
+    "initial_index": 0,
+    "state_shape": [
+      50,
+      47
+    ],
+    "state_transfer_joints": [
+      "moka_pot_1_joint0",
+      "moka_pot_2_joint0",
+      "flat_stove_1_button"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.25
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "ba8e497ec030aa34d89f563b4f27ad14aff6e73f7fcca7c36dea757d182f7e40",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration",
+    "video_fps": 25,
+    "video_sampling": "simulation_time_at_25fps"
+  },
+  "timing": {
+    "scene_setup_seconds": 5.241532566025853,
+    "startup_seconds": 0.051088021136820316,
+    "model_api_seconds": 18.005743596935645,
+    "control_preparation_seconds": 18.028118294896558,
+    "physics_seconds": 0.7990987664088607,
+    "render_seconds": 0.4611164075322449,
+    "video_write_seconds": 1.1335979965515435,
+    "video_frames": 169
+  },
+  "query_cache": {
+    "logical_requests": 19,
+    "http_requests": 18,
+    "cache_hits": 1,
+    "unique_queries": 18,
+    "reused_duration_seconds": 0.6895116418600082,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": "/root/autodl-tmp/baseline1_50ep_v6_20261011/phases/phase1_position_task/73_libero_10_task/init_00_attempt_1/video.mp4",
+  "worker_threads": 1
+}

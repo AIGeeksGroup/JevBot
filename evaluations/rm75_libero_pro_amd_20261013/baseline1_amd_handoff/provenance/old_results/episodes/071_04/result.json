@@ -1,0 +1,83 @@
+{
+  "success": false,
+  "failure_category": "decision_limit",
+  "decisions": 100,
+  "wall_seconds": 102.02747605904005,
+  "official_goal_status": [
+    false,
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 96.4999999999565,
+  "physics_steps": 48250,
+  "metadata": {
+    "language": "put the bottle in the bottom drawer of the cabinet and close it",
+    "goals": [
+      [
+        "close",
+        "white_cabinet_1_bottom_region"
+      ],
+      [
+        "in",
+        "wine_bottle_1",
+        "white_cabinet_1_bottom_region"
+      ]
+    ],
+    "initial_index": 4,
+    "state_shape": [
+      50,
+      51
+    ],
+    "state_transfer_joints": [
+      "akita_black_bowl_1_joint0",
+      "wine_bottle_1_joint0",
+      "white_cabinet_1_top_level",
+      "white_cabinet_1_middle_level",
+      "white_cabinet_1_bottom_level"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.25
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "a4da465274f9a8df449b96e094082b225052d84b101ad7d80a8448b2145c09b9",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 6.41292689810507,
+    "startup_seconds": 0.05334726511500776,
+    "model_api_seconds": 49.98753630975261,
+    "control_preparation_seconds": 32.78933994635008,
+    "physics_seconds": 10.09753405326046,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 205,
+    "http_requests": 39,
+    "cache_hits": 166,
+    "unique_queries": 39,
+    "reused_duration_seconds": 145.59272680641152,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

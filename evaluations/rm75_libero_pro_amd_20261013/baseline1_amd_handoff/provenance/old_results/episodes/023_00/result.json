@@ -1,0 +1,83 @@
+{
+  "success": false,
+  "failure_category": "decision_limit",
+  "decisions": 100,
+  "wall_seconds": 281.4139427880291,
+  "official_goal_status": [
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 96.4999999999565,
+  "physics_steps": 48250,
+  "metadata": {
+    "language": "put the bowl on the plate",
+    "goals": [
+      [
+        "on",
+        "akita_black_bowl_1",
+        "plate_1"
+      ]
+    ],
+    "initial_index": 0,
+    "state_shape": [
+      50,
+      79
+    ],
+    "state_transfer_joints": [
+      "akita_black_bowl_1_joint0",
+      "cream_cheese_1_joint0",
+      "wine_bottle_1_joint0",
+      "plate_1_joint0",
+      "wooden_cabinet_1_top_level",
+      "wooden_cabinet_1_middle_level",
+      "wooden_cabinet_1_bottom_level",
+      "flat_stove_1_button"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.25
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "cf3afb59f0bbd1c96472395e5bf6a3f3c3b06dd31e739d501a8faf43f0251a29",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration",
+    "video_fps": 25,
+    "video_sampling": "simulation_time_at_25fps"
+  },
+  "timing": {
+    "scene_setup_seconds": 5.856227493146434,
+    "startup_seconds": 0.052037304965779185,
+    "model_api_seconds": 189.7853193350602,
+    "control_preparation_seconds": 27.6708943026606,
+    "physics_seconds": 14.431508280569687,
+    "render_seconds": 8.347634895006195,
+    "video_write_seconds": 15.600450484082103,
+    "video_frames": 2401
+  },
+  "query_cache": {
+    "logical_requests": 203,
+    "http_requests": 183,
+    "cache_hits": 20,
+    "unique_queries": 183,
+    "reused_duration_seconds": 29.163280974142253,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": "/root/autodl-tmp/baseline1_50ep_v6_20261011/phases/phase1_position_task/23_libero_goal_swap/init_00_attempt_1/video.mp4",
+  "worker_threads": 1
+}

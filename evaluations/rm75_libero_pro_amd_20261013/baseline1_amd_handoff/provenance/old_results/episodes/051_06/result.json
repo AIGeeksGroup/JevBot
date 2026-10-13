@@ -1,0 +1,80 @@
+{
+  "success": false,
+  "failure_category": "decision_limit",
+  "decisions": 100,
+  "wall_seconds": 258.73265365115367,
+  "official_goal_status": [
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 96.4999999999565,
+  "physics_steps": 48250,
+  "metadata": {
+    "language": "pick the ketchup and place it in the basket",
+    "goals": [
+      [
+        "in",
+        "ketchup_1",
+        "basket_1_contain_region"
+      ]
+    ],
+    "initial_index": 6,
+    "state_shape": [
+      50,
+      110
+    ],
+    "state_transfer_joints": [
+      "bbq_sauce_1_joint0",
+      "basket_1_joint0",
+      "chocolate_pudding_1_joint0",
+      "ketchup_1_joint0",
+      "salad_dressing_1_joint0",
+      "alphabet_soup_1_joint0",
+      "cream_cheese_1_joint0"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      0.31499999999999995
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "06330885476efbe7f6c9a23993959251ea0e8effae0fc647e0fd6d5bb38c7a04",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 5.648536726133898,
+    "startup_seconds": 0.06070607900619507,
+    "model_api_seconds": 59.639085796428844,
+    "control_preparation_seconds": 176.64107254799455,
+    "physics_seconds": 11.30267353146337,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 206,
+    "http_requests": 57,
+    "cache_hits": 149,
+    "unique_queries": 57,
+    "reused_duration_seconds": 141.19818405155092,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

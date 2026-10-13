@@ -1,0 +1,77 @@
+{
+  "success": false,
+  "failure_category": "unreachable_target",
+  "decisions": 5,
+  "wall_seconds": 28.3403622249607,
+  "official_goal_status": [
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 4.339999999999744,
+  "physics_steps": 2170,
+  "metadata": {
+    "language": "pick up the cup and place it in the back compartment of the caddy",
+    "goals": [
+      [
+        "in",
+        "white_yellow_mug_1",
+        "desk_caddy_1_back_contain_region"
+      ]
+    ],
+    "initial_index": 0,
+    "state_shape": [
+      50,
+      45
+    ],
+    "state_transfer_joints": [
+      "black_book_1_joint0",
+      "white_yellow_mug_1_joint0"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.217
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "b51d0738f1ce159dd860d75117ec0b3be29a7c06c3873aeaddac5eaced9fe667",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration",
+    "video_fps": 25,
+    "video_sampling": "simulation_time_at_25fps"
+  },
+  "timing": {
+    "scene_setup_seconds": 5.917709433939308,
+    "startup_seconds": 0.04904093197546899,
+    "model_api_seconds": 10.068123850040138,
+    "control_preparation_seconds": 8.290913993725553,
+    "physics_seconds": 0.24126924946904182,
+    "render_seconds": 0.1692510088905692,
+    "video_write_seconds": 0.3783601699396968,
+    "video_frames": 97
+  },
+  "query_cache": {
+    "logical_requests": 13,
+    "http_requests": 9,
+    "cache_hits": 4,
+    "unique_queries": 9,
+    "reused_duration_seconds": 3.536944719031453,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": "/root/autodl-tmp/baseline1_50ep_v6_20261011/phases/phase1_position_task/79_libero_10_task/init_00_attempt_1/video.mp4",
+  "worker_threads": 1
+}

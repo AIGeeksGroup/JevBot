@@ -1,0 +1,31 @@
+{
+  "validated_utc": "2026-10-13T06:54:16.991684+00:00",
+  "status": "PASS",
+  "added_only_prefix": "evaluations/rm75_libero_pro_amd_20261013",
+  "original_repository_head": "c1b5eed5fbf8c0f50cc4682be09fc0369c1bf3f1",
+  "original_tracked_files": 43,
+  "original_tracked_tree_unchanged": true,
+  "migration_tests": 10,
+  "original_baseline1_unit_tests": 6,
+  "original_baseline2_unit_tests": 16,
+  "report_and_budget_tests": 24,
+  "all_local_tests": 56,
+  "no_paid_api_calls": true,
+  "no_new_mujoco_episodes": true,
+  "amd_runtime_acceptance": "NOT_RUN",
+  "baseline2_three_case_acceptance": "NOT_PASSED",
+  "credential_scan": "PASS",
+  "decoded_raw_receipts_scanned": 601,
+  "file_limit_check": "PASS",
+  "source_file_count_before_inventory_refresh": 6949,
+  "uncompressed_payload_bytes": 1370491404,
+  "weights_and_credentials": "External; never included",
+  "shipped_files": 6950,
+  "immutable_original_source_and_assets": "PASS",
+  "publication_attributes_override": {
+    "path": "baseline1_amd_handoff/shared/model_runtime/.gitattributes",
+    "model_bytes_and_checksums_unchanged": true,
+    "archived_original": "baseline1_amd_handoff/provenance/UPSTREAM_MODEL_GITATTRIBUTES.txt",
+    "reason": "Ordinary Git blobs prevent new Git LFS spending/quota failures."
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "success": false,
+  "failure_category": "unreachable_target",
+  "decisions": 6,
+  "wall_seconds": 25.705690196016803,
+  "official_goal_status": [
+    false,
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 5.299999999999638,
+  "physics_steps": 2650,
+  "metadata": {
+    "language": "turn on the stove and put the moka pot on it",
+    "goals": [
+      [
+        "turnon",
+        "flat_stove_1"
+      ],
+      [
+        "on",
+        "moka_pot_1",
+        "flat_stove_1_cook_region"
+      ]
+    ],
+    "initial_index": 7,
+    "state_shape": [
+      50,
+      47
+    ],
+    "state_transfer_joints": [
+      "chefmate_8_frypan_1_joint0",
+      "moka_pot_1_joint0",
+      "flat_stove_1_button"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.25
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "2eb4e751b314b5aed0a728174bd04865ebd5971371d469adf2647a9aa0b02962",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 3.911298720166087,
+    "startup_seconds": 0.04696284583769739,
+    "model_api_seconds": 9.799953885842115,
+    "control_preparation_seconds": 8.96824680105783,
+    "physics_seconds": 0.4018092688638717,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 14,
+    "http_requests": 14,
+    "cache_hits": 0,
+    "unique_queries": 14,
+    "reused_duration_seconds": 0.0,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

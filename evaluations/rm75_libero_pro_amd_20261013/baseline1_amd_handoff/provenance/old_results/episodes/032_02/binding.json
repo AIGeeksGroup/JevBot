@@ -1,0 +1,43 @@
+{
+  "language": "put the yellow and white mug in the microwave and close it",
+  "goals": [
+    [
+      "in",
+      "white_yellow_mug_1",
+      "microwave_1_heating_region"
+    ],
+    [
+      "close",
+      "microwave_1"
+    ]
+  ],
+  "initial_index": 2,
+  "state_shape": [
+    50,
+    47
+  ],
+  "state_transfer_joints": [
+    "porcelain_mug_1_joint0",
+    "white_yellow_mug_1_joint0",
+    "microwave_1_microjoint"
+  ],
+  "mount": [
+    -0.08,
+    -0.05,
+    1.25
+  ],
+  "initial_success": false,
+  "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+  "initial_state_sha256": "b363d84efa8daa7778c7bb035d2b8762cc0cd34367010f689fbeaf2e71368a6f",
+  "integrator": "implicitfast",
+  "integrator_id": 3,
+  "physics_timestep_seconds": 0.002,
+  "protocol_version": 3,
+  "startup_wait_seconds": 0.5,
+  "startup_physics_steps": 250,
+  "post_startup_success": false,
+  "execution_revision": 6,
+  "planning_attempt_limit": 3,
+  "exact_query_cache": true,
+  "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+}

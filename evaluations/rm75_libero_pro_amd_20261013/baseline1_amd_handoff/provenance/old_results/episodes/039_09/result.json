@@ -1,0 +1,75 @@
+{
+  "success": false,
+  "failure_category": "decision_limit",
+  "decisions": 100,
+  "wall_seconds": 274.0358703220263,
+  "official_goal_status": [
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 96.4999999999565,
+  "physics_steps": 48250,
+  "metadata": {
+    "language": "pick up the book and place it in the back compartment of the caddy",
+    "goals": [
+      [
+        "in",
+        "black_book_1",
+        "desk_caddy_1_back_contain_region"
+      ]
+    ],
+    "initial_index": 9,
+    "state_shape": [
+      50,
+      45
+    ],
+    "state_transfer_joints": [
+      "black_book_1_joint0",
+      "white_yellow_mug_1_joint0"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.217
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "a2b6d124237f90ca07e018e3032475d7403f938c536b6346c600a0248ac16344",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 4.226678529987112,
+    "startup_seconds": 0.03331464808434248,
+    "model_api_seconds": 82.11692646099254,
+    "control_preparation_seconds": 179.87789273215458,
+    "physics_seconds": 5.6051659332588315,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 203,
+    "http_requests": 120,
+    "cache_hits": 83,
+    "unique_queries": 120,
+    "reused_duration_seconds": 110.07960434840061,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

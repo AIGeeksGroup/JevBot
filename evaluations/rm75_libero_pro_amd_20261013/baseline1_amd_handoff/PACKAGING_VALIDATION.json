@@ -1,0 +1,13 @@
+{
+  "status": "SOURCE_AND_CPU_MIGRATION_CHECKS_PASS",
+  "local_migration_tests": 9,
+  "baseline1_original_unit_tests": 6,
+  "baseline2_original_unit_tests": 16,
+  "e4m3fn_scale_decoder_cpu_all_256_codes": "PASS",
+  "target_hardware_execution_verified": false,
+  "new_live_cloud_calls": 0,
+  "new_formal_episodes": 0,
+  "old_server_restart_performed": false,
+  "model_weight_shards_included": false,
+  "credentials_included": false
+}

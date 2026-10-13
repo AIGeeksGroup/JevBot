@@ -1,0 +1,12 @@
+{
+  "pid": 6414,
+  "argv": [
+    "/root/miniconda3/bin/python",
+    "-u",
+    "model_server.py"
+  ],
+  "start_ticks": "97306317",
+  "checkpoint": "/root/autodl-tmp/models/matilda-jev-fp4",
+  "service_restarted": false,
+  "weights_updated": false
+}

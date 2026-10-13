@@ -1,0 +1,83 @@
+{
+  "success": false,
+  "failure_category": "unreachable_target",
+  "decisions": 5,
+  "wall_seconds": 37.46123612509109,
+  "official_goal_status": [
+    false,
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 4.339999999999744,
+  "physics_steps": 2170,
+  "metadata": {
+    "language": "put the black bowl in the bottom drawer of the cabinet and close it",
+    "goals": [
+      [
+        "close",
+        "white_cabinet_1_bottom_region"
+      ],
+      [
+        "in",
+        "akita_black_bowl_1",
+        "white_cabinet_1_bottom_region"
+      ]
+    ],
+    "initial_index": 7,
+    "state_shape": [
+      50,
+      51
+    ],
+    "state_transfer_joints": [
+      "akita_black_bowl_1_joint0",
+      "wine_bottle_1_joint0",
+      "white_cabinet_1_top_level",
+      "white_cabinet_1_middle_level",
+      "white_cabinet_1_bottom_level"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.25
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "dca98815059e77179544c1c34d244f423a45d12ffe7af8f5fe020350c3193b2d",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 6.030779750086367,
+    "startup_seconds": 0.04527552495710552,
+    "model_api_seconds": 16.753933760803193,
+    "control_preparation_seconds": 10.803298786981031,
+    "physics_seconds": 0.3462882584426552,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 15,
+    "http_requests": 14,
+    "cache_hits": 1,
+    "unique_queries": 14,
+    "reused_duration_seconds": 0.682304373010993,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

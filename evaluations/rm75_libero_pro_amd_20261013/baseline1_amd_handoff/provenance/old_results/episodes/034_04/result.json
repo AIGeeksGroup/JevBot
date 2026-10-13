@@ -1,0 +1,84 @@
+{
+  "success": false,
+  "failure_category": "decision_limit",
+  "decisions": 100,
+  "wall_seconds": 74.3635482180398,
+  "official_goal_status": [
+    false,
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 96.4999999999565,
+  "physics_steps": 48250,
+  "metadata": {
+    "language": "put both the alphabet soup and the cream cheese box in the basket",
+    "goals": [
+      [
+        "in",
+        "alphabet_soup_1",
+        "basket_1_contain_region"
+      ],
+      [
+        "in",
+        "cream_cheese_1",
+        "basket_1_contain_region"
+      ]
+    ],
+    "initial_index": 4,
+    "state_shape": [
+      50,
+      84
+    ],
+    "state_transfer_joints": [
+      "alphabet_soup_1_joint0",
+      "cream_cheese_1_joint0",
+      "tomato_sauce_1_joint0",
+      "ketchup_1_joint0",
+      "basket_1_joint0"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      0.76
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "da32b9e0d29a686d68451c2824d84544ceacbe929e6a3818e3e1ce8b706e003d",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 5.253664448857307,
+    "startup_seconds": 0.06924510304816067,
+    "model_api_seconds": 29.537448538234457,
+    "control_preparation_seconds": 24.754617708735168,
+    "physics_seconds": 9.742705365410075,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 203,
+    "http_requests": 27,
+    "cache_hits": 176,
+    "unique_queries": 27,
+    "reused_duration_seconds": 161.85218467842788,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

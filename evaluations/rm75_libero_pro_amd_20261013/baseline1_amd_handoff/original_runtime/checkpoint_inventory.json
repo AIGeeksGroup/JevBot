@@ -1,0 +1,297 @@
+[
+  {
+    "file": ".gitattributes",
+    "bytes": 2129,
+    "mtime_ns": 1791558987590514761
+  },
+  {
+    "file": "CHECKSUMS.json",
+    "bytes": 4844,
+    "mtime_ns": 1791558959125512499
+  },
+  {
+    "file": "KERNEL_AUDIT.json",
+    "bytes": 658,
+    "mtime_ns": 1791558997401486745
+  },
+  {
+    "file": "LICENSE",
+    "bytes": 11343,
+    "mtime_ns": 1791558944367078467
+  },
+  {
+    "file": "MODEL_INFO.json",
+    "bytes": 1498,
+    "mtime_ns": 1791558988422427504
+  },
+  {
+    "file": "PACKED_WEIGHT_AUDIT.json",
+    "bytes": 375,
+    "mtime_ns": 1791559009020271944
+  },
+  {
+    "file": "PERFORMANCE.json",
+    "bytes": 16738,
+    "mtime_ns": 1791558939671578828
+  },
+  {
+    "file": "README.md",
+    "bytes": 3619,
+    "mtime_ns": 1791558974471893188
+  },
+  {
+    "file": "__pycache__/fp4_kernels.cpython-312.pyc",
+    "bytes": 3435,
+    "mtime_ns": 1791560870895760373
+  },
+  {
+    "file": "__pycache__/jev_fp4.cpython-312.pyc",
+    "bytes": 10304,
+    "mtime_ns": 1791560864590551626
+  },
+  {
+    "file": "chat_template.jinja",
+    "bytes": 8952,
+    "mtime_ns": 1791558951898278161
+  },
+  {
+    "file": "comparison.json",
+    "bytes": 8163,
+    "mtime_ns": 1791558952982163191
+  },
+  {
+    "file": "config.json",
+    "bytes": 3757,
+    "mtime_ns": 1791558972072145877
+  },
+  {
+    "file": "configuration.json",
+    "bytes": 76,
+    "mtime_ns": 1791559004316763404
+  },
+  {
+    "file": "confirmation-report.json",
+    "bytes": 3997,
+    "mtime_ns": 1791558970880271450
+  },
+  {
+    "file": "decision_config.json",
+    "bytes": 5813,
+    "mtime_ns": 1791558953870069051
+  },
+  {
+    "file": "development-report.json",
+    "bytes": 4450,
+    "mtime_ns": 1791558969636402550
+  },
+  {
+    "file": "fp4_kernels.py",
+    "bytes": 1390,
+    "mtime_ns": 1791558991498105047
+  },
+  {
+    "file": "jev_fp4.py",
+    "bytes": 5617,
+    "mtime_ns": 1791558954537998256
+  },
+  {
+    "file": "jev_quantization.json",
+    "bytes": 62577,
+    "mtime_ns": 1791558927200913652
+  },
+  {
+    "file": "kev/__init__.py",
+    "bytes": 267,
+    "mtime_ns": 1791559000425170347
+  },
+  {
+    "file": "kev/__pycache__/__init__.cpython-312.pyc",
+    "bytes": 422,
+    "mtime_ns": 1791560864634428425
+  },
+  {
+    "file": "kev/__pycache__/model.cpython-312.pyc",
+    "bytes": 24321,
+    "mtime_ns": 1791560864638417225
+  },
+  {
+    "file": "kev/__pycache__/types.cpython-312.pyc",
+    "bytes": 5078,
+    "mtime_ns": 1791560864638417225
+  },
+  {
+    "file": "kev/bench.py",
+    "bytes": 9401,
+    "mtime_ns": 1791558946726827422
+  },
+  {
+    "file": "kev/build.py",
+    "bytes": 16469,
+    "mtime_ns": 1791558941279407368
+  },
+  {
+    "file": "kev/continuation.py",
+    "bytes": 2420,
+    "mtime_ns": 1791558978507468641
+  },
+  {
+    "file": "kev/data.py",
+    "bytes": 4976,
+    "mtime_ns": 1791558957481686462
+  },
+  {
+    "file": "kev/decide.py",
+    "bytes": 2451,
+    "mtime_ns": 1791558976727655818
+  },
+  {
+    "file": "kev/evaluate.py",
+    "bytes": 25942,
+    "mtime_ns": 1791558933104280633
+  },
+  {
+    "file": "kev/events.py",
+    "bytes": 827,
+    "mtime_ns": 1791558995945639153
+  },
+  {
+    "file": "kev/model.py",
+    "bytes": 14589,
+    "mtime_ns": 1791558942595267143
+  },
+  {
+    "file": "kev/optim.py",
+    "bytes": 4709,
+    "mtime_ns": 1791558960457371632
+  },
+  {
+    "file": "kev/playground.html",
+    "bytes": 21504,
+    "mtime_ns": 1791558937187843968
+  },
+  {
+    "file": "kev/server.py",
+    "bytes": 9206,
+    "mtime_ns": 1791558948146676496
+  },
+  {
+    "file": "kev/sources.py",
+    "bytes": 9079,
+    "mtime_ns": 1791558949586523543
+  },
+  {
+    "file": "kev/tracking.py",
+    "bytes": 3593,
+    "mtime_ns": 1791558975079829198
+  },
+  {
+    "file": "kev/train.py",
+    "bytes": 25436,
+    "mtime_ns": 1791558935755996972
+  },
+  {
+    "file": "kev/train_fsdp.py",
+    "bytes": 26324,
+    "mtime_ns": 1791558930668541561
+  },
+  {
+    "file": "kev/types.py",
+    "bytes": 1852,
+    "mtime_ns": 1791558983966895039
+  },
+  {
+    "file": "model-00001-of-00011.safetensors",
+    "bytes": 3191931968,
+    "mtime_ns": 1791559169649295851
+  },
+  {
+    "file": "model-00002-of-00011.safetensors",
+    "bytes": 1400406608,
+    "mtime_ns": 1791558588017025311
+  },
+  {
+    "file": "model-00003-of-00011.safetensors",
+    "bytes": 1385680720,
+    "mtime_ns": 1791558909418834947
+  },
+  {
+    "file": "model-00004-of-00011.safetensors",
+    "bytes": 1406303812,
+    "mtime_ns": 1791558591385790403
+  },
+  {
+    "file": "model-00005-of-00011.safetensors",
+    "bytes": 1385680712,
+    "mtime_ns": 1791559127059453256
+  },
+  {
+    "file": "model-00006-of-00011.safetensors",
+    "bytes": 1390491292,
+    "mtime_ns": 1791558778702694522
+  },
+  {
+    "file": "model-00007-of-00011.safetensors",
+    "bytes": 1401493232,
+    "mtime_ns": 1791559010580109051
+  },
+  {
+    "file": "model-00008-of-00011.safetensors",
+    "bytes": 1399341016,
+    "mtime_ns": 1791559114949965532
+  },
+  {
+    "file": "model-00009-of-00011.safetensors",
+    "bytes": 1391577764,
+    "mtime_ns": 1791558766844473846
+  },
+  {
+    "file": "model-00010-of-00011.safetensors",
+    "bytes": 1400406784,
+    "mtime_ns": 1791558982011100431
+  },
+  {
+    "file": "model-00011-of-00011.safetensors",
+    "bytes": 1447573652,
+    "mtime_ns": 1791558556346281310
+  },
+  {
+    "file": "model.safetensors.index.json",
+    "bytes": 183121,
+    "mtime_ns": 1791558924149241750
+  },
+  {
+    "file": "predict.py",
+    "bytes": 1181,
+    "mtime_ns": 1791558998697351122
+  },
+  {
+    "file": "processor_config.json",
+    "bytes": 1218,
+    "mtime_ns": 1791558994849753910
+  },
+  {
+    "file": "readout.safetensors",
+    "bytes": 2611288,
+    "mtime_ns": 1791558922685399360
+  },
+  {
+    "file": "requirements-runtime.txt",
+    "bytes": 206,
+    "mtime_ns": 1791559002652937353
+  },
+  {
+    "file": "scores.json",
+    "bytes": 33023,
+    "mtime_ns": 1791558928628760347
+  },
+  {
+    "file": "tokenizer.json",
+    "bytes": 19989325,
+    "mtime_ns": 1791558921081572204
+  },
+  {
+    "file": "tokenizer_config.json",
+    "bytes": 1268,
+    "mtime_ns": 1791558991362119300
+  }
+]

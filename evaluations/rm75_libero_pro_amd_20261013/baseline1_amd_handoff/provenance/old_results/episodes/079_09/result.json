@@ -1,0 +1,75 @@
+{
+  "success": false,
+  "failure_category": "unreachable_target",
+  "decisions": 5,
+  "wall_seconds": 24.784706081962213,
+  "official_goal_status": [
+    false
+  ],
+  "mujoco_warnings": {
+    "mjWARN_BADQPOS": 0,
+    "mjWARN_BADQVEL": 0,
+    "mjWARN_BADQACC": 0,
+    "mjWARN_BADCTRL": 0
+  },
+  "final_sim_time_s": 4.339999999999744,
+  "physics_steps": 2170,
+  "metadata": {
+    "language": "pick up the cup and place it in the back compartment of the caddy",
+    "goals": [
+      [
+        "in",
+        "white_yellow_mug_1",
+        "desk_caddy_1_back_contain_region"
+      ]
+    ],
+    "initial_index": 9,
+    "state_shape": [
+      50,
+      45
+    ],
+    "state_transfer_joints": [
+      "black_book_1_joint0",
+      "white_yellow_mug_1_joint0"
+    ],
+    "mount": [
+      -0.08,
+      -0.05,
+      1.217
+    ],
+    "initial_success": false,
+    "observation_protocol": "simulator_geometry_and_language_no_official_answer_goals",
+    "initial_state_sha256": "cced4922398ba02ef1874b231b3d06a9d95aee77a0ea917973b6d66d107c5a71",
+    "integrator": "implicitfast",
+    "integrator_id": 3,
+    "physics_timestep_seconds": 0.002,
+    "protocol_version": 3,
+    "startup_wait_seconds": 0.5,
+    "startup_physics_steps": 250,
+    "post_startup_success": false,
+    "execution_revision": 6,
+    "planning_attempt_limit": 3,
+    "exact_query_cache": true,
+    "controller_duration": "actual_inference_time_plus_reused_HTTP_duration"
+  },
+  "timing": {
+    "scene_setup_seconds": 4.395354682113975,
+    "startup_seconds": 0.03221255913376808,
+    "model_api_seconds": 10.664594386238605,
+    "control_preparation_seconds": 7.461328489240259,
+    "physics_seconds": 0.2150230233091861,
+    "render_seconds": 0.0,
+    "video_write_seconds": 0.0,
+    "video_frames": 0
+  },
+  "query_cache": {
+    "logical_requests": 13,
+    "http_requests": 10,
+    "cache_hits": 3,
+    "unique_queries": 10,
+    "reused_duration_seconds": 2.8447758639231324,
+    "scope": "one_episode_exact_ordered_model_state_questions"
+  },
+  "video": null,
+  "worker_threads": 1
+}

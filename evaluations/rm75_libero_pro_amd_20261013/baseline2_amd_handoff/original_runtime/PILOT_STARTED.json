@@ -1,0 +1,53 @@
+{
+  "status": "USER_AUTHORIZED_V5_FIXED_THREE_EPISODE_RECOVERY_STARTED",
+  "root": "/root/autodl-tmp/baseline2_rm75_jev113_v5_20261013",
+  "pid": 524317,
+  "start_ticks": "126236148",
+  "started_beijing": "2026-10-13T08:34:05.272038+08:00",
+  "baseline1": {
+    "healthy": true,
+    "checked_utc": "2026-10-13T00:34:05.269987+00:00"
+  },
+  "formal_4000_queue_started": false,
+  "extra_dimensions_started": false,
+  "approval": {
+    "authorized_by": "Human user in this chat",
+    "user_reply": "那继续重跑直到baseline2测试成功",
+    "approved_beijing": "2026-10-13T08:34:05.270023+08:00",
+    "scope": "Resume the original three fixed diagnostic episodes. Inspect and repair infrastructure/code faults and retry under this authorization until the complete evaluation chain is valid. Preserve every attempt; no success cherry-picking, task replacement, formal 4000 queue, extra perturbations, or baseline1 changes.",
+    "success_criterion": "Three complete metric-eligible episodes plus independent audit; model task failure is retained as a valid diagnostic outcome.",
+    "fixed_cases": [
+      {
+        "base_task_index": 26,
+        "task_index": 26,
+        "init_index": 14,
+        "dimension": "position",
+        "family": "libero_goal",
+        "task_name": "put_the_cream_cheese_in_the_bowl"
+      },
+      {
+        "base_task_index": 0,
+        "task_index": 0,
+        "init_index": 25,
+        "dimension": "position",
+        "family": "libero_spatial",
+        "task_name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate"
+      },
+      {
+        "base_task_index": 3,
+        "task_index": 43,
+        "init_index": 3,
+        "dimension": "task",
+        "family": "libero_spatial",
+        "task_name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate"
+      }
+    ],
+    "frozen_source_manifest_sha256": "f5fabd9ab6566c50079625be276ef283a6f503f77f7f567b20335baba8594bb0",
+    "rm75_neutral_home_fix_accepted_by_recovery": true,
+    "previous_paid_faults_preserved": [
+      "/root/autodl-tmp/baseline2_rm75_jev113_v1_20261012/pilot/case_01",
+      "/root/autodl-tmp/baseline2_rm75_jev113_v3_20261012/pilot/case_01"
+    ],
+    "account_balance_unverified": true
+  }
+}

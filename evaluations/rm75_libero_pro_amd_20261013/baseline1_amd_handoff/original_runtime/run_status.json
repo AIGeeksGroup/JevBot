@@ -1,0 +1,18 @@
+{
+  "status": "RUNNING_PHASE_1",
+  "root": "/root/autodl-tmp/baseline1_50ep_v6_20261011",
+  "updated_utc": "2026-10-11T13:58:33.249500+00:00",
+  "physics_protocol_version": 3,
+  "execution_revision": 6,
+  "planned_episodes": 4000,
+  "integrator": "implicitfast",
+  "phase_order": [
+    "phase1_position_task"
+  ],
+  "active_phase": "phase1_position_task",
+  "active_dimensions": [
+    "position",
+    "task"
+  ],
+  "validation": "PASS"
+}

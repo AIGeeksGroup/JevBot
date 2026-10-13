@@ -1,0 +1,7 @@
+transformers==5.17.0
+accelerate==1.15.0
+safetensors==0.8.0
+flash-linear-attention==0.5.2
+numpy==2.5.3
+pillow==12.3.0
+# Install torch==2.14.0 and torchvision==0.29.0 (including Triton) for your accelerator.
