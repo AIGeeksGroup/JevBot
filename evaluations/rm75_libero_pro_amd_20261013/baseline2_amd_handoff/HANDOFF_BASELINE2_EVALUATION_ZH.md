@@ -81,6 +81,23 @@ API 模型 `jev-1.13.0` 与 Maincode 的 `matilda-jev-fp4` 不是同一模型。
 
 Baseline 2 不需要大型本地模型。本目录不含 API 密钥、SSH 凭据、Hugging Face／GitHub／W&B token 或含凭据的训练参考文档。通过团队认可的私密渠道向负责人取得密钥，存放在包外。密钥的实际剩余余额 **尚未核验**。
 
+
+### LIBERO-Pro 是否还需要下载？
+
+**本次 position＋task 测评不需要额外下载 LIBERO-Pro，也不需要 imitation-learning demo／训练数据。** 仓库已经包含固定官方代码、实际使用的场景资源、RM75 网格、80 个任务条件及每条件 50 个官方初态。
+
+| 本次使用的内容 | 包内位置 |
+|---|---|
+| 固定官方实现及完整场景资产 | `shared/official_code/`，场景资产在 `libero/libero/assets/` |
+| 80 个正式 BDDL 任务文件 | `shared/benchmark_inputs/bddl/` |
+| 80 组初态数组，每组 50 个唯一初态 | `shared/benchmark_inputs/init_numpy/` |
+| 原始初态文件，供哈希与溯源检查 | `shared/benchmark_inputs/init_original/` |
+| RM75 网格与本体参数 | `shared/robot_meshes/` 和 `original_runtime/source/rm75.xml` |
+
+`prepare_run.py` 会创建配置并指向这些冻结资源。先运行 `verify_package.py` 检查文件完整性；不要再用 `pip install libero` 或另外克隆最新 benchmark 来覆盖这套资源。`unused_training_datasets` 是未使用的配置占位，不需要创建或下载训练数据。
+
+额外准备项只有运行环境／系统图形库、baseline1 的 11 个大型 FP4 分片、baseline2 的密钥／可用余额／网络隧道。接收者需要有这个私有 GitHub 仓库的读取权限，使用自己的 GitHub 账号认证；本机的授权 token 不随交接传递。
+
 ## 4. 准备共用服务器并保护 Baseline 1
 
 按照 Baseline 1 交接文档准备 ROCm 模型并验收 AMD 运行。Baseline 2 只需要 CPU 测评环境；Baseline 1 未运行时，也可单独完成 CPU 验收。默认并行方案会绑定新 Baseline 1 的配置清单，并在启动新的云端回合前检查其健康状态。
@@ -169,7 +186,7 @@ cd "$RUN2"
 source "$PKG2/tools/threads.sh"
 export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
 "$EVALPY" -m unittest -v test_protocol
-"$EVALPY" "$RUN2/queue.py" --root "$RUN2" --mode offline
+"$EVALPY" "$RUN2/baseline2_offline_queue.py" --root "$RUN2" --mode offline
 ```
 
 要求 `INTERFACE_VALIDATED.json` 为 PASS，`source_manifest_sha256` 匹配，完成 80 个绑定、四个任务族控制测试、80 个目标泄漏反事实检查，worker 为单线程，模型调用数为零。必须 **重新完整绑定验证**，不得跨服务器使用 `--reuse-bindings-from` 跳过验证。每个条件必须有 50 个唯一且有限的初态，并通过精确导出哈希检查。
@@ -358,3 +375,11 @@ source "$PKG2/tools/threads.sh"
 ```
 
 **启动顺序：先修复并通过离线测试 → 核验资金／隧道 → 固定三题付费 → 独立审核及人工录像／控制检查 → 资金／时间预测通过 → 人工准入 → 正式 4000 回合。** 本次上传不启动任何实际 API／正式测评，也不表示 baseline2 已跑通。不得使用 `python -O` 禁用验收断言。
+
+## 13. 交接前整体复查修正
+
+生成的离线入口已更名为 `baseline2_offline_queue.py`，避免遮蔽 Python 标准库 `queue`（会导致第三方线程池模块启动报错）。`original_runtime/queue.py` 保留原始历史字节，不能直接当作新入口。
+
+新离线入口仅支持 `--mode offline`／`summary`；历史自动恢复入口已停用。所有付费三题／正式运行均走 `tools/b2_campaign.py` 的版本、验收和资金保护。此修正不改变模型输入、选项顺序、动作、物理时钟或判分规则。
+
+如果已经用较旧交接版本生成运行目录，保留旧现场并新建运行目录，不在已冻结目录里覆盖源码／重算哈希。小的移植问题也先隔离异常，修复后重新完成相应验收；不把基础设施异常计成模型失败。

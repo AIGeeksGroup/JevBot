@@ -153,6 +153,26 @@ class MigrationTests(unittest.TestCase):
         self.assertEqual(len(cases),4000);self.assertEqual(set(cases),{(t,i) for t in range(80) for i in range(50)})
         families={tasks[t]['family'] for t,i in cases};self.assertEqual(len(families),4)
 
+    def test_baseline2_bootstrap_does_not_shadow_standard_library_queue(self):
+        root=ROOTS[2]
+        self.assertFalse((root/'queue.py').exists())
+        self.assertTrue((root/'baseline2_offline_queue.py').exists())
+        program="import queue, concurrent.futures; assert hasattr(queue,'SimpleQueue'); executor=concurrent.futures.ThreadPoolExecutor(1); executor.shutdown(); print('PASS')"
+        checked=subprocess.run([sys.executable,'-X','utf8','-c',program],cwd=root,capture_output=True,text=True,encoding='utf-8')
+        self.assertEqual(checked.returncode,0,checked.stdout+checked.stderr)
+        self.assertIn('PASS',checked.stdout)
+
+    def test_retired_launcher_cannot_start_paid_pilot(self):
+        root=ROOTS[2]
+        blocked=subprocess.run([sys.executable,'-X','utf8',str(root/'baseline2_offline_queue.py'),
+            '--root',str(root),'--mode','pilot'],cwd=root,capture_output=True,text=True,encoding='utf-8')
+        self.assertNotEqual(blocked.returncode,0)
+        self.assertIn('invalid choice',blocked.stderr)
+        self.assertFalse((root/'PILOT_ATTEMPTS.jsonl').exists())
+        recovery=subprocess.run([sys.executable,'-X','utf8',str(root/'validate_before_resume.py')],cwd=root,capture_output=True,text=True,encoding='utf-8')
+        self.assertNotEqual(recovery.returncode,0)
+        self.assertIn('retired',recovery.stderr)
+
     def test_partial_episode_excluded_and_pilot_budget_gate_stops(self):
         tools=BASE/'baseline2_amd_handoff/tools';spec=importlib.util.spec_from_file_location('handoff_helpers_test',tools/'handoff_common.py');helper=importlib.util.module_from_spec(spec);spec.loader.exec_module(helper)
         func=extract(tools/'b2_campaign.py','summarize',{'completed_cost':helper.completed_cost})

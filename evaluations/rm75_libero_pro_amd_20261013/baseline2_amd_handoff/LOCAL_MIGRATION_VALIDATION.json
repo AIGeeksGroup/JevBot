@@ -1,6 +1,6 @@
 {
   "local_migration_acceptance": "PASS",
-  "migration_tests": 10,
+  "migration_tests": 12,
   "failures": 0,
   "errors": 0,
   "original_unit_suites": [
@@ -19,7 +19,8 @@
   "no_mujoco_simulation": true,
   "no_paid_api_calls": true,
   "report_and_budget_tests": 24,
-  "all_local_tests": 56,
+  "all_local_tests": 58,
+  "reviewed_utc": "2026-10-13T07:48:45.073992+00:00",
   "amd_runtime_acceptance": "NOT_RUN",
   "baseline2_three_case_acceptance": "NOT_PASSED"
 }

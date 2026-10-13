@@ -60,7 +60,7 @@ def main():
     sys.path.insert(0,str(root))
     from worker import verify_sources
     from protocol import TASK_CAPS
-    spec=importlib.util.spec_from_file_location('owned_baseline2_queue',root/'queue.py')
+    spec=importlib.util.spec_from_file_location('owned_baseline2_queue',root/'baseline2_offline_queue.py')
     owned_queue=importlib.util.module_from_spec(spec);spec.loader.exec_module(owned_queue)
     lock=(root/'campaign.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     signal.signal(signal.SIGTERM,_stop)

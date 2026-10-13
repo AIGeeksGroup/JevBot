@@ -1,7 +1,7 @@
 {
-  "HANDOFF_BASELINE1_EVALUATION_ZH.md": "ba7897b7d5fb4e1caf15e064b3bec06287c3f6305ec2b64704fedd289a19b380",
+  "HANDOFF_BASELINE1_EVALUATION_ZH.md": "16930d8fbe04cf76a3e56ad3b7ccf6b819d81b4cdd329553b4d9afb867730b2d",
   "LICENSE_LIBERO_MIT.txt": "e2885fd30a08381b799c4a33385522b23d637b4051b8f9a7f9f2519944b68ff6",
-  "LOCAL_MIGRATION_VALIDATION.json": "ecd2978785c86a618da9b997525a952bacbd262f87aa1bb18300e8d722cc31d8",
+  "LOCAL_MIGRATION_VALIDATION.json": "67f44f9cf6b97cf924730e123afd1a6f8a7b1034a9845ddbb91f3cd18eb1a223",
   "MIGRATION_STATUS.json": "a08c0996a3de7b83e2c390d3b3d0e20f93e6304679631ba8523f0af305c2554b",
   "original_runtime/baseline1_exact_query_cache.py": "64127f61729dcc3dec0e582e8a10f3f11847e6cbbed10971d031e6c5de89177b",
   "original_runtime/baseline1_split_schedule.py": "1d5f88d36884d8c6f5ee0f9aff30405a1025bf4dad713cf7e4bd64ac9eb0ca8d",
@@ -1734,7 +1734,8 @@
   "provenance/old_validation_receipts/runtime_validation/task_010/result.json": "b66ded49fb050e60d562bbe5f8a8ca9c6aaa5d0a331686e5b7a7ca4262a81fba",
   "provenance/old_validation_receipts/runtime_validation/task_042/result.json": "b3f8dbaea1740000367ab09ef5d3c87eda39bf98c0ddeaf9001c5abd2ba29977",
   "provenance/old_validation_receipts/runtime_validation/task_050/result.json": "28e49cc540dd1daa18daa54510e682d2d9f681ca56a6f9ce8f73206076115b5f",
-  "README.md": "ba7897b7d5fb4e1caf15e064b3bec06287c3f6305ec2b64704fedd289a19b380",
+  "provenance/UPSTREAM_MODEL_GITATTRIBUTES.txt": "f13a51f55827863060167338d1e88fd8a2ff2e9c576be4bd3a2596f42d55501b",
+  "README.md": "16930d8fbe04cf76a3e56ad3b7ccf6b819d81b4cdd329553b4d9afb867730b2d",
   "requirements-eval.txt": "6fc1b1bdde33fabc662337b544e139ad64899833a100b9e8b04cba8f345d40b8",
   "requirements-model.txt": "79b807e50f38beaecbc1b974d36814bd15b69c2f55d987a4dc24bce3dd46332f",
   "shared/benchmark_inputs/bddl/000.bddl": "d48b60ebde545e9de0bae54a72633532833d9c5feea88687c0e020c27ee70269",
@@ -4281,12 +4282,11 @@
   "tools/golden_model_check.py": "9df27399fd0db81771a9378e092eeb40b19d15b7d57291c99674048d9f5f7197",
   "tools/handoff_common.py": "3ae819a3006ca513944bba24d5d76a5e042797ef2d63431a421daf74bce73f46",
   "tools/model_service.py": "ad2ffa08c622cb0b4e324fb39ad329f03986a863ef9b6f59b1a79792a087a145",
-  "tools/prepare_run.py": "f952ecafba6c360f2a48fb4b4526e88f3f2ae0fb74589435a5fe20e24be6afe0",
+  "tools/prepare_run.py": "7dda63a287929f0d2f760d0865676d3ccfdae4b984cf3d2959190b5d0b9fda5a",
   "tools/render_selected_b2.py": "b44cdb8ea1a4b1220c008f40a6acbc3b8b7ed14e8aa6bb5330b0bbaee495b053",
   "tools/replay_trajectory.py": "d53d483fcd5ba0a842283bd971a85ace6d1b517da31364f0ce98ab09e315258d",
   "tools/threads.sh": "2f171a38f48031b5b0ea8e84ce638f16d0b60a72f1c883cbc9e6760391400be4",
   "tools/verify_checkpoint.py": "26c94c7d436a252a842b3ec490ea6826b3833616e172f9536c5e067608a04776",
   "tools/verify_fp4_backend.py": "e3355a10d23af93874aaf7cb42a762f9e409ad42bb1ecea88b4a228a8127d908",
-  "tools/verify_package.py": "befdfb7f97c09c212e861ad7436609f71f15938c81d358886b9572e9735b25c7",
-  "provenance/UPSTREAM_MODEL_GITATTRIBUTES.txt": "f13a51f55827863060167338d1e88fd8a2ff2e9c576be4bd3a2596f42d55501b"
+  "tools/verify_package.py": "befdfb7f97c09c212e861ad7436609f71f15938c81d358886b9572e9735b25c7"
 }

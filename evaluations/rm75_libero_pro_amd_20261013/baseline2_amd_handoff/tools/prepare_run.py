@@ -134,7 +134,17 @@ def main():
         text=(root/'queue.py').read_text()
         old="    b1=Path(ref['baseline1_root'])"
         text=text.replace(old,"    if not ref.get('baseline1_root'): return {'healthy':True,'baseline1_configured':False,'gpu_access_disabled':True}\n"+old)
-        (root/'queue.py').write_text(text)
+        old_modes="choices=('offline','pilot','summary')"
+        if text.count(old_modes)!=1:raise RuntimeError('Historical CLI modes changed; review before migration')
+        text=text.replace(old_modes,"choices=('offline','summary')",1)
+        # Keep the historical queue.py in original_runtime only. A queue.py
+        # beside worker.py shadows Python's stdlib queue and breaks otherwise
+        # unrelated dependencies (e.g. concurrent.futures.ThreadPoolExecutor).
+        (root/'baseline2_offline_queue.py').write_text(text)
+        assert (root/'queue.py').resolve().is_relative_to(root)
+        (root/'queue.py').unlink()
+        (root/'validate_before_resume.py').write_text(
+            "raise SystemExit('Historical automatic resume entry point is retired; follow the package README and b2_campaign.py acceptance/funding gates')\n")
         text=(root/'worker.py').read_text()
         text=text.replace('import argparse','import hashlib\nimport argparse',1)
         text=text.replace('    return digest(root / "source_manifest.json")',source_guard+'    return digest(root / "source_manifest.json")',1)

@@ -80,6 +80,23 @@ n_frames = clamp(round(controller_duration / (8 × 0.002)), 1, 60)
 
 因此，推理变快可能改变物理动作持续时间。本次迁移保留该规则、执行器插值和 `mj_step` 保护逻辑。即使样例回答一致，也不能假定新硬件／后端的每回合结果与旧 3090 相同。**不得将旧 840 回合与新的 AMD 成绩记录合并。** 如果改为标准化控制时钟，那是另一项协议变更，必须经过明确审查并建立新版本。
 
+
+### LIBERO-Pro 是否还需要下载？
+
+**本次 position＋task 测评不需要额外下载 LIBERO-Pro，也不需要 imitation-learning demo／训练数据。** 仓库已经包含固定官方代码、实际使用的场景资源、RM75 网格、80 个任务条件及每条件 50 个官方初态。
+
+| 本次使用的内容 | 包内位置 |
+|---|---|
+| 固定官方实现及完整场景资产 | `shared/official_code/`，场景资产在 `libero/libero/assets/` |
+| 80 个正式 BDDL 任务文件 | `shared/benchmark_inputs/bddl/` |
+| 80 组初态数组，每组 50 个唯一初态 | `shared/benchmark_inputs/init_numpy/` |
+| 原始初态文件，供哈希与溯源检查 | `shared/benchmark_inputs/init_original/` |
+| RM75 网格与本体参数 | `shared/robot_meshes/` 和 `original_runtime/source/rm75.xml` |
+
+`prepare_run.py` 会创建配置并指向这些冻结资源。先运行 `verify_package.py` 检查文件完整性；不要再用 `pip install libero` 或另外克隆最新 benchmark 来覆盖这套资源。`unused_training_datasets` 是未使用的配置占位，不需要创建或下载训练数据。
+
+额外准备项只有运行环境／系统图形库、baseline1 的 11 个大型 FP4 分片、baseline2 的密钥／可用余额／网络隧道。接收者需要有这个私有 GitHub 仓库的读取权限，使用自己的 GitHub 账号认证；本机的授权 token 不随交接传递。
+
 ## 4. 服务器准备与目录布局
 
 下文命令均为 **学长服务器上的 Linux 命令**；Baseline 2 文档中另有明确标注的隧道命令。选择独立的本地数据目录，保持训练代码目录和训练环境不变。
@@ -146,10 +163,19 @@ export MODELPY="$BASE/.venv-model-rocm/bin/python"
 
 ### 5.3 下载并校验打包权重
 
-如果没有 `hf` 命令，可在独立工具环境中安装 Hugging Face CLI。该检查点公开可下载；本交接不提供账号 token。
+下载工具使用独立环境，避免改变已经配置好的 ROCm 模型依赖。该检查点公开可下载；本交接不提供账号 token。
 
 ```bash
-hf download Maincode/matilda-jev-fp4 --local-dir "$CKPT"
+source "$PKG1/tools/threads.sh"
+python3.12 -m venv "$BASE/.venv-download"
+"$BASE/.venv-download/bin/python" -m pip install --upgrade huggingface_hub
+"$BASE/.venv-download/bin/python" -m pip freeze > "$BASE/download_environment.txt"
+export HFCLI="$BASE/.venv-download/bin/hf"
+```
+
+
+```bash
+"$HFCLI" download Maincode/matilda-jev-fp4 --local-dir "$CKPT"
 "$EVALPY" "$PKG1/tools/verify_checkpoint.py" --checkpoint "$CKPT" --package "$PKG1"
 "$MODELPY" "$PKG1/tools/verify_fp4_backend.py" --checkpoint "$CKPT" \
   --output "$BASE/fp4_backend_probe.json" > "$BASE/fp4_backend_probe.log" 2>&1
