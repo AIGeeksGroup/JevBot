@@ -72,6 +72,22 @@ def forward_hidden_logits(model, batch):
     return hidden, logits.masked_fill(mask, -1e9)
 
 
+def step_value(value_head, hidden, n_steps: int) -> torch.Tensor:
+    """每个决策步输出恰好 1 个 value：把该步 7 行 hidden 平均成 1 个向量再喂 value head。
+
+    hidden: [7·n_steps, H]（row-major —— rows_for_obs 对每个决策步生成连续 7 行，
+    所以 view 成 [n_steps, 7, H] 后第 0 维就是决策步）。
+    返回 [n_steps]（float，与输入同 device）。
+
+    为什么取 7 行平均而不是只取某一行：模型对每个决策步生成 7 个 hidden（每题一行），
+    但 GAE return 是每决策步 1 个；平均同时用上 7 行的信息，并保证 value 张量形状
+    恒等于 [N, T] 的 return（PPO Bug A 的修复点 —— 旧代码直接 value_head(hidden)
+    得到 7 个 value/步，与 1 个 return/步形状对不上）。
+    """
+    h = hidden.view(n_steps, N_QUESTIONS, -1).mean(dim=1)
+    return value_head(h).squeeze(1).float()
+
+
 def counts7_of(batch, n_envs: int) -> tuple[int, ...]:
     """校验 batch 是 n_envs × 7 题的 env-major 布局，返回 7 题选项数。
 
@@ -198,7 +214,8 @@ def resolve_tasks_and_scheme(args):
             Path(args.data), suites=args.suites or None,
             horizon=args.horizon, n_bins=args.n_bins)
         scheme = str(args.scheme_out or (out_dir / "scheme.json"))
-        save_scheme_artifact(scheme_obj, scheme)
+        save_scheme_artifact(scheme_obj, scheme,
+                             t_norm_denom=getattr(scheme_obj, "t_norm_denom", None))
         n_bins, horizon = int(reps.shape[1]), int(scheme_obj.horizon)
         print(f"[scheme] 从演示拟合并保存：{scheme}（{n_bins} 格/轴，H={horizon}）", flush=True)
     if scheme is not None:

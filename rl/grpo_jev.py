@@ -7,8 +7,9 @@
   个决策步的 env 交互）。第 g 条 episode 的回报 R_g = Σ 该集每一步实际收到的奖励
   （稠密距离项 + 终止成功奖励，不折现）。组内相对优势
   A_g = (R_g − mean(R)) / (std(R) + eps)，policy gradient 作用在该 episode 的
-  全部 7 题决策步上（每步同一权重 A_g），加对参考 readout（本迭代更新前的策略，
-  第一迭代就是 BC 检查点的 readout）的 KL 惩罚。
+  全部 7 题决策步上（每步同一权重 A_g），加对固定 BC 参考 readout（训练开始前
+  从 BC 检查点加载一次、全程不更新）的 KL 惩罚。KL 全程对同一个 BC 参考算，
+  小 KL 才证明策略没偏离初始 BC。
   为什么是 episode 级而不是旧的"每步对同一 obs 采样 G 个动作"：环境奖励 = 稠密
   距离项 + 成功时的 1.0 终止奖励，成功是终止事件，几乎从不落在单步奖励里。按
   单步奖励算优势只能优化短视的每步距离，策略永远学不会完成任务（对应旧日志：
@@ -72,7 +73,7 @@ def parse_args():
     ap.add_argument("--tasks-per-iter", type=int, default=4,
                     help="每迭代轮换几个任务（每个任务跑一集）")
     ap.add_argument("--lr", type=float, default=1e-4)
-    ap.add_argument("--kl-coef", type=float, default=0.02, help="对参考 readout 的 KL 惩罚系数")
+    ap.add_argument("--kl-coef", type=float, default=0.02, help="对固定 BC 参考 readout 的 KL 惩罚系数")
     ap.add_argument("--ent-coef", type=float, default=0.0)
     ap.add_argument("--temp", type=float, default=1.0,
                     help="rollout 采样温度（除在 logits 上）")
@@ -215,7 +216,7 @@ def update(model, ref_weight, opt, samples, task_questions, counts7, args):
             acts = torch.stack([samples[int(k)]["act"] for k in mb]).to(logits.device)
             adv = torch.stack([samples[int(k)]["adv"] for k in mb]).to(logits.device)
             old_lp = torch.stack([samples[int(k)]["lp"] for k in mb]).to(logits.device)
-            ref_logits = F.linear(hidden, ref_weight)   # 参考 readout（本迭代更新前）
+            ref_logits = F.linear(hidden, ref_weight)   # 固定 BC 参考 readout（训练前加载、全程不更新）
 
             new_lp = joint_logprob(logits, counts7, acts)
             ratio = torch.exp(new_lp - old_lp)
@@ -258,6 +259,12 @@ def main():
 
     opt = torch.optim.Adam(model.readout.parameters(), lr=args.lr)
 
+    # KL 参考策略：固定为初始 BC readout，训练开始前（任何更新之前）加载一次，
+    # 全程不更新。之后每次 update 的 KL 都对这个固定 BC 参考算 —— 小 KL 才真正
+    # 证明策略没偏离初始 BC。（旧代码每迭代重载为"本迭代更新前"的 readout，只
+    # 度量单迭代内的漂移，KL 小不代表没偏离初始 BC。）
+    ref_weight = model.readout.weight.detach().clone()
+
     samples_per_iter = (min(args.tasks_per_iter, len(tasks)) * args.ep_len
                         * args.group_size)
     n_iters = max(1, math.ceil(args.steps / samples_per_iter))
@@ -296,7 +303,6 @@ def main():
     try:
         model.eval()
         for it in range(n_iters):
-            ref_weight = model.readout.weight.detach().clone()   # 参考 = 本迭代更新前的 readout
             samples, counts7, roll_stats = rollout_iter(
                 model, tasks, task_questions, counts7, args, it,
                 env_cache)

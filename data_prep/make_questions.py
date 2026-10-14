@@ -44,6 +44,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from contextlib import ExitStack
 
 try:
     sys.stdout.reconfigure(encoding="utf-8")
@@ -279,7 +280,7 @@ def augment_copies(img_dir, suite, task_stem, ep_idx, t0, axis_key, frame_arrays
         for cam, arr in frame_arrays.items():
             rng = np.random.RandomState(_aug_seed(ep_idx, t0, axis_key, cam, copy))
             aug = augment_image(arr, rng)
-            p = img_dir / f"{suite}_{task_stem[:12]}_e{ep_idx:02d}_t{t0:04d}_{cam}_{axis_key}_aug{copy:02d}.png"
+            p = img_dir / f"{suite}_{task_stem}_e{ep_idx:02d}_t{t0:04d}_{cam}_{axis_key}_aug{copy:02d}.png"
             if not p.exists():
                 imageio.imwrite(p, aug)
             paths.append(str(p.resolve()))
@@ -312,6 +313,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="./data/libero")
     ap.add_argument("--out", default="./questions.jsonl")
+    ap.add_argument("--out-val", default=None,
+                    help="验证集输出文件；仅 --split all 时生效（train 行 -> --out，val 行 -> --out-val）")
     ap.add_argument("--suites", nargs="*", default=None)
     ap.add_argument("--horizon", type=int, default=8, help="一次决策管几步")
     ap.add_argument("--n-bins", type=int, default=33, help="每轴格数（16 负 + 停 + 16 正）")
@@ -357,24 +360,32 @@ def main():
     scheme = PerAxisScheme("quantile", n_neg, n_pos, horizon=args.horizon, use_stop=True)
     print(f"格子方案：{scheme.name}（{scheme.n_bins} 格/轴，H={scheme.horizon}）")
 
-    fit_eps = [e for i, e in enumerate(eps) if i % 5 != 0]      # 80% 拟合
+    fit_eps = [e for e in eps if e[2] % 5 != 0]                 # 训练折 = 非 val（ep_idx % 5 != 0），与 --split all 的切分一致
     fit_chunks = []
+    fit_Ts = []                                                  # 各训练 demo 的总控制步数 T，用于算 t_norm 分母
     for (suite, task, idx, path, key) in fit_eps[:400]:          # 采样，够用
         d = read_episode(path, key, "none")
         T = len(d["actions"])
         n = T // scheme.horizon
         if n:
             fit_chunks.append(d["actions"][: n * scheme.horizon].reshape(n, scheme.horizon, 7))
+            fit_Ts.append(T)
     if not fit_chunks:
         print("!! 没有足够的 chunk 来拟合格子")
         return
     scheme.fit(np.concatenate(fit_chunks, 0))
     print(f"已在 {len(fit_chunks)} 段上拟合格子边界")
 
-    # 保存 scheme 工件（bins 代表值 + horizon），RL 侧 env_libero 加载用，两边格子定义一致
+    # 保存 scheme 工件（bins 代表值 + horizon + t_norm 分母），RL 侧 env_libero 加载用，两边格子定义一致。
+    # t_norm 分母 = 训练 demo 的中位数 (T-1)：BC 的 t_norm = t0/(T-1) 是逐 episode 归一的，
+    # 评测事先不知道 episode 长度，用它让两边 t_norm 落在同一量程（否则差约 10 倍）。
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "rl"))
     from env_libero import save_scheme_artifact
-    save_scheme_artifact(scheme, str(Path(args.out).with_suffix(".scheme.json")))
+    t_denom = float(np.median(fit_Ts) - 1) if fit_Ts else None
+    save_scheme_artifact(scheme, str(Path(args.out).with_suffix(".scheme.json")),
+                         t_norm_denom=t_denom)
+    if t_denom is not None:
+        print(f"t_norm 分母（训练 demo 中位数 T-1）= {t_denom:.0f}")
     print(f"scheme 工件已保存：{Path(args.out).with_suffix('.scheme.json')}")
 
     # ---- 出题 ----
@@ -386,11 +397,21 @@ def main():
 
     n_rows = 0
     n_skipped = 0
+    n_train_rows = 0
+    n_val_rows = 0
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_val_path = Path(args.out_val) if args.out_val else None
+    write_separate = args.split == "all" and out_val_path is not None
+    if write_separate:
+        out_val_path.parent.mkdir(parents=True, exist_ok=True)
+    elif args.split == "all":
+        print("!! 未提供 --out-val：train/val 将都写进 --out，不会生成单独的验证集文件")
     leak_flags = []
 
-    with open(out_path, "w", encoding="utf-8") as fo:
+    with ExitStack() as stack:
+        fo = stack.enter_context(open(out_path, "w", encoding="utf-8"))
+        fo_val = stack.enter_context(open(out_val_path, "w", encoding="utf-8")) if write_separate else None
         for ei, (suite, task_stem, ep_idx, path, key) in enumerate(eps):
             # 按 episode 切 train/val
             is_val = (ep_idx % 5 == 0) if args.split == "all" else (args.split == "val")
@@ -402,6 +423,8 @@ def main():
                     continue
                 if args.split == "val" and not is_val:
                     continue
+
+            out_fo = fo_val if (write_separate and is_val) else fo
 
             ep = read_episode(path, key, args.images)
             actions = ep["actions"]
@@ -428,7 +451,7 @@ def main():
                                 ["agentview", "eye_in_hand"]):
                         arr = ep[cam][min(t0, len(ep[cam]) - 1)]
                         frame_arrays[cam] = arr
-                        p = img_dir / f"{suite}_{task_stem[:12]}_e{ep_idx:02d}_t{t0:04d}_{cam}.png"
+                        p = img_dir / f"{suite}_{task_stem}_e{ep_idx:02d}_t{t0:04d}_{cam}.png"
                         if not p.exists():
                             import imageio.v2 as imageio
                             imageio.imwrite(p, arr)
@@ -463,7 +486,12 @@ def main():
                                           (np.abs(reps[i - 1] - target[d]) if i > 0 else np.inf)) else i - 1
                             if 0 <= j < len(reps):
                                 row["soft"] = {bin_key(j, len(reps)): round(w, 4)}
-                    n_rows += emit_rows(fo, row, aug_for(AXIS_NAMES[d]))
+                    written = emit_rows(out_fo, row, aug_for(AXIS_NAMES[d]))
+                    n_rows += written
+                    if is_val:
+                        n_val_rows += written
+                    else:
+                        n_train_rows += written
 
                 # 1 道夹爪题
                 g = chunk[:, GRIP_DIM]
@@ -479,7 +507,12 @@ def main():
                 }
                 if imgs:
                     row["images"] = imgs
-                n_rows += emit_rows(fo, row, aug_for("grip"))
+                written = emit_rows(out_fo, row, aug_for("grip"))
+                n_rows += written
+                if is_val:
+                    n_val_rows += written
+                else:
+                    n_train_rows += written
 
                 if args.audit_leak:
                     leak_flags.extend(audit_state(build_state(task_text, t0, T, ep, last)))
@@ -489,7 +522,10 @@ def main():
             if args.limit and n_rows >= args.limit:
                 break
 
-    print(f"\n写出 {n_rows} 行 -> {out_path}")
+    if write_separate:
+        print(f"\n写出 {n_rows} 行：训练 {n_train_rows} 行 -> {out_path}；验证 {n_val_rows} 行 -> {out_val_path}")
+    else:
+        print(f"\n写出 {n_rows} 行 -> {out_path}")
     print(f"（每题一行：每个决策 {POS_DIM + 1} 题）")
     if args.augment and args.images != "none":
         print(f"（已开启 --augment：训练集每题额外 {args.augment_copies} 份增广，val 保持干净）")

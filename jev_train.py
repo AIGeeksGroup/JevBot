@@ -484,15 +484,23 @@ if __name__ == "__main__":
     if is_main:
         print(f"可训练参数：{sum(p.numel() for p in trainable):,}")
 
-    # ---- 数据（分布式下按 rank 交错切分）----
+    # ---- 数据（分布式下按 rank 切成等长分片）----
+    # 必须等长：若各 rank 行数不同，steps_per_epoch 就不同，先跑完的 rank 会在
+    # 下一个集合操作（backward 的 all-reduce / save / 早停 broadcast）上等死锁。
+    # 所以丢掉尾部余数，保证每 rank floor(total/world) 行。
     rows = load_rows(args.data)
     total_rows = len(rows)
     if use_deepspeed:
-        rows = rows[local_rank::world_size]
+        per_rank = total_rows // world_size
+        start = local_rank * per_rank
+        rows = rows[start:start + per_rank]
+        if is_main and total_rows % world_size:
+            print(f"⚠️ 训练样本 {total_rows} 不能被 {world_size} 整除，"
+                  f"丢弃尾部 {total_rows % world_size} 行以保证各 rank 等长（防死锁）")
     if is_main:
         print(f"训练样本：总 {total_rows}，本进程 {len(rows)}")
 
-    val_rows = load_rows(args.val) if (args.val and is_main) else []
+    val_rows = load_rows(args.val) if args.val else []
 
     out_dir = Path(args.out or "./ckpt_out")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -511,14 +519,25 @@ if __name__ == "__main__":
         opt_params = ds_cfg.setdefault("optimizer", {}).setdefault("params", {})
         opt_params["lr"] = args.lr
         opt_params["weight_decay"] = args.weight_decay
+        # scheduler 交给 DeepSpeed 引擎管（原生调度）。别再拿引擎的 ZeRO optimizer 去建
+        # transformers/torch 的 scheduler —— ZeRO optimizer 不是 torch.optim.Optimizer，
+        # 会报类型错误。total_num_steps / warmup_num_steps 依赖数据量，和 lr 一样运行时注入。
+        # constant = 不写 scheduler 条目（引擎保持恒定 lr）；cosine = WarmupCosineLR。
+        if args.scheduler == "cosine":
+            sched = ds_cfg.setdefault("scheduler", {})
+            sched.setdefault("type", "WarmupCosineLR")
+            sched_params = sched.setdefault("params", {})
+            sched_params["total_num_steps"] = total_steps
+            sched_params["warmup_num_steps"] = warmup_steps
+            sched_params.setdefault("warmup_min_ratio", 0.0)
+            sched_params.setdefault("cos_min_ratio", 0.0001)
+        else:
+            ds_cfg.pop("scheduler", None)
         model, optimizer, _, _ = deepspeed.initialize(
             model=raw_model, model_parameters=trainable, config=ds_cfg,
         )
-        # DeepSpeed 的 initialize 参数名是 lr_scheduler；但 optimizer 由引擎按 config 创建，
-        # scheduler 只能拿到 optimizer 后再构建，再挂到 engine.lr_scheduler 上由引擎在
-        # optimizer.step() 后自动 step（训练循环里不要再手动 step）。
-        scheduler = _build_scheduler(optimizer, args.scheduler, warmup_steps, total_steps)
-        model.lr_scheduler = scheduler
+        # engine 会在 optimizer.step() 后自动 step 它自己创建的 lr_scheduler，
+        # 训练循环里不要手动 step。
     else:
         model = raw_model
         optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=args.weight_decay, betas=(0.9, 0.95))
@@ -535,13 +554,22 @@ if __name__ == "__main__":
     stopped_early = False
 
     def _save_best() -> None:
-        """保存当前 best epoch 权重到 out_dir/best（覆盖旧的 best）。"""
+        """保存当前 best epoch 权重到 out_dir/best（覆盖旧的 best）。
+
+        DeepSpeed 的 save_checkpoint 是 collective 操作：所有 rank 都必须调用，
+        所以本函数在 is_best 为真时由所有 rank 一起进入。清理旧目录这种非集体
+        动作只在 rank 0 做，并加 barrier 等它清完再写，避免其它 rank 写旧目录时被删。
+        """
         dest = out_dir / "best"
+        if use_deepspeed:
+            if is_main and dest.exists():
+                shutil.rmtree(dest)
+            torch.distributed.barrier()
+            model.save_checkpoint(out_dir, tag="best")
+            return
         if is_main and dest.exists():
             shutil.rmtree(dest)
-        if use_deepspeed:
-            model.save_checkpoint(out_dir, tag="best")
-        elif args.lora:
+        if args.lora:
             _save_lora_artifact(model, dest, temperature=None, note=f"best epoch {best_epoch}")
         else:
             model.save(dest, temperature=None, note=f"best epoch {best_epoch}")
@@ -593,10 +621,16 @@ if __name__ == "__main__":
 
         epoch_train_loss = epoch_loss_sum / max(epoch_steps, 1)
 
-        # ---- 每轮结束：验证 loss + 早停判断（主进程）----
+        # ---- 每轮结束：验证 loss + 早停判断（所有 rank 对称执行）----
+        # 选 (a)：所有 rank 跑同一份验证数据（确定性 forward，各 rank 得到相同 val loss），
+        # 只有 rank 0 记录/打点。这样验证之后各 rank 一起进入下一个 collective
+        # （save_checkpoint / early-stop 的 broadcast），不会出现 rank 0 还在算、
+        # 其它 rank 已经冲到 broadcast 或下一轮 forward 的错位。
+        # 不用 (b) barrier：验证本来就该各卡都算一份，屏障只会让非 0 rank 空等，
+        # 而且 save_checkpoint 是 collective，各 rank 自己算完才能就地同步保存。
         epoch_val_loss: float | None = None
         is_best = False
-        if args.val and is_main:
+        if args.val:
             raw_model.eval()
             val_logits_list, val_targets_list = [], []
             with torch.no_grad():
@@ -619,11 +653,14 @@ if __name__ == "__main__":
                 best_logits, best_targets = val_logits, val_targets
                 is_best = True
                 patience = 0
-                if is_main:
-                    print(f"新的 best epoch：{best_epoch}，val loss {best_val_loss:.4f}")
-                    _save_best()
             else:
                 patience += 1
+
+            if is_best:
+                _save_best()   # collective，所有 rank 都要进来
+
+            if is_main and is_best:
+                print(f"新的 best epoch：{best_epoch}，val loss {best_val_loss:.4f}")
 
         if is_main:
             lr_now = float(optimizer.param_groups[0]["lr"])
@@ -650,24 +687,27 @@ if __name__ == "__main__":
     # ---- 温度拟合（保留原"最终温度拟合"，在 best epoch 的 logits 上做）----
     temperature = 1.0
     validation_loss: float | None = None
-    if best_epoch >= 0:
+    # 温度拟合是非 collective 的标量拟合，只在主进程做；best_logits/best_targets
+    # 现在各 rank 都有（验证已对称），让所有 rank 各算一遍只是浪费。
+    if is_main and best_epoch >= 0:
         temperature = fit_temperature(best_logits, best_targets)
         validation_loss = float(best_val_loss)
-        if is_main:
-            print(f"best epoch {best_epoch} 验证集损失（masked CE）：{best_val_loss:.4f}")
-            print(f"验证集拟合出的温度：{temperature:.4f}")
+        print(f"best epoch {best_epoch} 验证集损失（masked CE）：{best_val_loss:.4f}")
+        print(f"验证集拟合出的温度：{temperature:.4f}")
 
-    # ---- 保存 final + 训练指标（只在主进程）----
+    # ---- 保存 final（DeepSpeed 下 save_checkpoint 是 collective，所有 rank 都要调）----
+    if use_deepspeed:
+        # ZeRO-3 保存为 DeepSpeed 分片格式（不 gather 到单卡，避免 52 GiB 超过单卡 25 GiB）。
+        # 训练结束后用 convert_deepspeed_to_hf.py 在 CPU 上合并成 HF 格式。
+        # 注意：collective 调用，不能放进 if is_main，否则非 0 rank 不进来会死锁。
+        model.save_checkpoint(out_dir, tag="final")
+    elif args.lora:
+        _save_lora_artifact(model, out_dir / "final", temperature=temperature, note="final epoch")
+    else:
+        model.save(out_dir / "final", temperature=temperature, note="trained by jev_train.py")
+
+    # ---- 训练指标 / config 回填（只在主进程）----
     if is_main:
-        if use_deepspeed:
-            # ZeRO-3 保存为 DeepSpeed 分片格式（不 gather 到单卡，避免 52 GiB 超过单卡 25 GiB）。
-            # 训练结束后用 convert_deepspeed_to_hf.py 在 CPU 上合并成 HF 格式。
-            model.save_checkpoint(out_dir, tag="final")
-        elif args.lora:
-            _save_lora_artifact(model, out_dir / "final", temperature=temperature, note="final epoch")
-        else:
-            model.save(out_dir / "final", temperature=temperature, note="trained by jev_train.py")
-
         # 把 fitted temperature / val 指标回填进单卡 checkpoint 的 decision_config.json
         if not use_deepspeed:
             if best_epoch >= 0:

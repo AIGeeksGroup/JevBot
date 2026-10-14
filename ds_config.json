@@ -28,6 +28,15 @@
       "weight_decay": 0.0
     }
   },
+  "scheduler": {
+    "type": "WarmupCosineLR",
+    "params": {
+      "total_num_steps": 1,
+      "warmup_min_ratio": 0.0,
+      "warmup_num_steps": 0,
+      "cos_min_ratio": 0.0001
+    }
+  },
   "bf16": {
     "enabled": true
   },

@@ -71,13 +71,22 @@ def quantize_linear(w_bf16: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, t
     amax = w.abs().max()
     global_scale = (amax / (6.0 * 448.0)).item()
 
-    # 每 16 列的 block scale（weight_scale，E4M3）
+    # 每 16 列的 block scale（weight_scale，E4M3）。
+    # 分组必须与 jev_fp4.py unpack_weight 一致：
+    #   codes  = torch.stack([packed & 15, packed >> 4], dim=-1).flatten(-2)   # [out, in]
+    #   values = table[codes.long()].reshape(shape[0], -1, 16)                 # [out, in/16, 16]
+    #   return (values * (scale.float() * global_scale).unsqueeze(-1))...      # scale [out, in/16] -> [..., 1]
+    # 即 weight_scale 形状为 [out, in/16]，scale[o, b] 作用于【第 b 组连续 16 列】（columns [16b, 16b+16)）。
+    # w 是 [out, in] 行连续，reshape(out, in//16, 16) 恰好得到这些 16 列一组的分块。
     blocks = w.reshape(out, in_ // 16, 16)          # [out, nblock, 16]
     block_amax = blocks.abs().amax(dim=-1)          # [out, nblock]
     block_scale = torch.clamp(block_amax / (global_scale * 6.0), 0.0, 448.0)  # [out, nblock]
 
-    # 量化到 E2M1
-    scaled = w / (block_scale.unsqueeze(-1) * global_scale)  # [out, in]
+    # 量化到 E2M1。block scale 必须作用在【自己的 16 列分组】上，即对 3 维 blocks 广播，
+    # 不能对 2 维 w 广播：w 是 [out, in]，block_scale.unsqueeze(-1) 是 [out, nblock, 1]，
+    # 两者广播时 out(输出维) 要与 nblock(in/16) 对齐，out != nblock 会直接 shape mismatch。
+    scaled = blocks / (block_scale.unsqueeze(-1) * global_scale)  # [out, nblock, 16]
+    scaled = scaled.reshape(out, in_)               # 回到 [out, in]
     codes = quantize_e2m1(scaled)                   # [out, in]，uint8 0..15
 
     # pack 2 codes/byte，低 nibble first
@@ -125,6 +134,12 @@ def main():
             # 张量名是 <module>.weight；模块名是 <module>（去 .weight 后缀）
             module_name = name[:-7] if name.endswith(".weight") else None
             if module_name in quant_modules:
+                spec = qjson["modules"][module_name]["shape"]
+                if list(t.shape) != list(spec):
+                    raise ValueError(
+                        f"模块 {module_name} 的 bf16 权重形状 {list(t.shape)} 与 --ref-fp4 的 "
+                        f"jev_quantization.json 记录的 {spec} 不一致 —— 训练后的模型结构和参考 fp4 结构对不上"
+                    )
                 w_u8, w_scale, w_scale2 = quantize_linear(t)
                 new_tensors[name] = w_u8                              # <module>.weight
                 new_tensors[module_name + ".weight_scale"] = w_scale  # <module>.weight_scale
@@ -142,14 +157,39 @@ def main():
     index["weight_map"] = new_weight_map
     (out_dir / "model.safetensors.index.json").write_text(json.dumps(index, indent=2) + "\n")
 
-    # 5. 复制非权重文件 + readout + processor + config
+    # 5. 复制非权重文件。来源按"谁拥有这份数据"划分 —— 不能全从 --ref-fp4 拿：
+    #
+    #   从【训练后的 bf16 checkpoint（--bf16）】复制（这是"被量化模型"本身，身份/决策头/温度都在这）：
+    #     - readout.safetensors   训练后的 255 路决策头。--ref-fp4 里是【原始 Maincode 的旧 readout】，
+    #                             复制它会丢掉训练成果（本 bug 的根因）。
+    #     - decision_config.json  含训练后拟合的 temperature、codes/token_ids 校验字段。
+    #                             --ref-fp4 里是发布版温度（不是我们的）。
+    #     - config.json           骨干配置（Qwen3_5）。训练不改结构，与 --ref-fp4 一致，
+    #                             但为与 readout/decision_config 同源，从 --bf16 拿。
+    #     - tokenizer.json / processor_config.json / chat_template.jinja 及其它 processor 文件：
+    #                             必须与 decision_config.json 的 codes/token_ids 一致，从 --bf16 拿。
+    #   从【参考 fp4 checkpoint（--ref-fp4）】复制：
+    #     - jev_quantization.json 量化模块清单（400 个大 Linear + preserved 列表）。这是 fp4 结构的描述，
+    #                             bf16 checkpoint 里没有，只能从 --ref-fp4 拿。
     import shutil
-    for f in ["readout.safetensors", "config.json", "decision_config.json",
-              "tokenizer.json", "processor_config.json", "chat_template.jinja",
-              "jev_quantization.json"]:
-        src = ref_dir / f
-        if src.exists():
-            shutil.copy2(src, out_dir / f)
+
+    for entry in bf16_dir.iterdir():
+        if not entry.is_file():
+            continue
+        name = entry.name
+        if name == "model.safetensors.index.json":
+            continue                       # 第 4 步已写新的 index
+        if name == "jev_quantization.json":
+            continue                       # 从 --ref-fp4 单独复制
+        if name.endswith(".safetensors") and name != "readout.safetensors":
+            continue                       # backbone 权重分片（model-*.safetensors）
+        if name.endswith((".bin", ".pt", ".pth", ".ckpt", ".h5", ".msgpack", ".ot")):
+            continue                       # 其它权重格式
+        shutil.copy2(entry, out_dir / name)
+
+    if not (ref_dir / "jev_quantization.json").is_file():
+        raise FileNotFoundError(f"--ref-fp4 缺 jev_quantization.json：{ref_dir}")
+    shutil.copy2(ref_dir / "jev_quantization.json", out_dir / "jev_quantization.json")
 
     print(f"完成。输出到 {out_dir}")
     print("验证：用 FP4DecisionModel 加载新 checkpoint，对比 relative_rmse 是否接近参考值。")

@@ -92,12 +92,17 @@ INIT_SETTLE_STEPS = 10
 # 格子工件：reps 的来源与持久化
 # ----------------------------------------------------------------------------
 
-def save_scheme_artifact(scheme, path):
+def save_scheme_artifact(scheme, path, t_norm_denom=None):
     """把拟合好的格子方案写成 RL 侧要读的 JSON 工件。
 
     与 make_questions.py 拟合用的是同一个 scheme 对象，直接导出它的 _reps，
     两边天然一致。在 make_questions.py 的 main() 里加一行
     `save_scheme_artifact(scheme, "<out>.scheme.json")` 即可产出。
+
+    t_norm_denom：BC 生成器里 t_norm 的分母（每条 demo 的 T-1）。BC 是"逐 episode
+    按该 demo 实际长度归一"的，RL/评测事先不知道 episode 真实长度，所以这里存一个
+    具有代表性的值（训练集 demo 的中位数 T-1），让评测侧的 t_norm 落在与 BC 同一个
+    量程内。不存的话评测会退回用预算（max_steps × horizon），量程差约 10 倍。
     """
     path = Path(path)
     data = {
@@ -111,13 +116,20 @@ def save_scheme_artifact(scheme, path):
         "note": "decode: per_step_action = reps[axis][bin_idx] / horizon, "
                 "repeated horizon steps (PerAxisScheme.decode)",
     }
+    if t_norm_denom is not None:
+        data["t_norm_denom"] = float(t_norm_denom)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return str(path)
 
 
+def read_scheme_meta(path):
+    """读 scheme 工件的原始 dict（给需要 t_norm_denom 等额外字段的调用方）。"""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
 def load_scheme_artifact(path):
     """读 scheme 工件，返回 (reps [6, n_bins], horizon)。"""
-    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    d = read_scheme_meta(path)
     if d.get("format_version") != 1:
         raise ValueError(f"不支持的 scheme 工件版本：{d.get('format_version')}")
     reps = np.asarray(d["reps"], np.float64)
@@ -141,15 +153,21 @@ def fit_reps_from_demos(data_dir, suites=None, horizon=8, n_bins=33, max_fit_eps
     scheme = PerAxisScheme("quantile", n_neg, n_pos, horizon=horizon, use_stop=True)
     fit_eps = [e for i, e in enumerate(eps) if i % 5 != 0]      # 80% 拟合（照搬 main()）
     fit_chunks = []
+    fit_Ts = []
     for (_suite, _task, _idx, path, key) in fit_eps[:max_fit_eps]:
         d = read_episode(path, key, "none")
         T = len(d["actions"])
         n = T // scheme.horizon
         if n:
             fit_chunks.append(d["actions"][: n * scheme.horizon].reshape(n, scheme.horizon, 7))
+            fit_Ts.append(T)
     if not fit_chunks:
         raise ValueError("没有足够的 chunk 来拟合格子")
     scheme.fit(np.concatenate(fit_chunks, 0))
+    # 附带 t_norm 分母（训练 demo 中位数 T-1），供 save_scheme_artifact 写出；
+    # 调用方（rl_common）按需读取，不影响原有返回。
+    if fit_Ts:
+        scheme.t_norm_denom = float(np.median(fit_Ts) - 1)
     return np.asarray(scheme._reps, np.float64), scheme
 
 
@@ -313,9 +331,21 @@ class LiberoRLEnv:
 
         if scheme_artifact is not None:
             self.reps, self.horizon = load_scheme_artifact(scheme_artifact)
+            # t_norm 分母：用 BC 侧存下的代表性 demo 长度（t_norm = step/(T-1)）。
+            # 没有该字段（旧工件）才退回预算口径，并说明量程会差约 10 倍。
+            _denom = read_scheme_meta(scheme_artifact).get("t_norm_denom")
+            if _denom:
+                self._t_norm_denom = float(_denom)
+            else:
+                self._t_norm_denom = None
+                warnings.warn(
+                    "scheme 工件里没有 t_norm_denom（旧版工件）：t_norm 会退回用 "
+                    "评测预算做分母，与 BC 的量程可能差约 10 倍。重跑 make_questions.py "
+                    "可生成带该字段的新工件。", stacklevel=2)
         else:
             self.horizon = int(horizon or 1)
             self.reps = _fallback_reps(n_bins, self.horizon)
+            self._t_norm_denom = None
             warnings.warn(
                 "没有 scheme 工件：用均匀兜底格。与 BC 检查点的题面（quantile 格）"
                 "不一致，只能冒烟测试；正式 RL 请传 scheme_artifact（或先跑 "
@@ -563,10 +593,26 @@ class LiberoRLEnv:
         eef = np.asarray(obs["robot0_eef_pos"], float)
         rotvec = np.asarray(quat2axisangle(np.asarray(obs["robot0_eef_quat"], float)), float)
         q = np.asarray(obs["robot0_gripper_qpos"], float)
+        # step / t_norm 用【控制步】口径，与 BC 生成器 build_state 一致：
+        #   make_questions.py：t0 = ci * H（H = scheme.horizon），
+        #       step = int(t0)（控制步下标），t_norm = round(t0 / max(T - 1, 1), 3)，
+        #       T = len(ep["actions"]) = 该 episode 的总控制步数。
+        #   env 一步决策 = horizon 个控制步，self._step 是决策步下标，故
+        #       控制步下标 = self._step * self.horizon。
+        #   分母：BC 是逐 episode 按该 demo 实际长度 T 归一的；评测事先不知道 episode
+        #   真实长度，所以用 scheme 工件里存的代表性 T-1（训练集 demo 中位数，由
+        #   make_questions.py 写入 t_norm_denom），让评测的 t_norm 与 BC 落在同一量程。
+        #   只有旧工件没有该字段时，才退回"控制步预算"作分母（此时量程可能差约 10 倍，
+        #   加载时会 warn）。
+        control_step = self._step * self.horizon
+        if self._t_norm_denom:
+            total_control_steps = self._t_norm_denom + 1     # 还原成 T，下面减 1
+        else:
+            total_control_steps = self.max_steps * self.horizon
         state = {
             "task": self._task_text,
-            "step": int(self._step),
-            "t_norm": round(self._step / max(self.max_steps - 1, 1), 3),
+            "step": int(control_step),
+            "t_norm": round(control_step / max(total_control_steps - 1, 1), 3),
             "eef_pos_m": [round(float(v), 4) for v in eef],
             "eef_rotvec": [round(float(v), 4) for v in rotvec],
             # build_state 用 gripper_states[ei][0]（qpos[0]），这里对齐它，
