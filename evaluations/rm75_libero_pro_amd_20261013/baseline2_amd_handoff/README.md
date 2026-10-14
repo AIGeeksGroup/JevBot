@@ -1,24 +1,31 @@
 # JevBot Baseline 2 测评交接文档——TypeSafe Jev 1.13／RM75
 
-日期：2026-10-13。项目：**JevBot: Decision Models Shaping the Future of Efficient Embodied Control**。
+更新日期：2026-10-14。项目：**JevBot: Decision Models Shaping the Future of Efficient Embodied Control**。
 
-本文交接尚未完成验收的闭源模型测评实现及其验收流程，组织形式参考提供的训练交接文档；**不需要训练、训练凭据或训练检查点**。Baseline 2 在 CPU 上仿真并调用 TypeSafe。只有 Baseline 1 使用选定的一张空闲 AMD MI325X。两者的运行目录、日志和验收证明必须分别保存。
+本文交接闭源模型测评实现及其验收流程；NVIDIA主机上的CPU三题测试已完成，AMD主机尚需现场验收，组织形式参考提供的训练交接文档；**不需要训练、训练凭据或训练检查点**。Baseline 2 在 CPU 上仿真并调用 TypeSafe。只有 Baseline 1 使用选定的一张空闲 AMD MI325X。两者的运行目录、日志和验收证明必须分别保存。
 
 ## 1. 当前真实状态与下一步任务
 
-**Baseline 2 的完整链路尚未通过三回合运行验收，不能描述为已完成或已验证的 benchmark 成绩。** 最新导出实现为 RM75／Jev 1.13 V5。
+**2026-10-14：在 AutoDL RTX4090D 主机上完成了同一固定三题的 CPU 冒烟测试，3/3为有效完整回合，独立判分、请求回执、控制目标及CPU录像技术审核PASS。任务成功数为0/3。AMD MI325X主机仍未做本次运行验收，正式4000回合未启动。**
 
-中断前，V5 在旧服务器通过了 80 个条件的接口绑定、四个任务族的控制检查，以及真实场景的离线请求链路测试。这些是历史回执，不能替代新服务器或迁移后源码的验收。第一道固定付费测试题已完整结束；第二题在 AutoDL 切换为无卡模式、仅剩 0.5 核 CPU 和 2 GB 内存时中断；第三题未启动。原服务器必须保持停止，其监督自动化已删除。
+基准仓库提交为 `baa45dd1345495eed3ab6e768e3a8aeede999d83`，实际付费运行源码清单SHA256为 `7dda89af4d3d6a3b3c64478e98710098e5fbaeaedf56458126b96c4edb2c61f9`。本次发布整合CPU图形后端、依赖和测试额度修复，另修正了费用单位估算，并显式阻止pilot额度签发正式准入。费用估算/准入修复另有离线回归证明，不能把三题的旧哈希改成新哈希声称重新付费验收。
 
-| 历史固定测试题 | 结果 |
-|---|---|
-| 任务 26／初态 14，position／Goal | 已完整结束，`success=false`，终止原因 `environment_action_limit`；300 个控制步、601 次 HTTP 调用、546,019 个输入 token、273.33 s，估算费用 $0.022932798；未记录到数值／接口故障；独立最终状态审核仍未完成 |
-| 任务 0／初态 25，position／Spatial | 已记录 86 个控制步、保存 174 次请求后中断；159,677 个已计价输入 token，已知估算费用 $0.006706434；缺少完整最终结果／轨迹，作为基础设施中断排除 |
-| 任务 43／初态 3，task／Spatial | 未启动 |
+| 固定测试题 | 完整回合wall | 控制步/API请求 | 输入token | 回执估算费用 | 有效结果 |
+|---|---:|---:|---:|---:|---|
+| task26/init14，Goal/position | 271.43秒 | 300/601 | 546010 | $0.022932420 | 失败，动作上限 |
+| task0/init25，Spatial/position | 308.14秒 | 220/441 | 401038 | $0.016843596 | 失败，动作上限 |
+| task43/init3，Spatial/task | 10.67秒 | 0/3 | 10384 | $0.000436128 | 失败，3次无效子任务选择 |
 
-包内事故记录和隔离元数据保留了上述历史。完整且有效的失败是实验记录，不得为了获得成功而重刷。“验收通过”指三个有效完整回合，以及独立的请求回执、判分、控制和轨迹审核均通过；**即使任务成功数为 0/3，测评链路仍可能通过有效验收**。
+总费用 **$0.040212144**；1045次请求全部有计价回执，HTTP、数值与接口故障均为0。完整回合平均196.75秒，含启动/收尾的队列平均197.42秒。第三题只验证了规划失败分支，未执行控制动作。三题不覆盖Object/Long任务族。
 
-下一步：在新 CPU 环境中重建冻结协议；通过离线保护检查；对 **相同的三道预注册题目** 各运行一个完整回合；独立审核；实测时间和费用；只有验收与预算检查都通过后，才能启动带保护的 4000 回合正式测评。不得将旧中断测试混入新批次的成绩分母。
+证据见 `provenance/bl12_cpu_validation_20261014/`；目录内原始结果与审核记录保留原哈希和当时的源码/资金状态，不是AMD新验收或正式成绩。全部25张CPU录像抽样帧已检查；交接负责人仍需人工审阅录像及代码后决定正式准入。
+
+旧AutoDL V5中断结果继续保存在 `provenance/old_results/`，不混入本次均值。有效失败不得为取得成功分数重刷。下一步在AMD服务器创建新冻结副本，重新执行80条件绑定、四族控制及请求链路检查，再按同一固定三題验收，核验实际余额及预算后人工决定是否开始正式测评。
+
+
+**本次发布的增量复核边界：** 9项资金保护、7项费用单位及16项协议检查均通过；5个策略/控制/物理核心模块与已付费三题版本AST一致，仅排除路径和图形环境初始化。发布前服务器实际已降为**0.5核CPU、2GiB内存**，新版第一项绑定worker遭SIGKILL，未生成结果。具体SIGKILL发送方/原因尚未确定；不能据此认定模型失败，也不应声称新版80项绑定已通过。完整复核待资源恢复后或在AMD服务器执行，正式入口仍要求当前源码的完整验收。
+
+新机器建议为baseline2保留至少2个CPU配额及4GiB内存，8GiB更便于容纳队列、worker和系统开销；这些是准备建议，不是资源不足时绕过验收的理由。既有三题实测使用的是16核/60GiB配额。当前0.5核/2GiB状态不是先前成功测试时的配置。具体增量检查和隔离回执见 `PUBLICATION_VALIDATION_20261014.json` 及 `provenance/bl12_cpu_validation_20261014/RESOURCE_LIMIT_REBIND_FAILURE_20261014.json`。
 
 ## 2. 冻结的测评定义
 
@@ -112,11 +119,12 @@ cd "$BASE"
 # git clone https://github.com/AIGeeksGroup/MatildaJevBot.git repo
 export EVAL_SRC="$BASE/repo/evaluations/rm75_libero_pro_amd_20261013"
 export PKG2="$EVAL_SRC/baseline2_amd_handoff"
-export RUN2="$BASE/runs/baseline2_rm75_jev113_v5_amd_20261013"
+export RUN2="$BASE/runs/baseline2_rm75_jev113_cpu_20261014"
 export RUN1="$BASE/runs/baseline1_rm75_v6_amd_20261013"
 export EVALPY="$BASE/.venv-eval/bin/python"
 source "$PKG2/tools/threads.sh"
 export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=softpipe
 "$EVALPY" "$PKG2/tools/verify_package.py"
 ```
 
@@ -185,6 +193,9 @@ ssh -N -o ExitOnForwardFailure=yes -o ConnectTimeout=15 -o ServerAliveInterval=3
 cd "$RUN2"
 source "$PKG2/tools/threads.sh"
 export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=softpipe
+"$EVALPY" "$PKG2/tools/test_budget_guards.py"
+"$EVALPY" "$PKG2/tools/test_forecast_units.py"
 "$EVALPY" -m unittest -v test_protocol
 "$EVALPY" "$RUN2/baseline2_offline_queue.py" --root "$RUN2" --mode offline
 ```
@@ -248,6 +259,7 @@ export MAX_PROJECTED_DAYS=负责人接受的最长剩余天数
 ```bash
 source "$PKG2/tools/threads.sh"
 export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=softpipe
 export TYPESAFE_API_KEY_FILE="$BASE/private/typesafe.key"
 export TYPESAFE_PROXY='http://127.0.0.1:17890'
 "$EVALPY" -u "$PKG2/tools/b2_campaign.py" --run-root "$RUN2" --mode pilot \
@@ -287,15 +299,21 @@ done
 三道完整测试结束后，逐题报告实际耗时、HTTP 请求数、输入／输出 token、终止原因和估算费用。估算方法：
 
 ```text
-formal mean-cost extrapolation = mean complete pilot input-token cost × 4000
-action-cap planning estimate = max(pilot_cost / max(1, control_steps)) × sum(remaining family action caps)
-planning budget with reserve = max(mean-cost extrapolation, action-cap estimate) × 1.25
-serial time extrapolation     = mean complete pilot wall time × 4000
+mean cost estimate = mean complete pilot input-token cost × remaining episodes
+action unit cost   = max(cost / executed_control_steps), using only samples with steps>0
+fixed planning fee = max(cost of zero-control planning-only episodes), or 0 if none
+action-cap estimate = action unit cost × sum(remaining family caps) + fixed planning fee × remaining episodes
+planning budget    = max(mean estimate, action-cap estimate) × 1.25
+serial time        = mean complete queue-observed wall time × remaining episodes
 ```
 
-这三题 **没有覆盖 Object 或 Long 任务**，也未覆盖更长指令或全部失败模式。样本只能提供规划范围，不能保证整个 benchmark 的精确费用／时间。正式启动后，应根据完整正式回合更新估计；不得放大短的部分测试，或排除耗时较长的有效失败。
+零控制步的规划回合不能当作“执行了1步”。只有零控制步样本时，动作预算未知，代码拒绝放行正式运行；缺少/非整数/负数控制计数也不用于外推。
 
-若只用旧的单个完整回合外推，4000 回合约为 **$91.73**，再加 25% 预留约 **$114.66**；若其 273.33 秒耗时具有代表性，则约需 **12.65 天**。该单样本不足以确认这两个总量，但足以说明不能承诺初始约 **$50** 余额覆盖 4000 回合。投入正式费用前，必须完成新三题测试并核验真实余额。不得为了压到 $50 以内，默默缩短回合、删任务、减少调用或修改提示词。
+本次三题平均外推4000回合：**$53.62、9.14天**。按最高实测每步费用、四任务族动作上限及固定规划费用估计约 **$102.81**，加25%参考预留约 **$128.51**。这仍不是费用上界；Object/Long、更长状态文本、规划重选以及API延迟未由三题充分测量。
+
+若各族普遍跑满动作上限，用两题有控制动作的每步wall外推全部1,320,000个控制步，耗时参考约 **14–22天**；这是单worker及本次网络延迟条件下的情景估计，不是正式队列实测总时长。动作上限估计没有改变本来的回合/请求预算。准备环境及事后录像时间另外记录。
+
+**不能承诺50美元可完成4000回合**：连三题均值投影都已超过50美元。实际供应商钱包余额尚未查询；本次剩余$0.459787856只是0.50美元测试支出授权的剩余额度。建议先按约130美元的规划参考核对资金，仍须持续根据正式完整回合更新费用/时间，不能为省钱删题、缩短预算或修改提示词。
 
 驱动程序要求明确的最高花费，且必须在核验的本次资金分配范围内。每次 HTTP 前按 65,536 输入 token 的最大上下文请求预留费用；收到响应后，完整请求日志和全局费用账本持久化。计入 **本运行目录全部付费调用**，包括三题、正式回合、被隔离的代码／网络故障及其已知回执，不能只累计有效正式成绩。
 
@@ -320,6 +338,7 @@ serial time extrapolation     = mean complete pilot wall time × 4000
 export FORMAL_BUDGET_USD="$ALLOCATION_USD"
 source "$PKG2/tools/threads.sh"
 export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
+export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=softpipe
 export TYPESAFE_API_KEY_FILE="$BASE/private/typesafe.key"
 export TYPESAFE_PROXY='http://127.0.0.1:17890'
 "$EVALPY" -u "$PKG2/tools/b2_campaign.py" --run-root "$RUN2" --mode formal \
@@ -374,7 +393,7 @@ source "$PKG2/tools/threads.sh"
 "$EVALPY" "$PKG2/tools/evaluation_report.py" --baseline 2 --mode formal --run-root "$RUN2" --lifecycle STOPPED
 ```
 
-**启动顺序：先修复并通过离线测试 → 核验资金／隧道 → 固定三题付费 → 独立审核及人工录像／控制检查 → 资金／时间预测通过 → 人工准入 → 正式 4000 回合。** 本次上传不启动任何实际 API／正式测评，也不表示 baseline2 已跑通。不得使用 `python -O` 禁用验收断言。
+**启动顺序：先修复并通过离线测试 → 核验资金／隧道 → 固定三题付费 → 独立审核及人工录像／控制检查 → 资金／时间预测通过 → 人工准入 → 正式 4000 回合。** 本次上传不启动实际 API／正式测评；NVIDIA CPU上的历史三题运行证据不替代AMD新平台验收或新源码的付费回合证明。不得使用 `python -O` 禁用验收断言。
 
 ## 13. 交接前整体复查修正
 
@@ -383,3 +402,28 @@ source "$PKG2/tools/threads.sh"
 新离线入口仅支持 `--mode offline`／`summary`；历史自动恢复入口已停用。所有付费三题／正式运行均走 `tools/b2_campaign.py` 的版本、验收和资金保护。此修正不改变模型输入、选项顺序、动作、物理时钟或判分规则。
 
 如果已经用较旧交接版本生成运行目录，保留旧现场并新建运行目录，不在已冻结目录里覆盖源码／重算哈希。小的移植问题也先隔离异常，修复后重新完成相应验收；不把基础设施异常计成模型失败。
+
+## 14. 本次复现修复及AMD/NVIDIA部署区别
+
+| 项目 | 复现时表现 | 修复/验证范围 |
+|---|---|---|
+| CPU图形后端 | `AttributeError: 'NoneType' object has no attribute 'eglQueryString'`；入口选GLFW，但robosuite1.4默认GPU渲染将其改成EGL | 生成的baseline2入口和worker统一OSMesa/softpipe；不是修改MuJoCo动力学。NVIDIA CPU三题已实测，AMD需检查OSMesa库 |
+| 隐含依赖 | BDDL导入`future.utils`时缺包 | 固定依赖增加`future==1.0.0`，`pip check`通过 |
+| 测试额度 | 已授权0.50美元但未知钱包余额，原版只能记录已核验余额 | 增加明确pilot-only额度模式；保留钱包余额为空，逐请求预留/回执累计，正式签发与启动均拒绝该模式 |
+| 费用单位 | 零动作规划失败被`max(1,steps)`误当每步费用，夸大动作预算 | 区分正控制样本的每步费与规划固定开销，只有零动作样本则拒绝动作预算放行 |
+
+4090D是**服务器显卡**，实际baseline2 worker仅1线程、RSS约1.56GiB/采样峰值1.86GiB、GPU占用0MiB。学长MI325X同样仅供baseline1模型服务使用；baseline2无需CUDA/ROCm Torch或大型权重，CPU仿真、OSMesa软件录像与HTTPS调用保持相同。Linux系统/OSMesa库及CPU资源配额仍可能不同，不能称“AMD已经实测无bug”。本次没有验证baseline1/2并发对彼此延迟的影响，沿用每个shell线程限制并观察资源。
+
+依赖安装采用Python3.12固定环境。Ubuntu/Debian可由管理员提供 `libosmesa6 libgl1 libglfw3 ffmpeg`，其他发行版使用对应OSMesa/软件OpenGL库。不要升级或更换baseline1模型环境来修复baseline2。代码仅修改当前baseline2目录；`original_runtime/`历史源码和baseline1目录保持不变。
+
+如果只获授权小额试验、尚无钱包余额证明，可在新运行目录用下列**可选测试模式**。它不允许正式测评，不能代替第7/9节的真实资金核验：
+
+```bash
+"$EVALPY" "$PKG2/tools/configure_pilot_allowance.py" --run-root "$RUN2" \
+  --ceiling-usd 0.50 --owner-authorized --budget-source '负责人已批准本次固定三题累计上限0.50美元'
+"$EVALPY" "$PKG2/tools/b2_campaign.py" --run-root "$RUN2" --mode pilot --max-spend-usd 0.50
+```
+
+该资金文件不能与已有资金记录叠加或清零既有请求费用。资金模式变更需要负责人明确审核并保存旧记录；不得通过新目录绕过累计测试上限或重刷有效失败。计划正式测评时优先在三题前按第7节记录真实余额及正式资金分配。AMD新运行副本不得复制本目录内历史PASS文件为当前证明。
+
+移植过程中自己的失败即停脚本/资源链接错误也曾发生，全部在付费前隔离，未计作模型失败。这些不应描述成原GitHub策略bug。本次未因0/3分数修改策略、观察、候选选项、机器人复位、物理时钟、动作上限或判分定义。

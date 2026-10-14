@@ -6,7 +6,10 @@ from cost_accounting import policy,budget_status,now,forecast
 p=argparse.ArgumentParser();p.add_argument('--run-root',required=True);p.add_argument('--reviewer',required=True)
 p.add_argument('--confirm-video-and-control-review',action='store_true',required=True)
 p.add_argument('--confirm-no-unresolved-code-bugs',action='store_true',required=True)
-a=p.parse_args();root=Path(a.run_root).resolve();source=sha(root/'source_manifest.json')
+a=p.parse_args();root=Path(a.run_root).resolve()
+if policy(root).get('pilot_only_authorization'):
+    raise RuntimeError('Pilot-only allowance cannot authorize formal review; verified provider funding and owner approval required')
+source=sha(root/'source_manifest.json')
 for name in ('INTERFACE_VALIDATED.json','REQUEST_CHAIN_VALIDATED.json','INDEPENDENT_AUDIT_PASS.json','SERVO_TARGET_AUDIT_PASS.json'):
     marker=read(root/name);assert marker['status']=='PASS' and marker['source_manifest_sha256']==source,name
 assert read(root/'PILOT_COMPLETE.json')['status']=='COMPLETE'

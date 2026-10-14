@@ -11,7 +11,7 @@ from handoff_common import limit_threads,read,write,sha,run_worker,append,comple
 from evaluation_report import generate
 from cost_accounting import policy,budget_status,forecast,MAX_REQUEST_COST,amount,now,BudgetFault
 limit_threads()
-os.environ.update(CUDA_VISIBLE_DEVICES='',HIP_VISIBLE_DEVICES='',ROCR_VISIBLE_DEVICES='',MUJOCO_GL='glfw')
+os.environ.update(CUDA_VISIBLE_DEVICES='',HIP_VISIBLE_DEVICES='',ROCR_VISIBLE_DEVICES='',MUJOCO_GL='osmesa',PYOPENGL_PLATFORM='osmesa',LIBGL_ALWAYS_SOFTWARE='1',GALLIUM_DRIVER='softpipe')
 
 def summarize(rows,planned):
     valid=[r for r in rows if r.get('metric_eligible') is True and r.get('status')=='VALID_EPISODE']
@@ -33,6 +33,8 @@ def require_marker(root,name,source):
     return value
 
 def formal_gate(root,source):
+    if policy(root).get('pilot_only_authorization'):
+        raise BudgetFault('Formal evaluation requires separately verified provider funding and owner approval')
     for name in ('INDEPENDENT_AUDIT_PASS.json','SERVO_TARGET_AUDIT_PASS.json'):
         require_marker(root,name,source)
     ready=require_marker(root,'FORMAL_READY.json',source)

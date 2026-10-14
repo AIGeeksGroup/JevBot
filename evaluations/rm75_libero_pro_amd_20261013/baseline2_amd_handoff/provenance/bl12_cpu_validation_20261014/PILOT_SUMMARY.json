@@ -1,0 +1,10 @@
+{
+  "planned": 3,
+  "valid_completed": 3,
+  "successes": 0,
+  "known_spend_usd": 0.040212144000000005,
+  "mean_complete_wall_seconds": 196.74798244113722,
+  "mean_complete_queue_wall_seconds": 197.42429295182228,
+  "mean_complete_cost_usd": 0.013404048000000002,
+  "unpriced_requests": 0
+}

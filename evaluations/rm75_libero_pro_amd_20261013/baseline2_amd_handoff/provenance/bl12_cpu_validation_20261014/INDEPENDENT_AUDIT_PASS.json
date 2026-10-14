@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "model_requests_during_audit": 0,
+  "additional_robot_episode_attempts": 0,
+  "physics_steps_during_snapshot_audit": 0,
+  "episodes_checked": 3,
+  "exact_preregistration_match": true,
+  "native_snapshot_evaluator_crosscheck": true,
+  "receipt_time_token_and_control_counts_agree": true,
+  "results": [
+    {
+      "case": {
+        "base_task_index": 26,
+        "task_index": 26,
+        "init_index": 14,
+        "dimension": "position",
+        "family": "libero_goal",
+        "task_name": "put_the_cream_cheese_in_the_bowl"
+      },
+      "adapted_success": false,
+      "native_snapshot_success": false,
+      "goal_atoms_agree": true,
+      "receipt_count": 601,
+      "input_tokens": 546010,
+      "control_steps": 300,
+      "complete_wall_seconds": 271.4327257722616,
+      "disk_bytes": 3049809,
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "base_task_index": 0,
+        "task_index": 0,
+        "init_index": 25,
+        "dimension": "position",
+        "family": "libero_spatial",
+        "task_name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate"
+      },
+      "adapted_success": false,
+      "native_snapshot_success": false,
+      "goal_atoms_agree": true,
+      "receipt_count": 441,
+      "input_tokens": 401038,
+      "control_steps": 220,
+      "complete_wall_seconds": 308.1420734040439,
+      "disk_bytes": 2306554,
+      "status": "PASS"
+    },
+    {
+      "case": {
+        "base_task_index": 3,
+        "task_index": 43,
+        "init_index": 3,
+        "dimension": "task",
+        "family": "libero_spatial",
+        "task_name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate"
+      },
+      "adapted_success": false,
+      "native_snapshot_success": false,
+      "goal_atoms_agree": true,
+      "receipt_count": 3,
+      "input_tokens": 10384,
+      "control_steps": 0,
+      "complete_wall_seconds": 10.66914814710617,
+      "disk_bytes": 244432,
+      "status": "PASS"
+    }
+  ],
+  "source_manifest_sha256": "7dda89af4d3d6a3b3c64478e98710098e5fbaeaedf56458126b96c4edb2c61f9"
+}

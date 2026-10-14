@@ -1,0 +1,31 @@
+{
+  "status": "STATIC_REGRESSIONS_PASS_FULL_BINDING_PENDING",
+  "validation_platform": "Current bl12 resources 0.5 CPU/2GiB; GPU query denied; historical paid pilot used 4090D host with16CPU/60GiB",
+  "new_source_manifest_sha256": "b508923329117a29832e2f62218b8362054aba9b0f2d95d36dd7677856e4eb10",
+  "source_root": "/root/autodl-tmp/jev_eval_bl12_20261013/scratch/baseline2_github_fix_offline_20261014",
+  "funding_guard_tests": 9,
+  "forecast_unit_tests": 7,
+  "protocol_tests": 16,
+  "current_full_binding_passed": false,
+  "current_request_chain_passed": false,
+  "offline_binding_blocker": {
+    "case": 0,
+    "worker_exit": -9,
+    "cpu_quota": "50000 100000",
+    "memory_limit_bytes": "2147483648",
+    "cause": "Worker received SIGKILL; resource allocation shrank; exact sender/cause not established. Not an eligible model failure."
+  },
+  "scientific_core_equal_to_paid_pilot": {
+    "jev_policy.py": true,
+    "protocol.py": true,
+    "rm75_adapter.py": true,
+    "rm75_binding.py": true,
+    "worker.py": true
+  },
+  "scientific_core_comparison_exclusions": "Paths, os imports and GL environment initialization only",
+  "additional_paid_requests": 0,
+  "additional_paid_episode_attempts": 0,
+  "formal_started": false,
+  "amd_runtime_accepted": false,
+  "baseline1_modified": false
+}

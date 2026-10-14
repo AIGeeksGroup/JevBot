@@ -47,9 +47,19 @@ def policy(root):
     value=read(file)
     if value.get('model')!='jev-1.13.0' or value.get('exclusive_allocation_confirmed') is not True:
         raise BudgetFault('Pinned model and exclusive funded allocation confirmation required')
-    balance=amount(value['verified_opening_balance_usd']);reserve=amount(value['safety_reserve_usd'])
     allocation=amount(value['allocation_usd'])
-    if not 0<allocation<=balance-reserve:raise BudgetFault('Allocation exceeds verified balance minus reserve')
+    if value.get('funding_basis')=='OWNER_AUTHORIZED_PILOT_ALLOWANCE':
+        # The owner authorized a bounded trial, without asserting wallet balance.
+        if value.get('pilot_only_authorization') is not True or value.get('verified_opening_balance_usd') is not None:
+            raise BudgetFault('Trial allowance must be explicitly pilot-only; never invent provider balance')
+        ceiling=amount(value['owner_authorized_pilot_ceiling_usd'])
+        if not 0<allocation<=ceiling<=Decimal('0.50'):
+            raise BudgetFault('Trial allowance exceeds the current owner-authorized USD0.50 total ceiling')
+        if amount(value['pilot_ceiling_usd'])>allocation or amount(value['safety_reserve_usd'])!=0:
+            raise BudgetFault('Invalid pilot ceiling/reserve')
+    else:
+        balance=amount(value['verified_opening_balance_usd']);reserve=amount(value['safety_reserve_usd'])
+        if not 0<allocation<=balance-reserve:raise BudgetFault('Allocation exceeds verified balance minus reserve')
     if amount(value.get('input_price_usd_per_million'))!=RATE:raise BudgetFault('Price changed; review code/quote before calling')
     return value
 
@@ -69,14 +79,15 @@ def _budget_status(root,allow_missing=False):
     if allow_missing and not (root/'BUDGET_POLICY.json').exists():return {'configured':False,'known_spend_usd':0,
         'remaining_allocation_usd':None,'unpriced_requests':0,'provider_balance_live_verified':False}
     cfg=policy(root);s=state(root);spent=amount(s['known_spend_usd']);remaining=amount(cfg['allocation_usd'])-spent
-    return {'configured':True,'verified_opening_balance_usd':float(amount(cfg['verified_opening_balance_usd'])),
+    return {'configured':True,'verified_opening_balance_usd':float(amount(cfg['verified_opening_balance_usd'])) if cfg.get('verified_opening_balance_usd') is not None else None,
         'allocation_usd':float(amount(cfg['allocation_usd'])),'safety_reserve_usd':float(amount(cfg['safety_reserve_usd'])),
         'known_spend_usd':float(spent),'remaining_allocation_usd':float(remaining),
-        'expected_account_balance_usd':float(amount(cfg['verified_opening_balance_usd'])-spent),
+        'expected_account_balance_usd':float(amount(cfg['verified_opening_balance_usd'])-spent) if cfg.get('verified_opening_balance_usd') is not None else None,
         'requests':s['requests'],'input_tokens':s['input_tokens'],'output_tokens':s['output_tokens'],
         'unpriced_requests':s['unpriced_requests'],'provider_balance_live_verified':False,
         'verified_at_beijing':cfg['verified_at_beijing'],'active_request':read(root/'ACTIVE_API_REQUEST.json') if (root/'ACTIVE_API_REQUEST.json').exists() else None,
-        'basis':'Operator-verified opening balance plus all locally recorded receipts; other account spend must be excluded.'}
+        'funding_basis':cfg.get('funding_basis','OPERATOR_VERIFIED_PROVIDER_BALANCE'),
+        'basis':('Owner-authorized pilot allowance minus all local attempt receipts; actual account balance remains unknown.' if cfg.get('pilot_only_authorization') else 'Operator-verified opening balance plus all locally recorded receipts; other account spend must be excluded.')}
 
 def budget_status(root,allow_missing=False):
     with receipt_lock(root):return _budget_status(root,allow_missing)
@@ -99,6 +110,8 @@ def before_request(client):
 
 def _before_request(client,root,output):
     cfg=policy(root);s=state(root)
+    if cfg.get('pilot_only_authorization') and os.environ.get('BASELINE2_CAMPAIGN_MODE')!='pilot':
+        raise BudgetFault('Owner trial allowance cannot authorize formal or unclassified paid work')
     active=root/'ACTIVE_API_REQUEST.json'
     if active.exists() and read(active).get('status')!='RECEIPT_SAVED':
         raise BudgetFault('An interrupted API request has no closed receipt; reconcile before any paid recovery')
@@ -151,23 +164,41 @@ def forecast(root,remaining_cases,samples):
     valid=[row for row in samples if row.get('status')=='VALID_EPISODE' and row.get('metric_eligible') is True]
     if not valid:raise BudgetFault('No complete measured episodes for budget/time planning')
     costs=[float(amount((row.get('api') or {})['estimated_cost_usd'])) for row in valid]
+    controlled=[];planning_only=[]
+    for row,cost in zip(valid,costs):
+        steps=(row.get('control') or {}).get('control_steps')
+        if type(steps) is not int or steps<0:
+            raise BudgetFault('Missing/invalid executed control count; no unit-cost forecast allowed')
+        (controlled if steps else planning_only).append((row,cost,steps))
     mean_cost=sum(costs)/len(costs)
-    normalized=max(c/max(1,row.get('control',{}).get('control_steps',0)) for c,row in zip(costs,valid))
     ordinary=mean_cost*len(remaining_cases)
-    capped=normalized*sum(CAPS[case['family']] for case in remaining_cases)
-    reserved=max(ordinary,capped)*1.25
+    # A rejected plan has a fixed episode cost and performs zero robot actions.
+    # It cannot provide an action-unit estimate by dividing its cost by one.
+    action_rate=max((cost/steps for row,cost,steps in controlled),default=None)
+    planning_fixed=max((cost for row,cost,steps in planning_only),default=0.0)
+    capped=(action_rate*sum(CAPS[case['family']] for case in remaining_cases)
+            +planning_fixed*len(remaining_cases)) if action_rate is not None else None
+    reserved=max(ordinary,capped)*1.25 if capped is not None else None
     times=[row.get('queue_observed_wall_seconds',row['wall_seconds']) for row in valid]
+    if any(type(t) not in (float,int) or not math.isfinite(t) or t<0 for t in times):
+        raise BudgetFault('Invalid complete measured runtime')
     days=sum(times)/len(times)*len(remaining_cases)/86400
     families=sorted({row['family'] for row in valid})
+    controlled_families=sorted({row['family'] for row,cost,steps in controlled})
     result={'estimated_remaining_cost_usd':ordinary,'action_cap_planning_cost_usd':capped,
         'planning_cost_with_reserve_usd':reserved,'remaining_allocation_usd':b['remaining_allocation_usd'],
         'projected_remaining_days':days,'max_projected_days':cfg['max_projected_days'],
-        'complete_samples':len(valid),'observed_families':families,'full_family_coverage':len(families)==4,
-        'budget_sufficient_for_current_plan':reserved<=b['remaining_allocation_usd'],
+        'complete_samples':len(valid),'controlled_samples':len(controlled),'planning_only_samples':len(planning_only),
+        'observed_families':families,'controlled_observed_families':controlled_families,
+        'full_family_coverage':len(controlled_families)==4,
+        'measured_max_cost_per_control_step_usd':action_rate,
+        'planning_only_fixed_cost_per_episode_usd':planning_fixed,
+        'budget_sufficient_for_current_plan':reserved is not None and reserved<=b['remaining_allocation_usd'],
         'time_within_declared_plan':days<=cfg['max_projected_days'],
-        'warning':'Planning estimate, not a guarantee: three pilot tasks miss Object/Long; future observations can change cost/time.'}
+        'warning':'Measured planning estimate, not a cost ceiling or guarantee. Zero-control planning fees are fixed episode overhead; missing controlled task families and longer state contexts can change cost/time.'}
     write(Path(root)/'BUDGET_TIME_FORECAST.json',result)
     if b['unpriced_requests']:raise BudgetFault('Unpriced calls exist; continuation refused')
+    if action_rate is None:raise BudgetFault('No measured executed controls; action-cap budget unknown, formal dispatch blocked')
     if not result['budget_sufficient_for_current_plan']:raise BudgetFault('Measured conservative forecast exceeds available allocation; formal dispatch blocked')
     if not result['time_within_declared_plan']:raise BudgetFault('Full-episode runtime forecast exceeds declared time plan; dispatch blocked')
     return result

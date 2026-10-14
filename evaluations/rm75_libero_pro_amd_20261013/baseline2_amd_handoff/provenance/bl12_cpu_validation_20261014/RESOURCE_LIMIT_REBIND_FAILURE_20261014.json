@@ -1,0 +1,66 @@
+{
+  "scratch_top": [
+    "audit_completed.py",
+    "cloud_client.py",
+    "jev_policy.py",
+    "protocol.py",
+    "replay_video.py",
+    "rm75_adapter.py",
+    "rm75_binding.py",
+    "test_protocol.py",
+    "test_runtime_chain.py",
+    "test_saved_servo.py",
+    "validate_before_resume.py",
+    "worker.py",
+    "source",
+    "input",
+    "libero_config",
+    "tasks.json",
+    "MIGRATION_PROVENANCE.json",
+    "migration_tool_hashes.json",
+    "FROZEN_PROTOCOL.json",
+    "PILOT_PREREGISTERED.json",
+    "reference.json",
+    "baseline2_offline_queue.py",
+    "cost_accounting.py",
+    "handoff_common.py",
+    "source_manifest.json",
+    ".baseline2_budget_test_scratch",
+    ".baseline2_forecast_test_scratch",
+    "test_receipts",
+    "offline_validation",
+    "active_worker.json",
+    "OFFLINE_PROGRESS.json",
+    "OFFLINE_FAULT.json",
+    "QUEUE_FAULT_offline.json"
+  ],
+  "offline_validation": [
+    "offline_validation/unit_tests.txt",
+    "offline_validation/binding_00.log"
+  ],
+  "offline_validation/unit_tests.txt": "test_control_steps_are_distinct_from_http_and_physics_steps (test_protocol.ProtocolTests.test_control_steps_are_distinct_from_http_and_physics_steps) ... ok\ntest_credentials_are_never_in_request_log (test_protocol.ProtocolTests.test_credentials_are_never_in_request_log) ... ok\ntest_descend_motor_question_explicitly_keeps_fingers_open (test_protocol.ProtocolTests.test_descend_motor_question_explicitly_keeps_fingers_open) ... ok\ntest_exact_three_distinct_tasks_both_dimensions_reproducible (test_protocol.ProtocolTests.test_exact_three_distinct_tasks_both_dimensions_reproducible) ... ok\ntest_finish_never_overrides_official_success (test_protocol.ProtocolTests.test_finish_never_overrides_official_success) ... ok\ntest_gross_normalization_and_high_precision_deviations_still_stop (test_protocol.ProtocolTests.test_gross_normalization_and_high_precision_deviations_still_stop) ... ok\ntest_http_and_drift_stop_once_and_preserve_known_token_cost (test_protocol.ProtocolTests.test_http_and_drift_stop_once_and_preserve_known_token_cost) ... ok\ntest_invalid_response_preserved_before_validation_and_cost_is_known (test_protocol.ProtocolTests.test_invalid_response_preserved_before_validation_and_cost_is_known) ... ok\ntest_malformed_http_json_and_nonfinite_reply_keep_raw_body (test_protocol.ProtocolTests.test_malformed_http_json_and_nonfinite_reply_keep_raw_body) ... ok\ntest_nested_goal_leakage_and_nonfinite_are_rejected (test_protocol.ProtocolTests.test_nested_goal_leakage_and_nonfinite_are_rejected) ... ok\ntest_one_available_option_still_has_valid_closed_set (test_protocol.ProtocolTests.test_one_available_option_still_has_valid_closed_set) ... ok\ntest_planning_uses_observation_and_complete_closed_arguments (test_protocol.ProtocolTests.test_planning_uses_observation_and_complete_closed_arguments) ... ok\ntest_reflected_credentials_are_redacted_in_raw_and_parsed_response (test_protocol.ProtocolTests.test_reflected_credentials_are_redacted_in_raw_and_parsed_response) ... ok\ntest_repeated_identical_state_still_calls_api_without_cache (test_protocol.ProtocolTests.test_repeated_identical_state_still_calls_api_without_cache) ... ok\ntest_two_decimal_rounding_preserves_choice_and_reports_residual (test_protocol.ProtocolTests.test_two_decimal_rounding_preserves_choice_and_reports_residual) ... ok\ntest_unused_declared_regions_are_not_observed_or_action_candidates (test_protocol.ProtocolTests.test_unused_declared_regions_are_not_observed_or_action_candidates) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.496s\n\nOK\n",
+  "offline_validation/binding_00.log": "/root/autodl-tmp/jev_eval_bl12_20261013/env-baseline2/lib/python3.12/site-packages/robosuite/__init__.py:33: SyntaxWarning: invalid escape sequence '\\ '\n  /[_]\\  [~]\\/    |//  |\n[robosuite WARNING] No private macro file found! (__init__.py:7)\n[robosuite WARNING] It is recommended to use a private macro file (__init__.py:8)\n[robosuite WARNING] To setup, run: python /root/autodl-tmp/jev_eval_bl12_20261013/env-baseline2/lib/python3.12/site-packages/robosuite/scripts/setup_macros.py (__init__.py:9)\nGym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.\nPlease upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.\nSee the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.\n",
+  "OFFLINE_FAULT.json": {
+    "case": 0,
+    "result": {
+      "status": "INFRASTRUCTURE_FAULT",
+      "error": "Missing worker result",
+      "metric_eligible": false,
+      "worker_exit": -9,
+      "queue_observed_complete_wall_seconds": 25.921669267117977
+    },
+    "artifact": "/root/autodl-tmp/jev_eval_bl12_20261013/scratch/baseline2_github_fix_offline_20261014/offline_validation/binding_00"
+  },
+  "QUEUE_FAULT_offline.json": {
+    "status": "STOPPED",
+    "stage": "offline",
+    "error_type": "InterfaceFault",
+    "error": "Binding test failed: 0",
+    "when_utc": "2026-10-14T03:30:27.818904+00:00"
+  },
+  "gpu_error": "[Errno 13] Permission denied: 'nvidia-smi'",
+  "cpu_quota": "50000 100000",
+  "memory_limit": "2147483648",
+  "memory.events": "low 0\nhigh 0\nmax 5807\noom 0\noom_kill 0",
+  "memory.current": "761974784"
+}

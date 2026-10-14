@@ -74,12 +74,12 @@ def main():
             if old_hash and sha(new)!=old_hash:raise RuntimeError('Bundled task bytes differ: '+key)
             task[key]=str(new)
     write(root/'tasks.json',tasks)
-    common={'target':'AMD MI325X / ROCm','new_campaign':True,'imported_previous_formal_scores':0,
+    common={'target':('AMD MI325X / ROCm' if args.baseline==1 else 'Linux CPU-only baseline2; AMD/NVIDIA GPU devices hidden'),'new_campaign':True,'imported_previous_formal_scores':0,
             'baseline':args.baseline,'official_code_root':str(official),
             'official_code_revision':'eafdb809426b13153aa1e4c42d6601844217dfec',
             'official_code_hashes_sha256':sha(official/'CODE_HASHES.json'),
             'dataset_revision':'c86fc3b8293185a6f373677018ff3e37f8391602',
-            'migration_changes':['Paths and live process identity','ROCm model service','CPU offline video and HIP telemetry'],
+            'migration_changes':['Paths and live process identity','CPU-only baseline2 with OSMesa on Linux hosts','Owner-authorized pilot allowance without asserting provider wallet balance'],
             'policy_and_physics_budget_changed':False,'package':str(package)}
     write(root/'MIGRATION_PROVENANCE.json',common)
     write(root/'migration_tool_hashes.json',{str(file):sha(file) for file in (package/'tools').glob('*.py')})
@@ -124,7 +124,7 @@ def main():
     else:
         for name in ('FROZEN_PROTOCOL.json','PILOT_PREREGISTERED.json'):shutil.copy2(original/name,root/name)
         protocol=read(root/'FROZEN_PROTOCOL.json');protocol.update(protocol_id=root.name,
-            status='AMD_MIGRATION_REQUIRES_FRESH_ACCEPTANCE',cloud_resume_authorized=True,
+            status='CPU_MIGRATION_REQUIRES_FRESH_ACCEPTANCE',cloud_resume_authorized=True,
             formal_launch_authorized_by_this_step=False,api_route='TYPESAFE_PROXY or direct verified TLS',
             infrastructure_watchdog_note='Existing action budget and per-case watchdog preserved')
         write(root/'FROZEN_PROTOCOL.json',protocol)
@@ -196,6 +196,27 @@ def main():
         body=''.join('    '+line for line in lines[node.lineno:node.end_lineno])
         wrapper="        from unittest.mock import patch\n        with patch('cloud_client.before_request'), patch('cloud_client.after_response'):\n"
         test.write_text(''.join(lines[:node.lineno])+wrapper+body+''.join(lines[node.end_lineno:]))
+    if args.baseline==2:
+        # robosuite1.4 overrides glfw with EGL when GPU_RENDERING is enabled.
+        # Explicit osmesa is exempt from that override. This changes only GL
+        # import/context selection; models, mj_step, controls and clocks stay.
+        for file in root.glob('*.py'):
+            body=file.read_text()
+            body=body.replace("MUJOCO_GL='glfw'", "MUJOCO_GL='osmesa'")
+            body=body.replace('MUJOCO_GL="glfw"', 'MUJOCO_GL="osmesa"')
+            body=body.replace('"MUJOCO_GL":"glfw"', '"MUJOCO_GL":"osmesa"')
+            # Place GL environment initialization at module level, after any
+            # docstring/future imports. A function-local import must stay local.
+            tree=ast.parse(body);line=0
+            for node in tree.body:
+                if (isinstance(node,ast.Expr) and isinstance(node.value,ast.Constant) and isinstance(node.value.value,str)) or (isinstance(node,ast.ImportFrom) and node.module=='__future__'):
+                    line=node.end_lineno
+                else:break
+            lines=body.splitlines(keepends=True)
+            prefix="import os\nos.environ.update(PYOPENGL_PLATFORM='osmesa',LIBGL_ALWAYS_SOFTWARE='1',GALLIUM_DRIVER='softpipe')\n"
+            body=''.join(lines[:line])+prefix+''.join(lines[line:])
+            compile(body,str(file),'exec')
+            file.write_text(body)
     freeze(root,args.baseline)
     print(json.dumps({'status':'PREPARED_NOT_RUNTIME_ACCEPTED','root':str(root),'baseline':args.baseline,'imported_formal_scores':0},indent=2))
 
