@@ -1,0 +1,283 @@
+{
+  "status": "PASS",
+  "source_manifest_sha256": "b24fdb6932db166cb4bfae3ec309d8753292055dea0e679617e52aa847d998f4",
+  "families": 4,
+  "signed_cartesian_cases": 16,
+  "gripper_closure_families": 4,
+  "model_requests": 0,
+  "not_scored_episodes": true,
+  "records": [
+    {
+      "task_index": 0,
+      "family": "libero_spatial",
+      "axis": "z",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.0002587492126540081,
+        0.0003802766995880183,
+        0.0016604699283000457
+      ],
+      "target_delta": [
+        1.0336725697612792e-08,
+        -1.2908673012457239e-08,
+        0.006000001122926424
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 0,
+      "family": "libero_spatial",
+      "axis": "z",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0002740776849668447,
+        -0.0004013506891816926,
+        -0.0016717047709520205
+      ],
+      "target_delta": [
+        1.0189655397230268e-08,
+        -1.2698223049445456e-08,
+        -0.0059999986351946255
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 0,
+      "family": "libero_spatial",
+      "axis": "x",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.001259457016169696,
+        0.0005958172686465896,
+        0.0002832584073697575
+      ],
+      "target_delta": [
+        0.006000010285545032,
+        4.164139678908274e-09,
+        1.0804175332168597e-09
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 0,
+      "family": "libero_spatial",
+      "axis": "x",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0013209045621903615,
+        -0.00024214010964158927,
+        -0.00029418932865432623
+      ],
+      "target_delta": [
+        -0.00599998860814166,
+        3.621454414126646e-09,
+        2.829159129191794e-10
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 10,
+      "family": "libero_object",
+      "axis": "z",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.0002587492126570057,
+        0.00038027669957001187,
+        0.0016604699283017665
+      ],
+      "target_delta": [
+        1.0336725864146246e-08,
+        -1.2908672963884982e-08,
+        0.00600000112292548
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 10,
+      "family": "libero_object",
+      "axis": "z",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0002740776849662341,
+        -0.00040135068918320527,
+        -0.0016717047709525201
+      ],
+      "target_delta": [
+        1.0189655563763722e-08,
+        -1.2698223188223334e-08,
+        -0.005999998635194792
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 10,
+      "family": "libero_object",
+      "axis": "x",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.001259457016157095,
+        0.0005958172686896246,
+        0.00028325840736947994
+      ],
+      "target_delta": [
+        0.006000010285545032,
+        4.164139699724956e-09,
+        1.0804173111722548e-09
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 10,
+      "family": "libero_object",
+      "axis": "x",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0013209045621924709,
+        -0.00024214010962757965,
+        -0.00029418932865543646
+      ],
+      "target_delta": [
+        -0.005999988608141549,
+        3.6214542337154043e-09,
+        2.829159684303306e-10
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 20,
+      "family": "libero_goal",
+      "axis": "z",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.0002587492126540081,
+        0.0003802766995880183,
+        0.0016604699283000457
+      ],
+      "target_delta": [
+        1.0336725697612792e-08,
+        -1.2908673012457239e-08,
+        0.006000001122926424
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 20,
+      "family": "libero_goal",
+      "axis": "z",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0002740776849668447,
+        -0.0004013506891816926,
+        -0.0016717047709520205
+      ],
+      "target_delta": [
+        1.0189655397230268e-08,
+        -1.2698223049445456e-08,
+        -0.0059999986351946255
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 20,
+      "family": "libero_goal",
+      "axis": "x",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.001259457016169696,
+        0.0005958172686465896,
+        0.0002832584073697575
+      ],
+      "target_delta": [
+        0.006000010285545032,
+        4.164139678908274e-09,
+        1.0804175332168597e-09
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 20,
+      "family": "libero_goal",
+      "axis": "x",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0013209045621903615,
+        -0.00024214010964158927,
+        -0.00029418932865432623
+      ],
+      "target_delta": [
+        -0.00599998860814166,
+        3.621454414126646e-09,
+        2.829159129191794e-10
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 30,
+      "family": "libero_10",
+      "axis": "z",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.0002587492126527313,
+        0.00038027669958822646,
+        0.0016604699283000457
+      ],
+      "target_delta": [
+        1.033672564210164e-08,
+        -1.2908672936129406e-08,
+        0.006000001122926424
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 30,
+      "family": "libero_10",
+      "axis": "z",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0002740776849648463,
+        -0.00040135068918161626,
+        -0.0016717047709522426
+      ],
+      "target_delta": [
+        1.018965545274142e-08,
+        -1.2698223049445456e-08,
+        -0.0059999986351946255
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 30,
+      "family": "libero_10",
+      "axis": "x",
+      "sign": 1,
+      "actual_tcp_delta": [
+        0.0012594570161527652,
+        0.0005958172688061356,
+        0.0002832584073577671
+      ],
+      "target_delta": [
+        0.006000010285545365,
+        4.1641397205416375e-09,
+        1.0804175332168597e-09
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    },
+    {
+      "task_index": 30,
+      "family": "libero_10",
+      "axis": "x",
+      "sign": -1,
+      "actual_tcp_delta": [
+        -0.0013209045621896398,
+        -0.00024214010964155458,
+        -0.00029418932865432623
+      ],
+      "target_delta": [
+        -0.00599998860814116,
+        3.6214547055601898e-09,
+        2.8291569087457447e-10
+      ],
+      "bounded_ik_mode": "IK_SCALED"
+    }
+  ]
+}

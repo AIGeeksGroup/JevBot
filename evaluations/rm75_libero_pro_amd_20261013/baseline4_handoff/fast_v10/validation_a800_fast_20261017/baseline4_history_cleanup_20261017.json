@@ -1,0 +1,43 @@
+{
+  "status": "AUTHORIZED_BASELINE4_HISTORY_CLEANED",
+  "checked_beijing": "2026-10-17T23:37:57.941121+08:00",
+  "deleted": [
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/runtime_v3_a800",
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/runtime_v4_a800",
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/runtime_v5_a800",
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/diagnostics",
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/network_repair",
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/version_retire",
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/card_resume",
+    "/root/autodl-tmp/baseline4_matilda_v1_20261016/logs",
+    "/root/baseline4_system_20261016/tmp/.tmp7vreDa",
+    "/root/baseline4_system_20261016/tmp/.tmpU43ozE",
+    "/root/baseline4_system_20261016/tmp/.tmpVer6FB",
+    "/root/baseline4_system_20261016/tmp/.tmpZOPfTf",
+    "/root/baseline4_system_20261016/tmp/uv-setuptools-0febc77a613a7612.lock",
+    "/root/baseline4_system_20261016/tmp/uv-setuptools-297719689f3e792e.lock",
+    "/root/baseline4_system_20261016/tmp/uv-setuptools-2d268abf8945b87b.lock",
+    "/root/baseline4_system_20261016/tmp/uv-setuptools-33adf7bae1138eae.lock",
+    "/root/baseline4_system_20261016/tmp/uv-setuptools-99001190d2f73e04.lock",
+    "/root/baseline4_system_20261016/tmp/uv-setuptools-9cdb4e262773cfa6.lock"
+  ],
+  "retained_summary": "/root/autodl-tmp/baseline4_matilda_v1_20261016/retained_summary_v5_20261017",
+  "preserved": [
+    "checkpoint logical and physical weights",
+    "env-model and managed Python",
+    "reference assets",
+    "compact V5 summary and reproducible source in local/GitHub"
+  ],
+  "free_before_bytes": {
+    "/": 14167195648,
+    "/root/autodl-tmp": 10359799808
+  },
+  "free_after_bytes": {
+    "/": 14506496000,
+    "/root/autodl-tmp": 10419269632
+  },
+  "reclaimed_bytes": {
+    "/": 339300352,
+    "/root/autodl-tmp": 59469824
+  }
+}

@@ -1,0 +1,478 @@
+{
+  "status": "PASS",
+  "model_calls": 0,
+  "physics_steps": 0,
+  "candidate_sha256": "88455d53aa988ccc7e4a7b3ecd4b5b0a701cd09c82a76ca1edbaa1f672146cab",
+  "cases": [
+    {
+      "case": 1,
+      "control_index": 0,
+      "measure": {
+        "old": {
+          "seconds": 0.0020611174404621124,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 1.6338195919877248e-08,
+            "pose_solver_rotation_error_rad": 2.0308199673633745e-08,
+            "pose_solver_converged": true
+          },
+          "cost": 7.672671189748266e-12,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.0016632080078125,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 1.6338195919877248e-08,
+            "pose_solver_rotation_error_rad": 2.0308199673633745e-08,
+            "pose_solver_converged": true
+          },
+          "cost": 7.672671189748266e-12,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 1,
+      "control_index": 140,
+      "measure": {
+        "old": {
+          "seconds": 0.002100147306919098,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 1.2130900038174857e-10,
+            "pose_solver_rotation_error_rad": 5.024677029508763e-11,
+            "pose_solver_converged": true
+          },
+          "cost": 4.1035222713704273e-16,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.002080097794532776,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 1.2130900038174857e-10,
+            "pose_solver_rotation_error_rad": 5.024677029508763e-11,
+            "pose_solver_converged": true
+          },
+          "cost": 4.1035222713704273e-16,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 1,
+      "control_index": 271,
+      "measure": {
+        "old": {
+          "seconds": 2.696121595799923,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 2000,
+            "pose_solver_position_error_m": 0.005332855359797769,
+            "pose_solver_rotation_error_rad": 0.002285878326151432,
+            "pose_solver_converged": false
+          },
+          "cost": 0.7932476161741137,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        },
+        "bounded_trf": {
+          "seconds": 0.08309230208396912,
+          "info": {
+            "pose_solver": "local_then_box_trust_region_pose_ik",
+            "pose_solver_iterations": 113,
+            "pose_solver_jacobian_evaluations": 83,
+            "pose_solver_position_error_m": 0.0007577432961860945,
+            "pose_solver_rotation_error_rad": 0.012248479098838996,
+            "pose_solver_converged": false,
+            "pose_solver_optimality": 1.7570848167689095e-07,
+            "pose_solver_status": 2
+          },
+          "cost": 0.10971507800543392,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        }
+      }
+    },
+    {
+      "case": 1,
+      "control_index": 272,
+      "measure": {
+        "old": {
+          "seconds": 2.3827214017510414,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 2000,
+            "pose_solver_position_error_m": 0.005359703683874667,
+            "pose_solver_rotation_error_rad": 0.00145022011571755,
+            "pose_solver_converged": false
+          },
+          "cost": 0.7992706720161221,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        },
+        "bounded_trf": {
+          "seconds": 0.08404506370425224,
+          "info": {
+            "pose_solver": "local_then_box_trust_region_pose_ik",
+            "pose_solver_iterations": 123,
+            "pose_solver_jacobian_evaluations": 92,
+            "pose_solver_position_error_m": 0.0007634613118590975,
+            "pose_solver_rotation_error_rad": 0.012340790235987479,
+            "pose_solver_converged": false,
+            "pose_solver_optimality": 1.325416727291728e-07,
+            "pose_solver_status": 2
+          },
+          "cost": 0.1113753613000028,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        }
+      }
+    },
+    {
+      "case": 1,
+      "control_index": 275,
+      "measure": {
+        "old": {
+          "seconds": 2.3476647846400738,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 2000,
+            "pose_solver_position_error_m": 0.005500527950020425,
+            "pose_solver_rotation_error_rad": 0.001215471911596441,
+            "pose_solver_converged": false
+          },
+          "cost": 0.8413624610620333,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        },
+        "bounded_trf": {
+          "seconds": 0.0487004891037941,
+          "info": {
+            "pose_solver": "local_then_box_trust_region_pose_ik",
+            "pose_solver_iterations": 88,
+            "pose_solver_jacobian_evaluations": 57,
+            "pose_solver_position_error_m": 0.000794964063070417,
+            "pose_solver_rotation_error_rad": 0.012849450910945765,
+            "pose_solver_converged": false,
+            "pose_solver_optimality": 1.3673418070631455e-07,
+            "pose_solver_status": 2
+          },
+          "cost": 0.12074740576698716,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "control_index": 0,
+      "measure": {
+        "old": {
+          "seconds": 0.0018946267664432526,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 1.1148982033079348e-08,
+            "pose_solver_rotation_error_rad": 9.814550214793693e-09,
+            "pose_solver_converged": true
+          },
+          "cost": 3.5129756050582508e-12,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.0016186311841011047,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 1.1148982033079348e-08,
+            "pose_solver_rotation_error_rad": 9.814550214793693e-09,
+            "pose_solver_converged": true
+          },
+          "cost": 3.5129756050582508e-12,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "control_index": 95,
+      "measure": {
+        "old": {
+          "seconds": 0.0020955875515937805,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 2.9190896604843925e-15,
+            "pose_solver_rotation_error_rad": 0.0,
+            "pose_solver_converged": true
+          },
+          "cost": 2.366967901651912e-25,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.0020759403705596924,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 2.9190896604843925e-15,
+            "pose_solver_rotation_error_rad": 0.0,
+            "pose_solver_converged": true
+          },
+          "cost": 2.366967901651912e-25,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "control_index": 96,
+      "measure": {
+        "old": {
+          "seconds": 0.0020863786339759827,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 2.9421237457062256e-15,
+            "pose_solver_rotation_error_rad": 0.0,
+            "pose_solver_converged": true
+          },
+          "cost": 2.404470037513453e-25,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.00206969678401947,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 2.9421237457062256e-15,
+            "pose_solver_rotation_error_rad": 0.0,
+            "pose_solver_converged": true
+          },
+          "cost": 2.404470037513453e-25,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "control_index": 97,
+      "measure": {
+        "old": {
+          "seconds": 0.0020797625184059143,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 3.3757273124387337e-15,
+            "pose_solver_rotation_error_rad": 0.0,
+            "pose_solver_converged": true
+          },
+          "cost": 3.1654263577624547e-25,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.0020722076296806335,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 3.3757273124387337e-15,
+            "pose_solver_rotation_error_rad": 0.0,
+            "pose_solver_converged": true
+          },
+          "cost": 3.1654263577624547e-25,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 2,
+      "control_index": 140,
+      "measure": {
+        "old": {
+          "seconds": 0.0030355527997016907,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 0.0008487854136786014,
+            "pose_solver_rotation_error_rad": 0.0028208161122488997,
+            "pose_solver_converged": false
+          },
+          "cost": 0.02498525716955061,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        },
+        "bounded_trf": {
+          "seconds": 0.0029632486402988434,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 0.0008487854136786014,
+            "pose_solver_rotation_error_rad": 0.0028208161122488997,
+            "pose_solver_converged": false
+          },
+          "cost": 0.02498525716955061,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        }
+      }
+    },
+    {
+      "case": 3,
+      "control_index": 0,
+      "measure": {
+        "old": {
+          "seconds": 0.00253111869096756,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 7.86211630469838e-09,
+            "pose_solver_rotation_error_rad": 1.2058089306617182e-08,
+            "pose_solver_converged": true
+          },
+          "cost": 1.807897692706864e-12,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.0021264217793941498,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 3,
+            "pose_solver_position_error_m": 7.86211630469838e-09,
+            "pose_solver_rotation_error_rad": 1.2058089306617182e-08,
+            "pose_solver_converged": true
+          },
+          "cost": 1.807897692706864e-12,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 3,
+      "control_index": 110,
+      "measure": {
+        "old": {
+          "seconds": 0.002756591886281967,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 6.063088599776976e-15,
+            "pose_solver_rotation_error_rad": 2.5906886745389443e-14,
+            "pose_solver_converged": true
+          },
+          "cost": 1.4406193316002869e-24,
+          "bounded_mode": "IK_SCALED"
+        },
+        "bounded_trf": {
+          "seconds": 0.0027107298374176025,
+          "info": {
+            "pose_solver": "local_pose_fast_converged_or_stationary",
+            "pose_solver_iterations": 4,
+            "pose_solver_position_error_m": 6.063088599776976e-15,
+            "pose_solver_rotation_error_rad": 2.5906886745389443e-14,
+            "pose_solver_converged": true
+          },
+          "cost": 1.4406193316002869e-24,
+          "bounded_mode": "IK_SCALED"
+        }
+      }
+    },
+    {
+      "case": 3,
+      "control_index": 127,
+      "measure": {
+        "old": {
+          "seconds": 1.103880152106285,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 2000,
+            "pose_solver_position_error_m": 0.00024223060801553933,
+            "pose_solver_rotation_error_rad": 0.0010667658088890255,
+            "pose_solver_converged": false
+          },
+          "cost": 0.0023411229585391016,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        },
+        "bounded_trf": {
+          "seconds": 0.10388507321476936,
+          "info": {
+            "pose_solver": "local_then_box_trust_region_pose_ik",
+            "pose_solver_iterations": 154,
+            "pose_solver_jacobian_evaluations": 130,
+            "pose_solver_position_error_m": 3.8723177649645627e-05,
+            "pose_solver_rotation_error_rad": 0.0005605487283747618,
+            "pose_solver_converged": false,
+            "pose_solver_optimality": 8.609010043286898e-08,
+            "pose_solver_status": 2
+          },
+          "cost": 0.00023803664492065752,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        }
+      }
+    },
+    {
+      "case": 3,
+      "control_index": 128,
+      "measure": {
+        "old": {
+          "seconds": 1.1065611392259598,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 2000,
+            "pose_solver_position_error_m": 0.0004375901607262678,
+            "pose_solver_rotation_error_rad": 0.0019327214015569638,
+            "pose_solver_converged": false
+          },
+          "cost": 0.007653664420146055,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        },
+        "bounded_trf": {
+          "seconds": 0.03163007274270058,
+          "info": {
+            "pose_solver": "local_then_box_trust_region_pose_ik",
+            "pose_solver_iterations": 48,
+            "pose_solver_jacobian_evaluations": 24,
+            "pose_solver_position_error_m": 7.009698215003434e-05,
+            "pose_solver_rotation_error_rad": 0.001015458780760062,
+            "pose_solver_converged": false,
+            "pose_solver_optimality": 1.9750740885497681e-07,
+            "pose_solver_status": 2
+          },
+          "cost": 0.0007809613598209233,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        }
+      }
+    },
+    {
+      "case": 3,
+      "control_index": 129,
+      "measure": {
+        "old": {
+          "seconds": 1.114274825900793,
+          "info": {
+            "pose_solver": "local_nonlinear_pose_ik",
+            "pose_solver_iterations": 2000,
+            "pose_solver_position_error_m": 0.0005591974419973526,
+            "pose_solver_rotation_error_rad": 0.0024738832989483423,
+            "pose_solver_converged": false
+          },
+          "cost": 0.012511222142075888,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        },
+        "bounded_trf": {
+          "seconds": 0.05468066781759262,
+          "info": {
+            "pose_solver": "local_then_box_trust_region_pose_ik",
+            "pose_solver_iterations": 82,
+            "pose_solver_jacobian_evaluations": 58,
+            "pose_solver_position_error_m": 8.964104950419235e-05,
+            "pose_solver_rotation_error_rad": 0.0012994871926112425,
+            "pose_solver_converged": false,
+            "pose_solver_optimality": 9.937898318279568e-08,
+            "pose_solver_status": 2
+          },
+          "cost": 0.0012786256789118792,
+          "bounded_mode": "LOCAL_POSITION_PRIORITY"
+        }
+      }
+    }
+  ],
+  "old_total_seconds": 10.771864783018827,
+  "new_total_seconds": 0.4254138506948948
+}
