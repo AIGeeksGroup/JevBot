@@ -1,0 +1,206 @@
+{
+  "before": {
+    "exit_code": 1,
+    "output_tail": "Traceback (most recent call last):\n  File \"/root/autodl-tmp/baseline4_matilda_v1_20261016/diagnostics/cache_consistency_20261017/test_small_mujoco.py\", line 49, in <module>\n    if __name__=='__main__':main()\n                            ^^^^^^\n  File \"/root/autodl-tmp/baseline4_matilda_v1_20261016/diagnostics/cache_consistency_20261017/test_small_mujoco.py\", line 38, in main\n    np.testing.assert_allclose(s.d.geom_xpos[s.pad_ids],rebuilt.geom_xpos[s.pad_ids],rtol=0,atol=1e-12,err_msg='Derived pose cache must match the integrated state recorded for independent replay')\n  File \"/root/baseline4_system_20261016/env-model/lib/python3.12/site-packages/numpy/testing/_private/utils.py\", line 1780, in assert_allclose\n    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),\n  File \"/root/baseline4_system_20261016/env-model/lib/python3.12/site-packages/numpy/testing/_private/utils.py\", line 988, in assert_array_compare\n    raise AssertionError(msg)\nAssertionError: \nNot equal to tolerance rtol=0, atol=1e-12\nDerived pose cache must match the integrated state recorded for independent replay\nMismatched elements: 2 / 6 (33.3%)\nMismatch at indices:\n [0, 0]: 0.04348273056781182 (ACTUAL), 0.043698575333608325 (DESIRED)\n [1, 0]: -0.03651726943218817 (ACTUAL), -0.03630142466639168 (DESIRED)\nMax absolute difference among violations: 0.00021584\nMax relative difference among violations: 0.0059459\n ACTUAL: array([[ 0.043483,  0.      ,  0.      ],\n       [-0.036517,  0.      ,  0.      ]])\n DESIRED: array([[ 0.043699,  0.      ,  0.      ],\n       [-0.036301,  0.      ,  0.      ]])\n"
+  },
+  "after": {
+    "exit_code": 0,
+    "output_tail": "K_SCALED\"\n    },\n    {\n      \"axis\": \"y\",\n      \"direction\": \"positive\",\n      \"target_displacement\": [\n        0.0,\n        0.006,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.004056844150626239,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"y\",\n      \"direction\": \"negative\",\n      \"target_displacement\": [\n        0.0,\n        -0.006,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        -0.004056844150626239,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"z\",\n      \"direction\": \"positive\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        0.006\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        0.0044732209426459986\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"z\",\n      \"direction\": \"negative\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        -0.006\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        -0.0044732209426459986\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"rx\",\n      \"direction\": \"positive\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"rx\",\n      \"direction\": \"negative\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"ry\",\n      \"direction\": \"positive\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"ry\",\n      \"direction\": \"negative\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"rz\",\n      \"direction\": \"positive\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    },\n    {\n      \"axis\": \"rz\",\n      \"direction\": \"negative\",\n      \"target_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"actual_tcp_displacement\": [\n        0.0,\n        0.0,\n        0.0\n      ],\n      \"mode\": \"IK_SCALED\"\n    }\n  ]\n}\n"
+  },
+  "status": "REPRODUCED_BEFORE_AND_PASS_AFTER",
+  "model_requests": 0,
+  "scored_episodes": 0,
+  "source": "https://mujoco.readthedocs.io/en/stable/programming/simulation.html#simulation-loop",
+  "corrected_mechanism": {
+    "status": "PASS",
+    "tested_signed_axes": 12,
+    "gripper_closure_passed": true,
+    "derived_pose_replay_cache_checked": true,
+    "real_mujoco_steps_per_action": 25,
+    "simulation_seconds_per_action": 0.05,
+    "full_rm75_scene_tested": false,
+    "model_calls": 0,
+    "cases": [
+      {
+        "axis": "x",
+        "direction": "positive",
+        "target_displacement": [
+          0.005999999999999998,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.003698575333608324,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "x",
+        "direction": "negative",
+        "target_displacement": [
+          -0.005999999999999998,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          -0.003698575333608324,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "y",
+        "direction": "positive",
+        "target_displacement": [
+          0.0,
+          0.006,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.004056844150626239,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "y",
+        "direction": "negative",
+        "target_displacement": [
+          0.0,
+          -0.006,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          -0.004056844150626239,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "z",
+        "direction": "positive",
+        "target_displacement": [
+          0.0,
+          0.0,
+          0.006
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          0.0044732209426459986
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "z",
+        "direction": "negative",
+        "target_displacement": [
+          0.0,
+          0.0,
+          -0.006
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          -0.0044732209426459986
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "rx",
+        "direction": "positive",
+        "target_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "rx",
+        "direction": "negative",
+        "target_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "ry",
+        "direction": "positive",
+        "target_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "ry",
+        "direction": "negative",
+        "target_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "rz",
+        "direction": "positive",
+        "target_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      },
+      {
+        "axis": "rz",
+        "direction": "negative",
+        "target_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "actual_tcp_displacement": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "mode": "IK_SCALED"
+      }
+    ]
+  }
+}

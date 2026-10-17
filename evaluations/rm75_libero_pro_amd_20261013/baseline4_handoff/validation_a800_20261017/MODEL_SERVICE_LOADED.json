@@ -1,0 +1,21 @@
+{
+  "status": "MODEL_LOADED_NOT_SMOKE_ACCEPTED",
+  "model": "matilda-decision-v1",
+  "repo": "Maincode/matilda-decision-v1",
+  "revision": "be4954283ee026a279b01ffe21b7579b10d4465d",
+  "source_manifest_sha256": "afa908c06d7446d48c4583feffd620854d2eb8e951b14d4718414a0e0d17b4ba",
+  "attention": "noncausal_full_attention",
+  "quantization": null,
+  "cpu_threads": 1,
+  "interop_threads": 1,
+  "batch_size": 8,
+  "token_budget": 131072,
+  "max_tokens": 131072,
+  "model_load_wall_seconds": 9.84327968582511,
+  "gpu": "NVIDIA A800-SXM4-80GB",
+  "gpu_total_bytes": 85093777408,
+  "gpu_free_bytes": 84648329216,
+  "host_available_bytes": 127093653504,
+  "torch": "2.14.0+cu130",
+  "cuda": "13.0"
+}

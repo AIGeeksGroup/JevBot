@@ -1,0 +1,121 @@
+{
+  "robot": "RM75",
+  "dimensions": [
+    "position",
+    "task"
+  ],
+  "base_tasks": 40,
+  "initial_states_per_condition": 50,
+  "formal_scope_episodes": 4000,
+  "control_hz": 20,
+  "physics_timestep_seconds": 0.002,
+  "physics_steps_per_control_step": 25,
+  "integrator": "implicitfast",
+  "settling_control_steps": 10,
+  "action_caps": {
+    "libero_spatial": 220,
+    "libero_object": 280,
+    "libero_goal": 300,
+    "libero_10": 520
+  },
+  "rm75_neutral_home_joint_angles_rad": [
+    0.6161138656544762,
+    -1.4327722708981305,
+    -1.774755945938775,
+    -1.388244041810315,
+    -1.6722362520042773,
+    1.7948510023911404,
+    1.557935516926226
+  ],
+  "rm75_neutral_home_base_offset_m": [
+    -0.35,
+    0.0,
+    -0.05
+  ],
+  "rm75_neutral_home_site_rotation": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0
+    ]
+  ],
+  "protocol_id": "baseline4_matilda_decision_v1_rm75_rgb_v2_pose_refined",
+  "status": "OFFLINE_PREPARATION_NOT_GPU_ACCEPTED",
+  "model": "matilda-decision-v1",
+  "model_repository": "Maincode/matilda-decision-v1",
+  "model_revision": "be4954283ee026a279b01ffe21b7579b10d4465d",
+  "precision": "BF16 backbone / FP32 readout",
+  "quantization": null,
+  "attention": "official noncausal_full_attention",
+  "native_interface": "matilda_decision_runtime.DecisionModel(cpu_threads=1) + system_one",
+  "official_libero_robot_policy_published": false,
+  "policy_provenance": "Our zero-shot image-to-discrete-delta adaptation; no official Matilda LIBERO score claimed",
+  "observation": "Actual RGB + official instruction + measured robot proprioception + last 3 commanded actions",
+  "privileged_object_geometry_exposed": false,
+  "official_goal_exposed": false,
+  "cameras": [
+    "agentview"
+  ],
+  "camera_resolution": [
+    256,
+    256
+  ],
+  "native_image_pixel_cap": 1638400,
+  "image_orientation": "MuJoCo Renderer upright RGB; no manual flip",
+  "model_batch_size": 8,
+  "model_max_tokens": 131072,
+  "model_token_budget": 131072,
+  "action_space": "World xyz translation sign, world rx/ry/rz rotation sign, fingers open/close/stay, whole-task finish/continue; 8 typed Choice branches per call",
+  "max_translation_norm_m": 0.006,
+  "max_rotation_norm_rad": 0.04,
+  "max_joint_target_delta_rad": 0.1,
+  "ik_iterations_per_start": 2000,
+  "ik_solver": "Local nonlinear 6D pose refinement in scratch data; one current-state warm start; existing final bounded FK gate retained",
+  "ik_restarts": 0,
+  "advance_physics_during_inference": false,
+  "state_cache_refresh": "mj_forward after each completed action/settling interval; qpos/qvel/time invariant",
+  "query_cadence_environment_steps": 1,
+  "automatic_retries": 0,
+  "response_cache": false,
+  "extra_dimensions_authorized": false,
+  "formal_launch_automatic": false,
+  "single_worker": true,
+  "threads_per_process": 1,
+  "pilot_cases": [
+    [
+      10,
+      46
+    ],
+    [
+      59,
+      32
+    ],
+    [
+      45,
+      46
+    ]
+  ],
+  "pilot_only": false,
+  "formal_requires_explicit_launch": true,
+  "pilot_watchdog_seconds": 7200,
+  "request_timeout_seconds": 300,
+  "pilot_sampling_seed": 20261016,
+  "pilot_sampling_method": "Uniform random sample without replacement from all 4000 pairs, before first inference",
+  "finish_without_official_success": "valid premature_finish failure",
+  "faults": "Stop, preserve, quarantine; never count infrastructure faults as model failures",
+  "receipt_images": "PNG SHA256 matched by local model server; initial/final PNG saved; full state trajectory allows offline replay; full input on infrastructure fault",
+  "sources": [
+    "https://huggingface.co/Maincode/matilda-decision-v1/blob/be4954283ee026a279b01ffe21b7579b10d4465d/README.md",
+    "https://github.com/Zxy-MLlab/LIBERO-PRO"
+  ]
+}

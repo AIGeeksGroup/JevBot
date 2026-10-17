@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "episodes": [
+    {
+      "task_index": 10,
+      "init_index": 46,
+      "success": false,
+      "complete_wall_seconds": 884.0859610661864,
+      "requests": 280,
+      "input_image_replays_matched": 280,
+      "native_snapshot_agreed": true,
+      "bounded_targets_checked": 280
+    },
+    {
+      "task_index": 59,
+      "init_index": 32,
+      "success": false,
+      "complete_wall_seconds": 889.3582902736962,
+      "requests": 280,
+      "input_image_replays_matched": 280,
+      "native_snapshot_agreed": true,
+      "bounded_targets_checked": 280
+    },
+    {
+      "task_index": 45,
+      "init_index": 46,
+      "success": false,
+      "complete_wall_seconds": 810.0554065667093,
+      "requests": 220,
+      "input_image_replays_matched": 220,
+      "native_snapshot_agreed": true,
+      "bounded_targets_checked": 220
+    }
+  ],
+  "additional_model_calls": 0,
+  "additional_physics_steps": 0,
+  "source_manifest_sha256": "afa908c06d7446d48c4583feffd620854d2eb8e951b14d4718414a0e0d17b4ba"
+}

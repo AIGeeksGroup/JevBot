@@ -1,0 +1,37 @@
+{
+  "cases": [
+    {
+      "task_index": 10,
+      "init_index": 46,
+      "base_task_index": 10,
+      "dimension": "position",
+      "family": "libero_object",
+      "task_name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket"
+    },
+    {
+      "task_index": 59,
+      "init_index": 32,
+      "base_task_index": 19,
+      "dimension": "task",
+      "family": "libero_object",
+      "task_name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket"
+    },
+    {
+      "task_index": 45,
+      "init_index": 46,
+      "base_task_index": 5,
+      "dimension": "task",
+      "family": "libero_spatial",
+      "task_name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate"
+    }
+  ],
+  "diagnostic_only": true,
+  "seed": 20261016,
+  "flat_indices": [
+    546,
+    2982,
+    2296
+  ],
+  "sampling_method": "random.Random(20261016).sample(range(4000),3); flat index //50 -> task, %50 -> init; recorded before first inference",
+  "replacement_to_improve_scores": false
+}
