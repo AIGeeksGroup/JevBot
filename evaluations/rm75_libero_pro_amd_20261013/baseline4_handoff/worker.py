@@ -2,11 +2,12 @@
 import os
 from common import limit_threads,read,write,append,verify_runtime,sha,episode_reason
 limit_threads()
-os.environ.update(CUDA_VISIBLE_DEVICES='',HIP_VISIBLE_DEVICES='',ROCR_VISIBLE_DEVICES='',MUJOCO_GL='osmesa',PYOPENGL_PLATFORM='osmesa',LIBGL_ALWAYS_SOFTWARE='1',GALLIUM_DRIVER='softpipe')
+from rendering import configure_backend
+RENDER_BACKEND=configure_backend()
 import argparse,base64,io,json,signal,time,traceback,datetime
 from pathlib import Path
 from resource_gate import simulation_gate
-from policy import VisualPolicy,measured_state
+from policy import VisualPolicy,measured_state,ACTION_REPEAT
 from local_client import LocalClient,ModelFault
 def run(root,task_index,init_index,output,interface_only=False):
     began=time.monotonic();output.mkdir(parents=True,exist_ok=False)
@@ -15,6 +16,8 @@ def run(root,task_index,init_index,output,interface_only=False):
     try:
         simulation_gate()
         manifest_sha=verify_runtime(root)
+        if read(root/'FROZEN_PROTOCOL.json')['render_backend']!=RENDER_BACKEND:raise RuntimeError('Frozen renderer differs from actual renderer')
+        result.update(render_backend=RENDER_BACKEND,action_repeat=ACTION_REPEAT)
         import numpy as np,mujoco
         from protocol import validate_task,TASK_CAPS,SETTLING_STEPS,InterfaceFault
         os.environ['BASELINE2_ROOT']=str(root) # Internal compatibility of frozen RM75 binding only.
@@ -52,6 +55,11 @@ def run(root,task_index,init_index,output,interface_only=False):
             if not np.array_equal(before_q,sim.d.qpos) or before_t!=float(sim.d.time):raise InterfaceFault('Rendering changed physical state')
             return state,images
         state,images=observe();saved=oracle.domain.parsed_problem['goal_state']
+        from OpenGL import GL
+        gl_renderer=GL.glGetString(GL.GL_RENDERER).decode();gl_vendor=GL.glGetString(GL.GL_VENDOR).decode()
+        if RENDER_BACKEND=='egl' and any(k in gl_renderer.lower() for k in ('llvmpipe','softpipe','software')):raise InterfaceFault('EGL fell back to software rendering')
+        if RENDER_BACKEND=='osmesa' and 'llvmpipe' not in gl_renderer.lower():raise InterfaceFault('Declared LLVM software renderer not active')
+        result.update(render_gl_renderer=gl_renderer,render_gl_vendor=gl_vendor)
         oracle.domain.parsed_problem['goal_state']=[['EVALUATOR_ONLY_SENTINEL']]
         try:poison_state,poison_images=observe()
         finally:oracle.domain.parsed_problem['goal_state']=saved
@@ -72,10 +80,12 @@ def run(root,task_index,init_index,output,interface_only=False):
             action=policy.action(state,images)
             if before_t!=float(sim.d.time) or not np.array_equal(before_q,sim.d.qpos):raise InterfaceFault('Inference advanced or changed physics')
             if action['finish']=='finish':reason=episode_reason(bool(oracle.check()),True,servo.control_steps,TASK_CAPS[task['family']]);break
-            record=servo.execute_action(action);health(sim);history.append(action)
-            record.update(control_step=servo.control_steps,simulation_time_s=float(sim.d.time),model_selected_action=action,official_success=bool(oracle.check()))
-            append(output/'control_trace.jsonl',record)
-            trajectory.append((float(sim.d.time),sim.d.qpos.copy(),sim.d.qvel.copy(),sim.d.ctrl.copy()))
+            for repeat_index in range(min(ACTION_REPEAT,TASK_CAPS[task['family']]-servo.control_steps)):
+                if oracle.check():break
+                record=servo.execute_action(action);health(sim);history.append(action)
+                record.update(control_step=servo.control_steps,simulation_time_s=float(sim.d.time),model_selected_action=action,official_success=bool(oracle.check()),request_index=client.requests,repeat_index=repeat_index)
+                append(output/'control_trace.jsonl',record)
+                trajectory.append((float(sim.d.time),sim.d.qpos.copy(),sim.d.qvel.copy(),sim.d.ctrl.copy()))
             write(output/'progress.json',{'task_index':task_index,'init_index':init_index,'elapsed_wall_seconds':time.monotonic()-began,'control':servo.summary(),'model':client.summary()})
         success=bool(oracle.check())
         if success:reason='official_success'

@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "source_manifest_sha256": "afa908c06d7446d48c4583feffd620854d2eb8e951b14d4718414a0e0d17b4ba",
+  "source_manifest_sha256": "b24fdb6932db166cb4bfae3ec309d8753292055dea0e679617e52aa847d998f4",
   "families": 4,
   "signed_cartesian_cases": 16,
   "gripper_closure_families": 4,

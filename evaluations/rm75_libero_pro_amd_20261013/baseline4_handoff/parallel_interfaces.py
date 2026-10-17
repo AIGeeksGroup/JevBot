@@ -3,7 +3,8 @@ import argparse,os,signal,subprocess,sys,time
 from pathlib import Path
 from common import limit_threads,read,write,verify_runtime,sha
 limit_threads()
-os.environ.update(CUDA_VISIBLE_DEVICES='',HIP_VISIBLE_DEVICES='',ROCR_VISIBLE_DEVICES='',MUJOCO_GL='osmesa',PYOPENGL_PLATFORM='osmesa',LIBGL_ALWAYS_SOFTWARE='1',GALLIUM_DRIVER='softpipe')
+from rendering import configure_backend
+configure_backend()
 
 def main(root,requested):
     from resource_gate import simulation_gate,available_ram

@@ -49,7 +49,7 @@
       -1.0
     ]
   ],
-  "protocol_id": "baseline4_matilda_decision_v1_rm75_rgb_v2_pose_refined",
+  "protocol_id": "baseline4_matilda_decision_v1_fast_v10_repeat4_bounded_ik",
   "status": "OFFLINE_PREPARATION_NOT_GPU_ACCEPTED",
   "model": "matilda-decision-v1",
   "model_repository": "Maincode/matilda-decision-v1",
@@ -72,19 +72,24 @@
   ],
   "native_image_pixel_cap": 1638400,
   "image_orientation": "MuJoCo Renderer upright RGB; no manual flip",
-  "model_batch_size": 8,
+  "model_batch_size": 1,
   "model_max_tokens": 131072,
   "model_token_budget": 131072,
-  "action_space": "World xyz translation sign, world rx/ry/rz rotation sign, fingers open/close/stay, whole-task finish/continue; 8 typed Choice branches per call",
+  "render_backend": "osmesa",
+  "software_render_driver": "llvmpipe",
+  "action_space": "One native 16-option Choice: six signed translations, six signed rotations, gripper open/close, hold, finish; one motion axis at a time",
+  "action_repeat": 4,
+  "feedback_control_steps": 4,
+  "policy_revision": "V6: explicit new policy, not output-equivalent to V5; no historical scores merged",
   "max_translation_norm_m": 0.006,
   "max_rotation_norm_rad": 0.04,
   "max_joint_target_delta_rad": 0.1,
   "ik_iterations_per_start": 2000,
-  "ik_solver": "Local nonlinear 6D pose refinement in scratch data; one current-state warm start; existing final bounded FK gate retained",
+  "ik_solver": "Unchanged local solver fast path up to24 iterations; only if iteration-limited, bound-aware trust-region fallback with remaining budget; same independent FK gate",
   "ik_restarts": 0,
   "advance_physics_during_inference": false,
   "state_cache_refresh": "mj_forward after each completed action/settling interval; qpos/qvel/time invariant",
-  "query_cadence_environment_steps": 1,
+  "query_cadence_environment_steps": 4,
   "automatic_retries": 0,
   "response_cache": false,
   "extra_dimensions_authorized": false,
@@ -117,5 +122,7 @@
   "sources": [
     "https://huggingface.co/Maincode/matilda-decision-v1/blob/be4954283ee026a279b01ffe21b7579b10d4465d/README.md",
     "https://github.com/Zxy-MLlab/LIBERO-PRO"
-  ]
+  ],
+  "ik_total_iteration_or_function_evaluation_budget": 2000,
+  "ik_fast_path_iteration_limit": 24
 }

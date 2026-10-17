@@ -2,9 +2,10 @@
 set -euo pipefail
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 MAX_JOBS=1 LP_NUM_THREADS=1 NUMBA_NUM_THREADS=1
 export TOKENIZERS_PARALLELISM=false PYTHONDONTWRITEBYTECODE=1 RAYON_NUM_THREADS=1 TORCHINDUCTOR_COMPILE_THREADS=1
-BASE="${BASELINE4_BASE:-/root/autodl-tmp/baseline4_matilda_v1_20261016}"
-ROOT="${BASELINE4_RUN_ROOT:-$BASE/runtime_v5_a800}"
-SIM="${BASELINE4_PYTHON:-/root/baseline4_system_20261016/env-model/bin/python}"
+BASE="${BASELINE4_BASE:?Source env_amd.sh or set BASELINE4_BASE}"
+ROOT="${BASELINE4_RUN_ROOT:-$BASE/runtime_v1}"
+export BASELINE4_RENDER_BACKEND=osmesa
+SIM="${BASELINE4_PYTHON:?Source env_amd.sh or set BASELINE4_PYTHON}"
 MODEL="$SIM"
 export TORCHINDUCTOR_CACHE_DIR="$BASE/cache/torchinductor" TRITON_CACHE_DIR="$BASE/cache/triton"
 MODE="${1:-check}"
@@ -14,7 +15,7 @@ case "$MODE" in
       "$SIM" "$(dirname "$0")/audit_reference_assets.py" --reference-package "$BASELINE4_REFERENCE_PACKAGE"
     fi
     "$SIM" "$ROOT/test_offline.py"
-    "$SIM" "$BASE/preparation/audit_input_inventory.py" --runtime "$ROOT"
+    "$SIM" "$(dirname "$0")/audit_input_inventory.py" --runtime "$ROOT"
     "$MODEL" - "$ROOT" "$BASE" <<'PY'
 import sys
 from pathlib import Path
@@ -37,11 +38,11 @@ PY
     ;;
   serve)
     # Run inside the senior's own thread-limited tmux session. One visible GPU.
-    export CUDA_VISIBLE_DEVICES=0
+    export CUDA_VISIBLE_DEVICES="${BASELINE4_GPU_INDEX:-0}"
     exec "$MODEL" "$ROOT/serve.py" --root "$ROOT" --checkpoint "$BASE/checkpoint"
     ;;
   pilot)
-    CUDA_VISIBLE_DEVICES='' "$SIM" "$ROOT/campaign.py" --root "$ROOT" pilot
+    CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES='' "$SIM" "$ROOT/campaign.py" --root "$ROOT" pilot
     ;;
   summary)
     "$SIM" "$ROOT/campaign.py" --root "$ROOT" summary

@@ -2,8 +2,8 @@
   "status": "PASS",
   "conditions": 80,
   "model_requests": 0,
-  "source_manifest_sha256": "afa908c06d7446d48c4583feffd620854d2eb8e951b14d4718414a0e0d17b4ba",
-  "diagnostic_orchestrator_sha256": "d827de23b6519bcd2ee9d5d62bf997131aef2e7e7484eca2942d27e4b747cd8e",
+  "source_manifest_sha256": "b24fdb6932db166cb4bfae3ec309d8753292055dea0e679617e52aa847d998f4",
+  "diagnostic_orchestrator_sha256": "47ddee5c21e04bf36e9885aa50f812de161df35efb86209293b65ace2d8742b9",
   "preflight_workers": 4,
   "scored_workers": 1,
   "records": [

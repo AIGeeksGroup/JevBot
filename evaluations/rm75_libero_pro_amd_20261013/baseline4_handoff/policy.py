@@ -8,18 +8,27 @@ import copy,math
 AXES=('x','y','z','rx','ry','rz')
 TRANSLATION_M=.006
 ROTATION_RAD=.04
-def questions():
+ACTION_REPEAT=4
+
+def primitives():
     out={}
     for axis in AXES:
-        rotation=axis.startswith('r');direction=axis[1:] if rotation else axis
-        motion=('right-hand rotation about' if rotation else 'translation along')+' world '+direction
-        out[axis]={'type':'choice','instructions':f'Choose the next small end-effector {motion} to accomplish the language instruction using the current RGB image and measured robot state. All axis choices execute together. Choose stay when no change on this axis is needed.',
-            'criteria':{'negative':f'Negative {motion}.','stay':'Zero increment on this axis.','positive':f'Positive {motion}.'}}
-    out['fingers']={'type':'choice','instructions':'Choose the parallel gripper action for the next control interval.',
-        'criteria':{'open':'Open the gripper.','close':'Close the gripper.','stay':'Keep the current finger target.'}}
-    out['finish']={'type':'choice','instructions':'Has the entire instruction already been physically completed? The instruction alone is not evidence of completion. If uncertain, continue.',
-        'criteria':{'continue':'Continue controlling the robot.','finish':'The whole task is already complete; end the episode.'}}
+        motion='rotate' if axis.startswith('r') else 'translate'
+        for name,sign in [('negative','-'),('positive','+')]:
+            out[axis+'_'+name]=f'{motion} world {axis[1:] if axis.startswith("r") else axis} {sign}; other axes stay; keep finger target'
+    out.update(gripper_open='hold arm position and open fingers',gripper_close='hold arm position and close fingers',hold='hold arm and finger targets',finish='end only if the entire language instruction is physically complete')
     return out
+
+def primitive_action(name):
+    if name not in primitives():raise ValueError('Unknown native action choice')
+    action={axis:'stay' for axis in AXES};action.update(fingers='stay',finish='continue')
+    if name=='finish':action['finish']='finish'
+    elif name.startswith('gripper_'):action['fingers']=name.split('_',1)[1]
+    elif name!='hold':
+        axis,direction=name.split('_',1);action[axis]=direction
+    validate_action(action);return action
+def questions():
+    return {'action':{'type':'choice','instructions':'Choose one robot action to progress on the language instruction using current RGB and measured robot state. The command repeats for up to 4 control intervals (0.20 simulation seconds), then a fresh image is taken. World z points up. Each interval translates 0.006 m or rotates 0.04 rad right-handed on the chosen axis. Gripper commands hold arm position. Finish only when the whole task is physically complete; if uncertain continue controlling.','criteria':primitives()}}
 def validate_action(action):
     if not isinstance(action,dict) or set(action)!=set(AXES)|{'fingers','finish'}:raise ValueError('Action fields mismatch')
     for name in AXES:
@@ -44,9 +53,9 @@ def measured_state(instruction,robot,history):
         check(value)
     return {'instruction':str(instruction),'robot':copy.deepcopy(robot),'recent_commanded_actions':copy.deepcopy(history[-3:]),
             'image_description':'Current agentview camera RGB, upright, from the actual RM75 scene.',
-            'action_coordinates':'World frame, z points up. Translation vector norm <=0.006 m and right-hand rotation vector norm <=0.04 rad per 0.05 simulation seconds. Robot joint limits can cause a recorded hold.'}
+            'action_coordinates':'World frame; z up. One primitive repeats up to 4 intervals of 0.05 simulation seconds. Each interval translation <=0.006 m, right-hand rotation <=0.04 rad. Joint limits may cause a recorded hold.'}
 class VisualPolicy:
     def __init__(self,client):self.client=client;self.calls=0
     def action(self,state,images):
         answers=self.client.decide(state,questions(),images)['answers']
-        result={k:a['choice'] for k,a in answers.items()};validate_action(result);self.calls+=1;return result
+        result=primitive_action(answers['action']['choice']);self.calls+=1;return result

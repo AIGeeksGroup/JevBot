@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 from common import MODEL,REVISION,limit_threads
 limit_threads()
-from policy import questions,increments,measured_state,VisualPolicy
+from policy import questions,increments,measured_state,VisualPolicy,primitives,primitive_action,ACTION_REPEAT
 from local_client import LocalClient,ModelFault
 PNG='data:image/png;base64,'+base64.b64encode(b'fixture-not-a-real-smoke-image').decode()
 def response(payload):
@@ -39,7 +39,7 @@ class Offline(unittest.TestCase):
         from report import build
         v=build([{**self.row(),'status':'INFRASTRUCTURE_FAULT','metric_eligible':False}]);self.assertEqual(v['completed_valid'],0);self.assertEqual(v['quarantined_faults'],1);self.assertIsNone(v['success_rate_measured_subset'])
     def test_native_batched_choice_shape(self):
-        q=questions();self.assertEqual(len(q),8)
+        q=questions();self.assertEqual(len(q),1)
         self.assertTrue(all(x['type']=='choice' and 2<=len(x['criteria'])<=255 for x in q.values()))
     def test_diagonal_translation_and_rotation_cap(self):
         a={x:'positive' for x in ('x','y','z','rx','ry','rz')};a.update(fingers='open',finish='continue')
@@ -59,7 +59,7 @@ class Offline(unittest.TestCase):
         with self.assertRaises(ValueError):measured_state('move',r,[])
     def test_receipt_question_and_forward_counts_separate(self):
         c=LocalClient(None,2,transport=response,manifest_sha='a');c.decide({},questions(),[PNG]);s=c.summary()
-        self.assertEqual((s['logical_requests'],s['question_count'],s['forward_batches']),(1,8,1));self.assertEqual(s['external_api_requests'],0)
+        self.assertEqual((s['logical_requests'],s['question_count'],s['forward_batches']),(1,1,1));self.assertEqual(s['external_api_requests'],0)
     def test_missing_or_stale_image_receipt_stops(self):
         def bad(p):r=response(p);r['runtime']['image_png_sha256']=['wrong'];return r
         with self.assertRaises(ModelFault):LocalClient(None,2,transport=bad).decide({},questions(),[PNG])
@@ -69,7 +69,7 @@ class Offline(unittest.TestCase):
                 def bad(p):r=response(p);r['runtime'][field]=value;return r
                 with self.assertRaises(ModelFault):LocalClient(None,2,transport=bad).decide({},questions(),[PNG])
     def test_unmatched_options_and_nonfinite_output_rejected(self):
-        for mutate in [lambda r:r['answers']['x']['probabilities'].update(other=0.),lambda r:r['answers']['x']['probabilities'].update(negative=float('nan')),lambda r:r.update(model='jev-1.13.0')]:
+        for mutate in [lambda r:r['answers']['action']['probabilities'].update(other=0.),lambda r:r['answers']['action']['probabilities'].update(x_negative=float('nan')),lambda r:r.update(model='jev-1.13.0')]:
             def bad(p):r=response(p);mutate(r);return r
             with self.assertRaises(ModelFault):LocalClient(None,2,transport=bad).decide({},questions(),[PNG])
     def test_model_finish_is_not_a_success_override(self):
@@ -101,4 +101,17 @@ class Offline(unittest.TestCase):
         a=measured_state('instruction',robot(),[])
         self.assertEqual(set(a['robot']),set(robot()))
         self.assertFalse(any(k in json.dumps(a) for k in ['goal_state','goal_status','correct_target','position_xyz_m']))
+    def test_native_primitive_actions_are_executable_without_privileged_labels(self):
+        self.assertEqual(len(primitives()),16)
+        for name in primitives():
+            a=primitive_action(name);t,r=increments(a)
+            self.assertLessEqual(sum(x!=0 for x in t+r),1)
+            self.assertEqual(a['finish']=='finish',name=='finish')
+        with self.assertRaises(ValueError):primitive_action('oracle_pick_correct_object')
+    def test_action_repeat_never_reduces_or_exceeds_environment_cap(self):
+        self.assertEqual(ACTION_REPEAT,4)
+        for cap in [1,3,220,280,300,520]:
+            n=0;calls=0
+            while n<cap:n+=min(ACTION_REPEAT,cap-n);calls+=1
+            self.assertEqual(n,cap);self.assertEqual(calls,math.ceil(cap/4))
 if __name__=='__main__':unittest.main()

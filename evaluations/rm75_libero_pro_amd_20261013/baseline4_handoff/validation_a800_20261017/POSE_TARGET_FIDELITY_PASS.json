@@ -1,7 +1,7 @@
 {
   "status": "PASS",
-  "source_manifest_sha256": "afa908c06d7446d48c4583feffd620854d2eb8e951b14d4718414a0e0d17b4ba",
-  "test_code_sha256": "d52bcbccfecb31f848489844ae91b5ba5dacb9ef7746b00d7430ed2f470b9776",
+  "source_manifest_sha256": "b24fdb6932db166cb4bfae3ec309d8753292055dea0e679617e52aa847d998f4",
+  "test_code_sha256": "73a1234ba29d5deb5c3f1a619234f6ed18ee77588376d3dfc0bc82485fe80dbe",
   "model_calls": 0,
   "scored_episodes": 0,
   "reachable_translation_cases": 6,

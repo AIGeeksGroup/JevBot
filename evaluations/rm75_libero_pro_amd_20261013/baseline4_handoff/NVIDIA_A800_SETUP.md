@@ -17,6 +17,7 @@ export CODE="$REPO_ROOT/evaluations/rm75_libero_pro_amd_20261013/baseline4_hando
 export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 export MAX_JOBS=1 LP_NUM_THREADS=1 NUMBA_NUM_THREADS=1 RAYON_NUM_THREADS=1
 export TOKENIZERS_PARALLELISM=false TORCHINDUCTOR_COMPILE_THREADS=1
+export BASELINE4_RENDER_BACKEND=osmesa
 export BASELINE4_BASE=/root/autodl-tmp/baseline4_eval
 export BASELINE4_SYSTEM=/root/baseline4_system
 export BASELINE4_RUN_ROOT="$BASELINE4_BASE/runtime_v1"
@@ -69,7 +70,7 @@ bash "$CODE/validate_after_gpu.sh" fidelity
 bash "$CODE/validate_after_gpu.sh" interfaces
 ```
 
-离线23项、80×50初态清单、四任务族真实控制、12方向目标保真检查、80场景接口都要通过。可达的6mm目标必须达到至少5.9mm，防止近似IK把动作无故缩小。查看真实初态PNG，确认相机/物体/机器人安装。故障保留现场修复，不作为模型任务失败。场景预检默认一个CPU进程；资源足够时可显式export BASELINE4_PREFLIGHT_WORKERS=4，最多四个预检进程且每进程数值线程1；计分pilot/formal始终单worker。
+离线25项、80×50初态清单、四任务族真实控制、12方向目标保真检查、80场景接口都要通过。可达的6mm目标必须达到至少5.9mm，防止近似IK把动作无故缩小。查看真实初态PNG，确认相机/物体/机器人安装；实际renderer须为单线程llvmpipe。故障保留现场修复，不作为模型任务失败。场景预检默认一个进程；资源足够时可显式export BASELINE4_PREFLIGHT_WORKERS=4，最多四个预检进程且每进程数值线程1；计分pilot/formal始终单worker。
 
 在已export线程限制的tmux内启动一次持久模型：
 
