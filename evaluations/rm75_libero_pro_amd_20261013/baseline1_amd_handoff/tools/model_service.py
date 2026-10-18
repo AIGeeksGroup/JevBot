@@ -1,32 +1,59 @@
-"""One-device FP4 W4A16 service. Same native predict/argmax/confidence as source."""
+"""One-device native FP4 service with strict replies and bounded numerical evidence."""
 import argparse
+import hashlib
+import importlib.metadata
+import inspect
 import json
 import os
 from pathlib import Path
+import platform
 import sys
 import threading
 import time
+import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from handoff_common import limit_threads, write, identity
+from handoff_common import limit_threads, write, identity, sha
+from b1_runtime_contract import validate_distribution,verify_weight_receipt
 limit_threads()
+
 
 def main():
     p=argparse.ArgumentParser()
     p.add_argument('--checkpoint',required=True);p.add_argument('--backend',choices=('portable','reference'),default='reference')
     p.add_argument('--port',type=int,default=8899);p.add_argument('--identity-file',required=True)
+    p.add_argument('--diagnostic-cuda',action='store_true',help='NVIDIA numerical diagnosis only; never attach for AMD formal scoring')
     args=p.parse_args()
-    import numpy as np
     import torch
-    if not torch.cuda.is_available() or not torch.version.hip:
+    if not torch.cuda.is_available() or (not torch.version.hip and not args.diagnostic_cuda):
         raise RuntimeError('This target profile requires a visible AMD GPU and a ROCm PyTorch wheel')
-    if torch.cuda.device_count()!=1: raise RuntimeError('Expose exactly the idle GPU using ROCR_VISIBLE_DEVICES')
+    if torch.cuda.device_count()!=1:raise RuntimeError('Expose exactly the idle GPU using ROCR_VISIBLE_DEVICES')
     torch.set_num_threads(1);torch.set_num_interop_threads(1)
     checkpoint=Path(args.checkpoint).resolve();sys.path.insert(0,str(checkpoint))
+    verify_weight_receipt(checkpoint)
     from jev_fp4 import FP4DecisionModel
+    from kev.model import MAX_OPTIONS
     model=FP4DecisionModel(checkpoint,device='cuda:0',backend=args.backend,cpu_threads=1)
+    versions={}
+    for name in ('torch','transformers','accelerate','safetensors','einops','numpy','triton',
+                 'pytorch-triton-rocm','fla-core','flash-linear-attention','causal-conv1d'):
+        try:versions[name]=importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:versions[name]=None
+    modules={}
+    for name in ('jev_fp4','kev.model','transformers.models.qwen3_5.modeling_qwen3_5'):
+        module=sys.modules[name];file=Path(inspect.getfile(module)).resolve()
+        modules[name]=dict(path=str(file),sha256=sha(file))
+    runtime=dict(python=sys.version,platform=platform.platform(),packages=versions,source_modules=modules,
+                 device_properties=str(torch.cuda.get_device_properties(0)),
+                 bf16_reduced_precision_reduction=str(torch.backends.cuda.matmul.allow_bf16_reduced_precision_reduction),
+                 fp16_reduced_precision_reduction=str(torch.backends.cuda.matmul.allow_fp16_reduced_precision_reduction),
+                 matmul_precision=torch.get_float32_matmul_precision(),max_options=MAX_OPTIONS,
+                 calibration_temperature=float(model.temperature),native_predict_batch_size=8)
+    runtime['weight_verification_sha256']=sha(checkpoint/'WEIGHT_VERIFICATION.json')
     lock=threading.Lock()
-    service=dict(identity(os.getpid()),argv=[part.decode() for part in Path('/proc/self/cmdline').read_bytes().split(b'\0') if part],checkpoint=str(checkpoint),
-                 backend=args.backend,torch=torch.__version__,hip=torch.version.hip,device=torch.cuda.get_device_name(0))
+    service=dict(identity(os.getpid()),argv=[part.decode() for part in Path('/proc/self/cmdline').read_bytes().split(b'\0') if part],
+                 checkpoint=str(checkpoint),backend=args.backend,torch=torch.__version__,hip=torch.version.hip,
+                 device=torch.cuda.get_device_name(0),runtime=runtime,diagnostic_only=args.diagnostic_cuda)
+    service['runtime_fingerprint']=hashlib.sha256(json.dumps(runtime,sort_keys=True).encode()).hexdigest()
     write(args.identity_file,service)
     class Handler(BaseHTTPRequestHandler):
         protocol_version='HTTP/1.1'
@@ -37,30 +64,48 @@ def main():
             self.end_headers();self.wfile.write(data)
         def do_GET(self):
             if self.path!='/health':self.send(404,{'error':'not found'});return
-            self.send(200,{'ok':True,'model':'matilda-jev-fp4','temp':model.temperature,'backend':args.backend,
-                          'device':service['device'],'allocated_mib':torch.cuda.memory_allocated(0)/2**20,
-                          'reserved_mib':torch.cuda.memory_reserved(0)/2**20})
+            self.send(200,dict(ok=True,model='matilda-jev-fp4',temp=model.temperature,backend=args.backend,
+                      device=service['device'],runtime_fingerprint=service['runtime_fingerprint'],
+                      allocated_mib=torch.cuda.memory_allocated(0)/2**20,reserved_mib=torch.cuda.memory_reserved(0)/2**20))
         def do_POST(self):
             if self.path!='/decide':self.send(404,{'error':'not found'});return
             try:
                 size=int(self.headers.get('Content-Length','0'))
                 if not 0<size<=2_000_000:raise ValueError('Request size outside declared guard')
-                request=json.loads(self.rfile.read(size));keys=list(request['questions'])
-                rows=[{'state':request['state'],'question':{'type':'choice',
-                       'instructions':request['questions'][key]['instructions'],'criteria':request['questions'][key]['criteria']}} for key in keys]
-                began=time.time()
-                with lock: probabilities=model.predict(rows)
-                duration=time.time()-began
-                answers={}
-                for key,values in zip(keys,probabilities):
-                    labels=list(request['questions'][key]['criteria']);values=np.asarray(values[:len(labels)],dtype=float)
-                    best=int(np.argmax(values));confidence=1. if len(labels)==1 else (values[best]-1./len(labels))/(1.-1./len(labels))
-                    answers[key]={'choice':labels[best],'confidence':float(max(0.,min(1.,confidence))),
-                                  'probabilities':{label:float(value) for label,value in zip(labels,values)}}
-                self.send(200,{'answers':answers,'n_questions':len(keys),'seconds':round(duration,3)})
-            except Exception as exc:self.send(500,{'error':type(exc).__name__+': '+str(exc)})
-    print(json.dumps({'status':'MODEL_READY',**service}),flush=True)
-    ThreadingHTTPServer(('127.0.0.1',args.port),Handler).serve_forever()
+                request=json.loads(self.rfile.read(size));questions=request['questions']
+                if not isinstance(questions,dict) or not questions:raise ValueError('Non-empty ordered questions required')
+                rows=[];keys=list(questions)
+                for key in keys:
+                    question=questions[key];criteria=question['criteria']
+                    if not isinstance(criteria,dict) or not 1<=len(criteria)<=MAX_OPTIONS:
+                        raise ValueError('Invalid choice criteria/count')
+                    rows.append(dict(state=request['state'],question=dict(type='choice',instructions=question['instructions'],criteria=criteria)))
+                diagnostics=[];enabled=request.get('diagnostics') is True
+                def capture(_module,inputs,output):
+                    hidden=inputs[0].detach().float().contiguous().cpu()
+                    diagnostics.append(dict(readout_input_shape=list(hidden.shape),
+                        readout_input_float32_sha256=hashlib.sha256(hidden.numpy().tobytes()).hexdigest(),
+                        readout_logits=output.detach().float().cpu().tolist()))
+                began=time.perf_counter()
+                with lock:
+                    hook=model.readout.register_forward_hook(capture) if enabled else None
+                    try:probabilities=model.predict(rows)
+                    finally:
+                        if hook is not None:hook.remove()
+                duration=time.perf_counter()-began
+                if len(probabilities)!=len(keys):raise ValueError('Model reply row count changed')
+                answers={key:validate_distribution(values,list(questions[key]['criteria'])) for key,values in zip(keys,probabilities)}
+                reply=dict(answers=answers,n_questions=len(keys),seconds=round(duration,3))
+                if enabled:reply['diagnostics']=dict(runtime=service,runs=diagnostics,policy_inference_unchanged=True)
+                self.send(200,reply)
+            except Exception as exc:
+                print(json.dumps(dict(event='MODEL_REQUEST_FAULT',error=type(exc).__name__+': '+str(exc))),flush=True)
+                traceback.print_exc()
+                self.send(500,dict(error=type(exc).__name__+': '+str(exc)))
+    server=ThreadingHTTPServer(('127.0.0.1',args.port),Handler)
+    print(json.dumps(dict(status='MODEL_READY',**service)),flush=True)
+    try:server.serve_forever()
+    except KeyboardInterrupt:print(json.dumps(dict(status='MODEL_STOPPED_BY_OWNER')),flush=True)
+    finally:server.server_close()
 
 if __name__=='__main__':main()
-

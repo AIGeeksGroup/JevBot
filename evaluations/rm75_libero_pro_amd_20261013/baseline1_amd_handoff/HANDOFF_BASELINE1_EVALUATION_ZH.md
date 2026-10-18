@@ -1,14 +1,16 @@
-# JevBot Baseline 1 测评交接文档——AMD MI325X
+# JevBot Baseline 1 测评交接文档——AMD MI325X / MI355X
 
-日期：2026-10-13。项目：**JevBot: Decision Models Shaping the Future of Efficient Embodied Control**。
+更新：2026-10-18。项目：**JevBot: Decision Models Shaping the Future of Efficient Embodied Control**。
 
-本文是测评交接文档，组织形式参考 `HANDOFF_TRAINING_v3.md`。该训练文档中的训练命令、账号凭据、训练检查点和八卡配置不适用于本次测评。使用 **一张空闲 AMD MI325X**。Baseline 2 与它共用服务器，但只进行 CPU 仿真并调用远程 API。
+本文是测评交接文档，组织形式参考 `HANDOFF_TRAINING_v3.md`。该训练文档中的训练命令、账号凭据、训练检查点和八卡配置不适用于本次测评。使用 **一张经确认空闲的 AMD MI325X或MI355X**，记录实际型号。Baseline 2 与它共用服务器，但只进行 CPU 仿真并调用远程 API。
+
+> **2026-10-18修复更新：请先阅读 [AMD重新验收与正式测评流程](AMD_RECOVERY_20261018.md)。** 已修复CPU仿真EGL/OSMesa冲突和重试日志重名；正式入口补齐完整数值回归验证，新增IK控制轨迹与动作时钟记录。当前MI355X五题诊断完成，但跨平台confidence阈值仍未通过；不能把本次源码发布当作GPU验收PASS。请按修复文档在新目录运行验收，全部通过后再启动正式4000回合。这里不启动模型训练。
 
 ## 1. 当前状态与具体任务
 
 Baseline 1 的 RM75 测评链路已在原 NVIDIA RTX 3090 服务器上跑通。该服务器切换为无卡模式后，冻结的 V6 测评停止。导出的成绩记录包含 **840 个唯一有效回合，其中 38 个成功**。这是一批未完成的测评记录，不能视为完整 benchmark 成绩。原服务器必须保持停止；它原有的两项桌面端监督自动化已删除。
 
-MI325X 迁移已完成源码层面的验证，**尚未在 AMD 硬件上执行或通过验收**。正式测评前，必须完成下文的全部验收步骤。建立 **从零开始的新 AMD 测评批次**。旧成绩单独保留；本交接代码并非包含所有旧回合现场、能够完整恢复旧测评的归档检查点。
+MI355X已完成五个完整诊断回合（0/5），但AMD相对旧NVIDIA的confidence差异超过预声明阈值，**仍未通过正式测评验收**。MI325X也须在自身硬件验收；不能将模板型号当成实际设备。正式测评前，必须完成修复文档及下文的全部验收步骤。建立 **从零开始的新 AMD 测评批次**。旧成绩单独保留；本交接代码并非包含所有旧回合现场、能够完整恢复旧测评的归档检查点。
 
 | 项目 | 冻结设置 |
 |---|---|
@@ -78,7 +80,7 @@ reference 后端保留 **同一份量化权重**，只是将其解码用于 GEMM
 n_frames = clamp(round(controller_duration / (8 × 0.002)), 1, 60)
 ```
 
-因此，推理变快可能改变物理动作持续时间。本次迁移保留该规则、执行器插值和 `mj_step` 保护逻辑。即使样例回答一致，也不能假定新硬件／后端的每回合结果与旧 3090 相同。**不得将旧 840 回合与新的 AMD 成绩记录合并。** 如果改为标准化控制时钟，那是另一项协议变更，必须经过明确审查并建立新版本。
+因此，推理变快可能改变物理动作持续时间。本次迁移保留该规则、执行器插值和 `mj_step` 保护逻辑。即使样例回答一致，也不能假定新硬件／后端的每回合结果与旧 3090 相同。**不得将旧 840 回合与新的 AMD 成绩记录合并。** 修复版默认将该规则冻结为 `latency-v6`。另提供经负责人明确确认后才能启用的 `fixed-0.96` 新协议；切换需新目录、额外确认参数和完整重新验收，见 [动作时钟说明](AMD_RECOVERY_20261018.md#5-动作时钟必须明确)。
 
 
 ### LIBERO-Pro 是否还需要下载？
@@ -110,7 +112,7 @@ cd "$BASE"
 git clone https://github.com/AIGeeksGroup/MatildaJevBot.git repo
 export EVAL_SRC="$BASE/repo/evaluations/rm75_libero_pro_amd_20261013"
 export PKG1="$EVAL_SRC/baseline1_amd_handoff"
-export RUN1="$BASE/runs/baseline1_rm75_v6_amd_20261013"
+export RUN1="$BASE/runs/baseline1_rm75_amd_repair_20261018"
 export CKPT="$BASE/models/matilda-jev-fp4"
 source "$PKG1/tools/threads.sh"
 python3.12 "$PKG1/tools/verify_package.py"
@@ -118,7 +120,7 @@ python3.12 "$PKG1/tools/verify_package.py"
 
 预期输出为 `PACKAGE_HASHES_PASS`。不得修改不可变的包内文件来绕过检查。`prepare_run.py` 会生成新的可运行副本，并拒绝覆盖非空运行目录。
 
-模型、测评、监督、渲染进程及 **每个 tmux shell** 都必须加载 `threads.sh`。它将 OMP／MKL／OpenBLAS／NumExpr／Numba／MAX_JOBS／LP 的线程上限设为 **1**。每个 baseline 一个 worker，意味着服务器上同时最多两个串行测评 worker，不是每张卡运行大量 worker。模型服务的 GPU／运行时辅助线程可能超过一个；数值 CPU 线程池与实际测评 worker 分别受限。
+模型、测评、监督、渲染进程及 **每个 tmux shell** 都必须加载 `threads.sh`。新增Rayon及TorchInductor编译线程上限也为1。它将 OMP／MKL／OpenBLAS／NumExpr／Numba／MAX_JOBS／LP 的线程上限设为 **1**。每个 baseline 一个 worker，意味着服务器上同时最多两个串行测评 worker，不是每张卡运行大量 worker。模型服务的 GPU／运行时辅助线程可能超过一个；数值 CPU 线程池与实际测评 worker 分别受限。
 
 通过 `amd-smi`／`rocm-smi` 及管理员提供的工具检查显卡。设置可见设备前，先确认空闲物理 GPU。只使用 **一个** 可见性屏蔽变量，例如：
 
@@ -175,7 +177,8 @@ export HFCLI="$BASE/.venv-download/bin/hf"
 
 
 ```bash
-"$HFCLI" download Maincode/matilda-jev-fp4 --local-dir "$CKPT"
+"$HFCLI" download Maincode/matilda-jev-fp4 \
+  --revision c69aaec24282c670120a908a9a905d6448dff8a7 --max-workers 1 --local-dir "$CKPT"
 "$EVALPY" "$PKG1/tools/verify_checkpoint.py" --checkpoint "$CKPT" --package "$PKG1"
 "$MODELPY" "$PKG1/tools/verify_fp4_backend.py" --checkpoint "$CKPT" \
   --output "$BASE/fp4_backend_probe.json" > "$BASE/fp4_backend_probe.log" 2>&1
@@ -192,20 +195,24 @@ cat "$BASE/fp4_backend_probe.json"
 
 ```bash
 source "$PKG1/tools/threads.sh"
+export SERVICE_DIR="$(mktemp -d "$BASE/model-service-XXXXXXXX")"
+export SERVICE_ID="$SERVICE_DIR/identity.json"
 "$MODELPY" -u "$PKG1/tools/model_service.py" --checkpoint "$CKPT" \
-  --backend reference --port 8899 --identity-file "$BASE/model_service_identity.json" \
-  > "$BASE/model_service_rocm.log" 2>&1
+  --backend reference --port 8899 --identity-file "$SERVICE_ID" \
+  > "$SERVICE_DIR/service.log" 2>&1
 ```
 
-该命令会持续占用模型服务会话。在另一个 shell 中检查 `http://127.0.0.1:8899/health` 和服务就绪日志。必须确认模型为 `matilda-jev-fp4`、后端为 `reference`、HIP 版本非空、设备为预期的 MI325X，且显存占用合理。服务只监听本地回环地址。若 8899 端口已由其他服务占用，应停止准备并核对归属，不得挤占。
+该命令会持续占用模型服务会话。将实际SERVICE_ID路径复制到CPU shell；不能在CPU shell重新生成另一个SERVICE_DIR。在另一个 shell 中检查 `http://127.0.0.1:8899/health` 和服务就绪日志。必须确认模型为 `matilda-jev-fp4`、后端为 `reference`、HIP 版本非空、设备为实际的MI325X/MI355X，且包含 `runtime_fingerprint`、显存占用合理。服务只监听本地回环地址。若 8899 端口已由其他服务占用，应停止准备并核对归属，不得挤占。
 
 ### 第二步：迁移路径并冻结新测评批次
+
+推荐使用 [修复流程](AMD_RECOVERY_20261018.md) 第4节的 `b1_acceptance_pipeline.py` 一次顺序完成验收并隔离日志。以下手工步骤继续保留用于定位；不能跳过数值回归，也不能使用旧诊断目录。
 
 ```bash
 source "$PKG1/tools/threads.sh"
 "$EVALPY" "$PKG1/tools/prepare_run.py" --baseline 1 --run-root "$RUN1"
 "$EVALPY" "$PKG1/tools/attach_model.py" --run-root "$RUN1" \
-  --identity-file "$BASE/model_service_identity.json"
+  --identity-file "$SERVICE_ID"
 ```
 
 附加服务时，会核验当前 PID、命令行和进程启动时间，记录检查点清单与服务源码快照，并冻结迁移后的源码。旧 PID、缓存验收证明、成绩、完成标记和旧模型在线证明不会导入新批次。不得在正式计分中途重新附加／重新冻结，掩盖代码或模型变化。
@@ -227,7 +234,7 @@ cd "$RUN1"
 "$EVALPY" "$PKG1/tools/golden_model_check.py" --run-root "$RUN1" --package "$PKG1"
 ```
 
-要求 `cache_service_proof.json` 通过。问题和选项顺序保持一致，所有原始选择必须匹配；相对旧置信度的偏差不超过 0.001，重复调用置信度偏差不超过 0.00001。每组输入进行两次真实服务调用及一次精确缓存查询，共 36 次本地模型 HTTP 调用，不新增机器人回合。检查失败时，应保留输出并排查后端／顺序／数值问题，不得为了提高 benchmark 成功率修改提示词或放宽容差。
+要求schema2的 `cache_service_proof.json` 通过，并与当前源码、服务身份、动作时钟及18组输入绑定。仅PASS标签或旧证明无效。问题和选项顺序保持一致，所有原始选择必须匹配；相对旧置信度的偏差不超过 0.001，重复调用置信度偏差不超过 0.00001。每组输入进行两次真实服务调用及一次精确缓存查询，共 36 次本地模型 HTTP 调用，不新增机器人回合。新版将全部数值漂移比较写入 `MODEL_NUMERIC_REPORT.json`；原始概率、读出logits及实际模块版本保存在 `golden_model_validation/`。接口故障立即停止并保留已获得证据。检查失败时，应保留输出并排查后端／顺序／数值问题，不得为了提高 benchmark 成功率修改提示词或放宽容差。
 
 ### 第五步：检查全部 80 个条件的接口绑定
 
@@ -257,7 +264,7 @@ cd "$RUN1"
 
 快照审核使用适配判分器和独立索引的官方场景，检查实际最终状态，不新增推理或 `mj_step`。目标原子谓词及成功标志必须一致。渲染器必须报告软件渲染、GPU 禁用、单线程，且首／中／末帧可解码。还应查看录像及完整控制／请求日志。`--overview` 输出明确标注的、最多 12 帧的抽样延时录像，供快速视觉核验；它不是连续实时视频。不加该参数则按保存的全部状态生成 10 fps 回放。
 
-只有匹配的 `AMD_INDEPENDENT_AUDIT_PASS.json`、录像验收和五回合证明齐全，才能生成 `AMD_ACCEPTANCE_PASS.json`。任一故障都会停止验收，应保留目录，排查后再使用新版本／新输出。不得反复重跑有效失败，直到其变为成功。
+只有完整数值回归、80绑定、匹配的 `AMD_INDEPENDENT_AUDIT_PASS.json`、录像验收和五回合证明齐全，才能生成schema2的 `AMD_ACCEPTANCE_PASS.json`；协调程序和公开队列启动前再次逐项核验。任一故障都会停止验收，应保留目录，排查后再使用新版本／新输出。不得反复重跑有效失败，直到其变为成功。
 
 ## 7. 正式启动、监督与恢复
 

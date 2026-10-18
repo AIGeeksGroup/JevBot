@@ -1,6 +1,6 @@
 {
   "baseline": 1,
-  "target": "AMD MI325X / ROCm",
+  "target": "AMD MI325X / MI355X ROCm",
   "old_nvidia_baseline1_valid_episodes": 840,
   "old_nvidia_baseline1_successes": 38,
   "old_baseline2_complete_episodes": 1,
@@ -8,5 +8,12 @@
   "target_hardware_runtime_validated": false,
   "packaging_does_not_authorize_old_server_restart": true,
   "large_model_weight_shards_included": false,
-  "secret_credentials_included": false
+  "secret_credentials_included": false,
+  "repair_date": "2026-10-18",
+  "supplied_mi355x_diagnostic_episodes": 5,
+  "supplied_mi355x_diagnostic_successes": 0,
+  "supplied_mi355x_numeric_gate_passed": false,
+  "formal_permission_requires_fresh_complete_acceptance": true,
+  "default_control_clock": "latency-v6",
+  "optional_fixed_clock_requires_owner_acknowledgement": true
 }

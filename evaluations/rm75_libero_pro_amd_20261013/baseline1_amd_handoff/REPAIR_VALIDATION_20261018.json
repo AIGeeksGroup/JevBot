@@ -1,0 +1,28 @@
+{
+  "status": "LOCAL_OFFLINE_REPAIR_VALIDATED_NOT_TARGET_GPU_ACCEPTED",
+  "date_beijing": "2026-10-18",
+  "base_commit": "23a9f558c5a5833d666b85935009bc2857dee63b",
+  "new_offline_regression_tests_passed": 20,
+  "original_runtime_unit_tests_passed": 6,
+  "reference_adapter_source_tests_passed": 6,
+  "actuator_physics_loop_ast_matches_generated_reference": true,
+  "python_helper_parse_pass": true,
+  "shell_syntax_pass": true,
+  "real_gpu_inference_rerun": false,
+  "real_mujoco_episodes_rerun": false,
+  "linux_queue_process_fault_tests_rerun": false,
+  "target_amd_numerical_acceptance_passed": false,
+  "supplied_mi355x_numeric_drift_resolved": false,
+  "formal_evaluation_started": false,
+  "paid_api_calls": 0,
+  "default_control_clock": "latency-v6",
+  "fixed_clock_requires_explicit_owner_acknowledgement": true,
+  "next_required_target_checks": [
+    "ROCm full model numerical regression",
+    "80 CPU OSMesa bindings",
+    "5 full episodes and control traces",
+    "independent native goal audit",
+    "video QA",
+    "complete acceptance evidence"
+  ]
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import sys
 from handoff_common import limit_threads,read,write,sha,freeze
+from b1_runtime_contract import CLOCK_MODES,control_protocol
 limit_threads()
 
 def replace_function(text,name,body):
@@ -43,7 +44,11 @@ def offline_video(text):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--baseline',type=int,choices=(1,2),required=True)
     p.add_argument('--run-root',required=True);p.add_argument('--baseline1-root')
+    p.add_argument('--control-clock',choices=CLOCK_MODES,default='latency-v6')
+    p.add_argument('--acknowledge-new-control-protocol',action='store_true')
     args=p.parse_args();package=Path(__file__).resolve().parents[1];root=Path(args.run_root).resolve()
+    if args.control_clock=='fixed-0.96' and not args.acknowledge_new_control_protocol:
+        raise RuntimeError('Fixed clock is a new protocol; pass --acknowledge-new-control-protocol only after owner review')
     if root.exists() and any(root.iterdir()):raise RuntimeError('Choose a new, empty run root; no overwrite or old score import')
     root.mkdir(parents=True,exist_ok=True)
     original=package/'original_runtime'
@@ -81,6 +86,10 @@ def main():
             'dataset_revision':'c86fc3b8293185a6f373677018ff3e37f8391602',
             'migration_changes':['Paths and live process identity','ROCm model service','CPU offline video and HIP telemetry'],
             'policy_and_physics_budget_changed':False,'package':str(package)}
+    if args.baseline==1:
+        common.update(target='AMD MI325X / MI355X ROCm',control_clock=args.control_clock,
+                      control_semantics_changed=(args.control_clock=='fixed-0.96'),
+                      policy_and_physics_budget_changed=(args.control_clock=='fixed-0.96'))
     write(root/'MIGRATION_PROVENANCE.json',common)
     write(root/'migration_tool_hashes.json',{str(file):sha(file) for file in (package/'tools').glob('*.py')})
     source_guard='''    for filename,expected in json.loads((Path(root)/'migration_tool_hashes.json').read_text()).items():
@@ -88,10 +97,15 @@ def main():
             raise RuntimeError('Frozen migration helper changed: '+filename)
 '''
     if args.baseline==1:
+        write(root/'CONTROL_PROTOCOL.json',control_protocol(args.control_clock))
+        shutil.copy2(package/'tools/b1_runtime_contract.py',root/'b1_runtime_contract.py')
+        shutil.copy2(package/'tools/handoff_common.py',root/'handoff_common.py')
         for name in ('manifest.json','RUN_SCOPE_TWO_PERTURBATIONS.json','v6_validation_plan.json','phase_plan.json','numerical_repair_provenance.json','ik_kinematics_equivalence_proof.json'):
             if (original/name).exists():shutil.copy2(original/name,root/name)
         manifest=read(root/'manifest.json');manifest.update(common,model_service_pid=None,model_checkpoint=None,
-            results_reuse=False,video_mode='offline_actual_trajectory',monitoring='server fault gates plus senior-owned monitor')
+            results_reuse=False,video_mode='offline_actual_trajectory',monitoring='server fault gates plus senior-owned monitor',
+            control_clock=args.control_clock,platform_revision='AMD_REPAIR_20261018',
+            comparison_group='RM75_AMD_'+args.control_clock,old_nvidia_scores_merge_allowed=False)
         write(root/'manifest.json',manifest)
         text=(root/'baseline1_v3_integrity.py').read_text()
         text=replace_function(text,'verify_official_code', '''def verify_official_code(root):
@@ -105,10 +119,39 @@ def main():
         if digest(repo/name)!=expected:raise RuntimeError('Official source code changed: '+name)
     return manifest['official_code_revision']''')
         text=text.replace('    return True\n\n\ndef verify_task',source_guard+'    return True\n\n\ndef verify_task',1)
+        marker="    service=json.loads((root/'model_service_source_snapshot.json').read_text())"
+        assert text.count(marker)==1
+        text=text.replace(marker,"    if not snap.get('runtime_fingerprint') or health.get('runtime_fingerprint')!=snap['runtime_fingerprint']:\n        raise RuntimeError('Frozen model runtime fingerprint changed')\n"+marker,1)
         (root/'baseline1_v3_integrity.py').write_text(text)
         for name in ('rm75_pro_interface.py','v5_adapter_reference.py'):
-            (root/name).write_text(offline_video((root/name).read_text()))
+            text=offline_video((root/name).read_text())
+            if text.count('"MUJOCO_GL":"egl"')!=1:raise RuntimeError('Original renderer block changed')
+            text=text.replace('"MUJOCO_GL":"egl"','"MUJOCO_GL":"osmesa"',1)
+            text=text.replace('import os\n','import os\nfrom b1_runtime_contract import configure_cpu_renderer,validate_clock,control_frames,record_control\nconfigure_cpu_renderer()\n',1)
+            marker='    output.mkdir(parents=True,exist_ok=False)\n'
+            assert text.count(marker)==1
+            text=text.replace(marker,marker+"    control_protocol=validate_clock(json.loads((Path(root)/'CONTROL_PROTOCOL.json').read_text()))\n",1)
+            marker="        (output/'binding.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2))"
+            assert text.count(marker)==1
+            text=text.replace(marker,"        metadata.update(control_clock=control_protocol['mode'],control_protocol=control_protocol,execution_revision=7 if control_protocol['new_protocol'] else 6,controller_duration='fixed_0.96_seconds' if control_protocol['new_protocol'] else 'actual_inference_time_plus_reused_HTTP_duration')\n"+marker,1)
+            marker='                record={"step":step'
+            assert text.count(marker)==1
+            text=text.replace(marker,"                actuation_duration=.96 if control_protocol['mode']=='fixed-0.96' else dt\n"+marker,1)
+            text=text.replace('"controller_duration_s":dt,','"controller_duration_s":actuation_duration,"latency_duration_s":dt,',1)
+            marker='                n=max(1,min(int(round(dt/(8*sim.m.opt.timestep))),60))'
+            assert text.count(marker)==1
+            text=text.replace(marker,'                n=control_frames(dt,float(sim.m.opt.timestep),control_protocol)',1)
+            # Record solver evidence without changing the target, solver or actuator statements.
+            marker='                    if bad_ik>=5:reason="unreachable_target"; break'
+            assert text.count(marker)==1
+            text=text.replace(marker,'                    record_control(output,step=step,sim=sim,q_now=q_now,q_goal=q_goal,error=error,target=sim.tcp()+offset,bad_ik=bad_ik,held=False)\n'+marker,1)
+            marker='                    q_goal=q_now.copy(); error=0.; motor=dict(motor); motor["fingers"]="close"'
+            assert text.count(marker)==1
+            text=text.replace(marker,marker+'\n                    record_control(output,step=step,sim=sim,q_now=q_now,q_goal=q_goal,error=error,target=sim.tcp(),bad_ik=bad_ik,held=True)',1)
+            (root/name).write_text(text)
         text=(root/'rm75_pro_queue.py').read_text().replace('import argparse','import urllib.request\nimport argparse',1)
+        assert text.count("MUJOCO_GL='egl'")==1
+        text=text.replace("MUJOCO_GL='egl'","MUJOCO_GL='osmesa',PYOPENGL_PLATFORM='osmesa'",1)
         old="""sample=subprocess.check_output(['nvidia-smi','--query-gpu=memory.used,utilization.gpu',
                                                        '--format=csv,noheader,nounits'],text=True,timeout=10)
                         memory,use=[int(s.strip()) for s in sample.strip().split(',')]"""
@@ -118,7 +161,29 @@ def main():
         text=text.replace(old,new).replace("'gpu_peak_total_used_mib':", "'gpu_peak_model_allocated_mib':").replace("'total_gpu_used_mib'","'model_allocated_mib'")
         text=text.replace('            while (base/f\'init_{init_index:02d}_attempt_{attempt}\').exists():attempt+=1',
             "            if (base/f'init_{init_index:02d}_attempt_{attempt}').exists():\n                raise RuntimeError('Uncompleted prior output exists; preserve and diagnose before any recovery')")
-        (root/'rm75_pro_queue.py').write_text(text)
+        (root/'rm75_pro_queue_core.py').write_text(text)
+        (root/'rm75_pro_queue.py').write_text('''"""Guarded public formal queue entry. The core is private implementation."""
+import argparse
+import runpy
+from pathlib import Path
+from b1_runtime_contract import configure_cpu_renderer,require_acceptance
+configure_cpu_renderer()
+p=argparse.ArgumentParser();p.add_argument('--root',required=True)
+p.add_argument('--stage',choices=['evaluation'],required=True)
+p.add_argument('--phase',choices=['phase1_position_task'],required=True)
+p.add_argument('--episodes',type=int,choices=[50],default=50)
+args=p.parse_args();root=Path(args.root).resolve()
+from baseline1_v3_integrity import verify_sources,verify_model,verify_official_code
+verify_sources(root);verify_official_code(root);verify_model(root)
+require_acceptance(root,require_final=True)
+runpy.run_path(str(root/'rm75_pro_queue_core.py'),run_name='__main__')
+''')
+        # Exercise the actual private queue fault engine against fake workers,
+        # never disable the public entry's numerical/acceptance gate.
+        guard=root/'test_baseline1_phase_fault_guard.py'
+        guard_text=guard.read_text().replace("shutil.copy2(workspace/'rm75_pro_queue.py',root/'rm75_pro_queue.py')",
+            "shutil.copy2(workspace/'rm75_pro_queue_core.py',root/'rm75_pro_queue.py')",1)
+        guard.write_text(guard_text)
         (root/'coordinate_split_v3.py').write_text((package/'tools/b1_coordinator.py').read_text())
         write(root/'run_status.json',{'status':'PREPARED_NEW_AMD_CAMPAIGN','planned_episodes':4000})
     else:

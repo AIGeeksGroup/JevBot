@@ -1,7 +1,7 @@
 """Run only after a separate AMD acceptance gate; no implicit validation launch."""
 import os
 for name in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS','NUMEXPR_NUM_THREADS','MAX_JOBS','LP_NUM_THREADS','NUMBA_NUM_THREADS'):os.environ[name]='1'
-os.environ.update(PYTHONDONTWRITEBYTECODE='1',TOKENIZERS_PARALLELISM='false',MUJOCO_GL='glfw')
+os.environ.update(PYTHONDONTWRITEBYTECODE='1',TOKENIZERS_PARALLELISM='false')
 from datetime import datetime,timezone
 import fcntl
 import json
@@ -14,6 +14,9 @@ root=Path(sys.argv[1]).resolve()
 package=Path(json.loads((root/'MIGRATION_PROVENANCE.json').read_text())['package'])
 sys.path.insert(0,str(package/'tools'))
 from handoff_common import read,write,sha,identity,stop_owned
+from b1_runtime_contract import configure_cpu_renderer,require_acceptance,validate_clock
+configure_cpu_renderer()
+clock=validate_clock(read(root/'CONTROL_PROTOCOL.json'))
 from evaluation_report import generate
 from baseline1_v3_integrity import verify_sources,verify_model,verify_official_code
 from baseline1_split_schedule import PHASES,require_complete
@@ -21,13 +24,15 @@ lock=(root/'coordinator.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LO
 process=None;expected=None;lifecycle="STOPPED";failure=None
 def state(status,**detail):
     write(root/'run_status.json',{'status':status,'root':str(root),'updated_utc':datetime.now(timezone.utc).isoformat(),
-          'planned_episodes':4000,'execution_revision':6,'platform_revision':'AMD_MI325X_1','integrator':'implicitfast',
+          'planned_episodes':4000,'execution_revision':7 if clock['new_protocol'] else 6,
+          'platform_revision':'AMD_REPAIR_20261018','control_clock':clock['mode'],'integrator':'implicitfast',
           'active_phase':PHASES[0]['id'] if status=='RUNNING_PHASE_1' else None,**detail})
 def interrupt(signum,frame):raise KeyboardInterrupt('Owner stopped the handoff coordinator')
 signal.signal(signal.SIGTERM,interrupt)
 try:
     accepted=read(root/'AMD_ACCEPTANCE_PASS.json')
     assert accepted['status']=='PASS' and accepted['source_hashes_sha256']==sha(root/'source_hashes.json')
+    require_acceptance(root,require_final=True)
     verify_sources(root);verify_official_code(root);verify_model(root)
     state('RUNNING_PHASE_1',validation='PASS',active_dimensions=['position','task'])
     process=subprocess.Popen([sys.executable,str(root/'rm75_pro_queue.py'),'--root',str(root),

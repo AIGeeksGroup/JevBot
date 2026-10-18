@@ -118,6 +118,12 @@ def generate(root,baseline,mode='formal',lifecycle='RUNNING',error=None):
         'timing_totals':dict(timing),'stop_error':str(error) if error else None,
         'estimation_warning':'Only complete episodes in this run; unseen families and small samples leave ETA/cost uncertain.',
         'attribution_warning':'Failure labels describe the evaluated system; they do not prove pure-model causality.'}
+    if baseline==1:
+        value['control_protocol']=read(root/'CONTROL_PROTOCOL.json') if (root/'CONTROL_PROTOCOL.json').exists() else None
+        model=read(root/'model_server_snapshot.json') if (root/'model_server_snapshot.json').exists() else {}
+        value['model_device']=model.get('device')
+        value['model_runtime_fingerprint']=model.get('runtime_fingerprint')
+        value['old_nvidia_scores_merged']=False
     if baseline==2:
         from cost_accounting import budget_status
         try:
@@ -153,6 +159,9 @@ def generate(root,baseline,mode='formal',lifecycle='RUNNING',error=None):
     text+=['\n失败原因统计：`'+json.dumps(dict(reasons),ensure_ascii=False)+'`。',
         '\n失败原因描述测评系统表现，不自动归因于纯模型问题。基础设施异常不计入模型失败率。',
         '\n满动作上限／提前终止、轨迹采集／不采集的耗时分组及逐任务数据见对应 JSON 和 CSV。']
+    if baseline==1:
+        text+=["\n控制时钟与物理预算：`"+json.dumps(value.get('control_protocol'),ensure_ascii=False)+"`。",
+               "\n模型设备：`"+str(value.get('model_device'))+"`；本批未合并旧NVIDIA结果。"]
     if baseline==2:
         b=value['budget'];text+=[f"\n累计已知 API 费用（含测试及故障回执）：{b.get('known_spend_usd')} 美元。",
             f"\n声明预算剩余：{b.get('remaining_allocation_usd')} 美元；未计价请求：{b.get('unpriced_requests')}。",
