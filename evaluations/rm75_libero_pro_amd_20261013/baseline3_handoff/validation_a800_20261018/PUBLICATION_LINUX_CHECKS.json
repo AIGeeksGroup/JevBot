@@ -1,0 +1,60 @@
+{
+  "status": "LINUX_PURE_POLICY_AND_HANDOFF_GUARDS_PASS",
+  "checked_beijing": "2026-10-18T22:38:13.924960+08:00",
+  "results": [
+    {
+      "script": "test_policy.py",
+      "exit_code": 0,
+      "output": "test_all_supported_operations_reach_real_gripper_command (__main__.Checks.test_all_supported_operations_reach_real_gripper_command) ... ok\ntest_bisection_matches_author_flip_halving_and_repeat_doubling (__main__.Checks.test_bisection_matches_author_flip_halving_and_repeat_doubling) ... ok\ntest_canonical_hand_frames_are_proper_rotations (__main__.Checks.test_canonical_hand_frames_are_proper_rotations) ... ok\ntest_floor_is_hold_not_reverse_correction (__main__.Checks.test_floor_is_hold_not_reverse_correction) ... ok\ntest_metric_diagonal_norm_and_real_repeat_budget (__main__.Checks.test_metric_diagonal_norm_and_real_repeat_budget) ... ok\ntest_model_finish_cannot_report_official_success (__main__.Checks.test_model_finish_cannot_report_official_success) ... ok\ntest_no_object_geometry_enters_observation (__main__.Checks.test_no_object_geometry_enters_observation) ... ok\ntest_semantic_plan_is_not_motor_command_selection (__main__.Checks.test_semantic_plan_is_not_motor_command_selection) ... ok\ntest_servo_limit_advances_attempt_without_declaring_alignment_success (__main__.Checks.test_servo_limit_advances_attempt_without_declaring_alignment_success) ... ok\ntest_subtask_budget_is_a_policy_failure (__main__.Checks.test_subtask_budget_is_a_policy_failure) ... ok\ntest_z_source_and_destination_have_opposite_visual_sign_mapping (__main__.Checks.test_z_source_and_destination_have_opposite_visual_sign_mapping) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.890s\n\nOK\n"
+    },
+    {
+      "script": "test_handoff.py",
+      "exit_code": 0,
+      "output": "test_all4000_unique_failures_are_complete_and_zero_is_valid (__main__.Checks.test_all4000_unique_failures_are_complete_and_zero_is_valid) ... ok\ntest_another_campaign_lock_is_rejected (__main__.Checks.test_another_campaign_lock_is_rejected) ... ok\ntest_audit_source_binding (__main__.Checks.test_audit_source_binding) ... ok\ntest_current_accepted_zero_success_pilot_can_admit (__main__.Checks.test_current_accepted_zero_success_pilot_can_admit) ... ok\ntest_diagnostic_rejected (__main__.Checks.test_diagnostic_rejected) ... ok\ntest_duplicate_valid_failure_rejected (__main__.Checks.test_duplicate_valid_failure_rejected) ... ok\ntest_eta_includes_actual_audit_time (__main__.Checks.test_eta_includes_actual_audit_time) ... ok\ntest_failed_recovery_audit_keeps_valid_closed_result (__main__.Checks.test_failed_recovery_audit_keeps_valid_closed_result) ... ok\ntest_fake_model_transport_is_unavailable (__main__.Checks.test_fake_model_transport_is_unavailable) ... ok\ntest_fault_marker_blocks_resume (__main__.Checks.test_fault_marker_blocks_resume) ... ok\ntest_fault_rejected_instead_of_counted_as_failure (__main__.Checks.test_fault_rejected_instead_of_counted_as_failure) ... ok\ntest_formal_cannot_start_without_three_current_target_receipts (__main__.Checks.test_formal_cannot_start_without_three_current_target_receipts) ... ok\ntest_historical_nvidia_receipt_does_not_admit_new_amd_freeze (__main__.Checks.test_historical_nvidia_receipt_does_not_admit_new_amd_freeze) ... ok\ntest_missing_independent_audit_rejected (__main__.Checks.test_missing_independent_audit_rejected) ... ok\ntest_no_card_resource_guard_precedes_simulation_imports (__main__.Checks.test_no_card_resource_guard_precedes_simulation_imports) ... ok\ntest_nonfinite_time_rejected (__main__.Checks.test_nonfinite_time_rejected) ... ok\ntest_numerical_warning_rejected (__main__.Checks.test_numerical_warning_rejected) ... ok\ntest_partial_cannot_enter_main_table (__main__.Checks.test_partial_cannot_enter_main_table) ... ok\ntest_policy_budget_failure_is_valid_complete_failure (__main__.Checks.test_policy_budget_failure_is_valid_complete_failure) ... ok\ntest_quarantine_preserves_incomplete_attempt_and_fault_history (__main__.Checks.test_quarantine_preserves_incomplete_attempt_and_fault_history) ... ok\ntest_recovery_cannot_quarantine_valid_model_failure (__main__.Checks.test_recovery_cannot_quarantine_valid_model_failure) ... ok\ntest_recovery_requires_explicit_reason_and_confirmation (__main__.Checks.test_recovery_requires_explicit_reason_and_confirmation) ... ok\ntest_scope_and_metadata (__main__.Checks.test_scope_and_metadata) ... ok\ntest_source_versions_cannot_mix (__main__.Checks.test_source_versions_cannot_mix) ... ok\ntest_storage_guard_precedes_model_or_dispatch (__main__.Checks.test_storage_guard_precedes_model_or_dispatch) ... ok\ntest_success_requires_official_success_reason (__main__.Checks.test_success_requires_official_success_reason) ... ok\ntest_tampered_result_artifact_is_rejected (__main__.Checks.test_tampered_result_artifact_is_rejected) ... ok\ntest_unlogged_attempt_not_overwritten (__main__.Checks.test_unlogged_attempt_not_overwritten) ... ok\ntest_unresolved_fault_suppresses_complete_table_score (__main__.Checks.test_unresolved_fault_suppresses_complete_table_score) ... ok\n\n----------------------------------------------------------------------\nRan 29 tests in 1.583s\n\nOK\n"
+    }
+  ],
+  "no_card_audit_refused_before_scene_creation": true,
+  "python_syntax_files": 32,
+  "bash_syntax_files": 4,
+  "source_sha256": {
+    "audit.py": "2f1d375ea5a7182e95f4b59bf9e5f1c703329e617e1cfc3b84a8b1f5ba0c1bc5",
+    "audit_input_inventory.py": "531ff48b25b4ed6b42b06755c15f533f977ef6014dd9c732a8203de3ff820c4b",
+    "audit_reference_assets.py": "fb423dca1ba15a3421b47c17c4b24341ee6cfa1902218523d349a1dc488a29bc",
+    "campaign.py": "ec8796f2ac489fc0f5dedbe9fafbc66d968933faeffa449e1e1ba5775373e733",
+    "check_front_projection.py": "940bc06eff97bca3f9cd4eeaf030028fc290952f9947029640661c7b0648607a",
+    "check_interfaces.py": "9c15445e21da66ce2e592db4518e18203a2d5e267fef13ed46313903806154b9",
+    "check_projection.py": "73e8a11d1bc2259ddad37b184c4fe976fcec8bcd09161ecb325fd124d6106ee9",
+    "check_release.py": "49408601bd88c39e63b9e026f92b3c312924cd0dfff4f234c765040ac81e0e0a",
+    "client_contract.py": "37685d185701648d87b27e3c91bee877fb6d5d6020a82cc72003420ec64ef285",
+    "common.py": "9ef78b1f3885d7f113a5277a86f4666c58ad92212fe692204d04bea7e66278f6",
+    "controller.py": "9545a91b905629666fb2b04d1a755a29dcf14d7f80c4674e33ad887fd3b65a7e",
+    "formal.py": "a04429f2774bc701292c980db9a9959931a23fd98a8f8860b5d1ee223a08331b",
+    "local_client.py": "6970ac00d780965734dec495908d1226c196d56cdc9124ab5fa03ed84b8ebffe",
+    "monitor.py": "abdfed8e0f3b30cfdfb6244188049f5058184b3e51986d57aebdb83f70fc6973",
+    "native_server.py": "ed70c816b1794c6b0fb58b1ea1611587b5f2700d4b8c62b37b4b95fc9614999a",
+    "native_smoke.py": "ae829c14840da171c2156dd365e0d422c978733008a81ce4c034fb2d94acfa4f",
+    "policy.py": "999d9afae01cf3d2dde197ec1aaa5f755b45c6f4929d054658d38118e35fd898",
+    "pose_solver.py": "b2b02d477352839b738e6a662c83698af098288a7c71476d8fbc89c49c035c7d",
+    "precheck.py": "1a66a8a45ae4636cec10442c008d59e7ad9667f70b2ba295d608ad981fb14edb",
+    "prepare_reference.py": "c40272b854be08fe6972b45b563172c5fbe315b8e9e00e0244348cf975bfa0f4",
+    "prepare_runtime.py": "8c9162acb78ea6dcb79a187a75a746984ac2509e63a905b8cac4b6fa706e8d4b",
+    "process_control.py": "cd97639911ce21403301b065a095c046fd33c0b3b728ed828a8a86ea57c4e5c4",
+    "record_environment.py": "5c828c34762998b1dce2a0b181e0df50e69cbc286fb918df2b58986999df957b",
+    "recovery.py": "33714f563a2c63d9452d8c58e80a9663eae71b04f35b3f197ee6c42150a252ca",
+    "rendering.py": "c9d8a6e4451ad81225bd43bd7ccf3f8d943047cca11cf5d3e81e558eac068fb5",
+    "report.py": "06b39822fbc8be9f6b47bae0840754f02efa6ae24fb57b330e752e0f04ea3630",
+    "resource_gate.py": "02006d9b2f3e6397751793b7092114a25eecaf90ebbda7e4a605317591a645d9",
+    "test_handoff.py": "04d77e49417ead6782950098b2f6a86d30cf9fe461b2311b947fee799420df69",
+    "test_policy.py": "8b2114550a116c190cc9d6560652b2726fa6e11b76539dc2273ef84c595b208d",
+    "test_pose_fidelity.py": "343bde8e6000a37d972b16d2688fcadfe41ea1ae6ee0457f5c17c0c9effd331b",
+    "weights.py": "dcb5f3b88f1d59ef179829ad1af048ea46b574206771c99638c6c31ff824c21d",
+    "worker.py": "28bf76101aedcdbc285ce24b5e8657e06060702bf41c3f4eac569af82945acdb"
+  },
+  "model_calls": 0,
+  "physics_steps": 0,
+  "amd_hardware_tested": false,
+  "document_shell_checks": {
+    "status": "DOCUMENT_SHELL_SYNTAX_PASS",
+    "blocks": 21
+  }
+}

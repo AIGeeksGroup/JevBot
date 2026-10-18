@@ -1,0 +1,72 @@
+{
+  "status": "PILOT_AUDIT_ACCEPTED",
+  "valid_complete_episodes": 3,
+  "successes": 0,
+  "attempts": 3,
+  "planned_pilot_episodes": 3,
+  "formal_completed": 0,
+  "formal_planned": 4000,
+  "external_api_cost_usd": 0.0,
+  "timing_basis": "Complete real GPU + simulation episodes only; excludes install/download/model load and offline tests",
+  "full_episode_wall_seconds": [
+    207.3960031941533,
+    69.48459709063172,
+    99.38794510439038
+  ],
+  "queue_wall_seconds": [
+    208.27073678001761,
+    70.37417383491993,
+    100.26217554882169
+  ],
+  "mean_complete_episode_wall_seconds": 125.42284846305847,
+  "naive_4000_episode_days": 5.806613354771225,
+  "estimate_limitations": "Only three preregistered paired cases (Goal/Spatial), no Object/Long coverage; visual-question/controller adaptation, no earlier direct-action diagnostics imported; early model finish is not representative of full-cap episodes. Do not promise an exact completion date.",
+  "episodes": [
+    {
+      "task_index": 26,
+      "init_index": 14,
+      "success": false,
+      "termination": "environment_action_limit",
+      "wall_seconds": 207.3960031941533,
+      "control_steps": 300,
+      "at_action_cap": true,
+      "logical_requests": 73,
+      "native_http_requests": 111,
+      "question_count": 111,
+      "input_tokens": 149291,
+      "model_rpc_wall_seconds": 46.031332187354565
+    },
+    {
+      "task_index": 0,
+      "init_index": 25,
+      "success": false,
+      "termination": "environment_action_limit",
+      "wall_seconds": 69.48459709063172,
+      "control_steps": 220,
+      "at_action_cap": true,
+      "logical_requests": 44,
+      "native_http_requests": 84,
+      "question_count": 84,
+      "input_tokens": 115616,
+      "model_rpc_wall_seconds": 31.00809608772397
+    },
+    {
+      "task_index": 43,
+      "init_index": 3,
+      "success": false,
+      "termination": "environment_action_limit",
+      "wall_seconds": 99.38794510439038,
+      "control_steps": 220,
+      "at_action_cap": true,
+      "logical_requests": 56,
+      "native_http_requests": 94,
+      "question_count": 94,
+      "input_tokens": 127771,
+      "model_rpc_wall_seconds": 37.022374738007784
+    }
+  ],
+  "measured_total_control_steps": 740,
+  "total_native_http_requests": 289,
+  "total_model_rpc_wall_seconds": 114.06180301308632,
+  "full_cap_4000_control_steps": 1320000
+}

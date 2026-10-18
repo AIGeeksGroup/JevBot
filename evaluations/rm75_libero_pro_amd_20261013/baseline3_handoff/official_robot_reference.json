@@ -1,0 +1,8 @@
+{
+  "repo": "autotrust/JEV-9B",
+  "revision": "7ac669b8fb476ba926491e3d1c39f9330d68dbed",
+  "path": "vl/demos/robot_arm.py",
+  "sha256": "be3caae0670008a2c0a31b476a702a7f4e47b29e8eca2719557dda0649adcd48",
+  "reused": "Visual relative-position questions and answer-flip bisection only",
+  "not_reused": "Mocap arm, artificial object attachment/teleportation, fake grasp sensing, hardcoded cube/tray coordinates"
+}

@@ -1,0 +1,91 @@
+{
+  "status": "PASS",
+  "model": "autotrust/JEV-27B-VL",
+  "revision": "9e53b8a809d2ab98e3e6a55b2b2dbf94b4c1e84a",
+  "thinking": "off",
+  "info": {
+    "protocol": "jev27-bare-v1",
+    "model": "autotrust/JEV-27B-VL",
+    "model_type": "qwen3_5",
+    "max_options": 256,
+    "native_choice_options": 16,
+    "temperatures": {
+      "noul": 1.0143134751376188,
+      "choice": 1.0161280671450397,
+      "score": 1.0036213515883572
+    },
+    "defaults": {
+      "strategy": "single",
+      "thinking": "off",
+      "threshold": 0.8,
+      "mix": 0.5,
+      "think_budget": null
+    },
+    "reasoning_controls": {
+      "enable_thinking": true,
+      "reasoning_effort": [
+        "xhigh",
+        "medium",
+        "low"
+      ],
+      "think_budget": "max thinking tokens (default: up to the context window)"
+    }
+  },
+  "responses": [
+    {
+      "kind": "choice",
+      "effective_kind": "choice",
+      "options": [
+        "Continue controlling.",
+        "The entire task is complete."
+      ],
+      "probabilities": [
+        0.9895590549186674,
+        0.010440945081332557
+      ],
+      "choice_index": 0,
+      "choice": "Continue controlling.",
+      "adaptation": "native",
+      "protocol": "jev27-bare-v1",
+      "model": "autotrust/JEV-27B-VL",
+      "usage": {
+        "prompt_tokens": 62,
+        "completion_tokens": 1,
+        "total_tokens": 63
+      },
+      "elapsed_seconds": 1.014394998550415,
+      "num_model_requests": 1
+    },
+    {
+      "kind": "choice",
+      "effective_kind": "choice",
+      "options": [
+        "Open the gripper.",
+        "Close the gripper.",
+        "Keep the current target."
+      ],
+      "probabilities": [
+        0.45358331722294154,
+        0.354679439730754,
+        0.1917372430463044
+      ],
+      "choice_index": 0,
+      "choice": "Open the gripper.",
+      "adaptation": "native",
+      "protocol": "jev27-bare-v1",
+      "model": "autotrust/JEV-27B-VL",
+      "usage": {
+        "prompt_tokens": 673,
+        "completion_tokens": 1,
+        "total_tokens": 674
+      },
+      "elapsed_seconds": 1.051560640335083,
+      "num_model_requests": 1
+    }
+  ],
+  "actual_scene_png_sha256": "520f9434610c9b0f32d5958829f9ed980e86555c691ea1c56b938acac1498c37",
+  "completed": "2026-10-18T20:41:10.416129",
+  "physics_steps": 0,
+  "api_cost_usd": 0,
+  "accuracy_claim": false
+}

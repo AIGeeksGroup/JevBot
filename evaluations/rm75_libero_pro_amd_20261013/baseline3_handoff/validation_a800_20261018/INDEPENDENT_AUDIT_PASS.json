@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "episodes": [
+    {
+      "task_index": 26,
+      "init_index": 14,
+      "success": false,
+      "wall_seconds": 207.3960031941533,
+      "control_steps": 300,
+      "commands_reproduced": 75,
+      "native_request_groups_reproduced": 73,
+      "raw_native_returns": 111,
+      "native_score_agreed": true
+    },
+    {
+      "task_index": 0,
+      "init_index": 25,
+      "success": false,
+      "wall_seconds": 69.48459709063172,
+      "control_steps": 220,
+      "commands_reproduced": 55,
+      "native_request_groups_reproduced": 44,
+      "raw_native_returns": 84,
+      "native_score_agreed": true
+    },
+    {
+      "task_index": 43,
+      "init_index": 3,
+      "success": false,
+      "wall_seconds": 99.38794510439038,
+      "control_steps": 220,
+      "commands_reproduced": 55,
+      "native_request_groups_reproduced": 56,
+      "raw_native_returns": 94,
+      "native_score_agreed": true
+    }
+  ],
+  "source_manifest_sha256": "b7a925a117bab17257c30fa56a698069b7352144d19a86b9df19f93abf36dc0e",
+  "additional_model_calls": 0,
+  "additional_physics_steps": 0,
+  "audit_wall_seconds": 96.19647061824799,
+  "audit_implementation_sha256": "d1afcb27107f03645185abf52ce9e5cf8aa2ff0c9cd299f1ac7254c4fc5129fe",
+  "frozen_audit_sha256": "7c757daf31b049915f65519d50ce9822cbe750232ca9cbae4c285a16edafeb93",
+  "policy_source_changed": false,
+  "audit_fix": "Initialize rendering after legacy LIBERO binding as in worker; match constructor seed. No check removed or tolerance relaxed."
+}

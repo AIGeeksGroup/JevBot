@@ -1,0 +1,16 @@
+{
+  "status": "GPU_NATIVE_AND_FIXED_THREE_AUDIT_PASS",
+  "checked_beijing": "2026-10-18T21:48:33.647393+08:00",
+  "runtime": "/root/autodl-tmp/baseline3_jev27b_vl_20261018/visual_runtime_v2",
+  "source_manifest_sha256": "b7a925a117bab17257c30fa56a698069b7352144d19a86b9df19f93abf36dc0e",
+  "audit_implementation_sha256": "d1afcb27107f03645185abf52ce9e5cf8aa2ff0c9cd299f1ac7254c4fc5129fe",
+  "valid_complete_episodes": 3,
+  "successes": 0,
+  "formal_completed": 0,
+  "formal_started": false,
+  "paid_api_requests": 0,
+  "policy_unchanged_during_three": true,
+  "native_model_service": "Ready; no active pilot worker or automatic formal queue",
+  "superseded_direct_action_diagnostic": "Preserved, excluded",
+  "failed_first_audit": "Preserved; corrected audit changed import order only, no check loosened"
+}

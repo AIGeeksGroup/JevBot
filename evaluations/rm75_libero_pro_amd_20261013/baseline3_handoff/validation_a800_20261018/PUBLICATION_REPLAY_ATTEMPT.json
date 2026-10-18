@@ -1,0 +1,7 @@
+{
+  "status": "NOT_A_PASS_INTERRUPTED_SIGNAL_9",
+  "context": "Optional final-package replay on the former A800 host was killed; subsequent check found no-card 0.5CPU/2GiB and no native service. Cause of signal9 not established beyond that resource context; not counted as a model failure.",
+  "historical_three_episode_audit_retained": true,
+  "final_no_card_guard_tested": true,
+  "model_requests_added": 0
+}
