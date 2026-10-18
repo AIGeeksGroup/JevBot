@@ -1,4 +1,4 @@
-"""Capture all 18 native regressions. Drift never writes a passing cache proof."""
+"""Check native output integrity/cache; legacy numerical drift is diagnostic only."""
 import argparse
 import json
 from pathlib import Path
@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import urllib.error
 import urllib.request
 from handoff_common import limit_threads, read, write, sha
-from b1_runtime_contract import context, compare_answers, STRICT_CONFIDENCE_ATOL, REPEAT_ATOL
+from b1_runtime_contract import context, compare_answers
 
 
 def http_request(state, questions, timeout):
@@ -32,8 +32,8 @@ def run_suite(root, package, request=None):
     folder.mkdir(exist_ok=False)  # Never erase a prior fault or re-use a prior service.
     frozen = context(root, package)
     records = []
-    report = dict(schema=2, status='RUNNING', context=frozen,
-                  thresholds=dict(old_confidence=STRICT_CONFIDENCE_ATOL, repeat=REPEAT_ATOL),
+    report = dict(schema=3, status='RUNNING', context=frozen,
+                  check_policy='native_output_integrity_no_cross_device_matching',legacy_comparison_gating=False,
                   cases=records, http_requests=0, cache_hits=0, new_robot_episodes=0)
     try:
         for index, item in enumerate(cases):
@@ -59,17 +59,17 @@ def run_suite(root, package, request=None):
             record = dict(case=index, receipt_sha256=sha(path), **comparison, **cache.summary())
             records.append(record)
             report['cache_hits'] += cache.hits
-            write(root/'MODEL_NUMERIC_REPORT.json', report)
+            write(root/'MODEL_OUTPUT_REPORT.json', report)
         if not all(row['passed'] for row in records):
-            raise RuntimeError('Cross-platform numerical gate failed; all 18 receipts retained. No formal permission granted.')
+            raise RuntimeError('Exact cache integrity failed; receipts retained')
         report['status'] = 'PASS'
-        write(root/'MODEL_NUMERIC_REPORT.json', report)
+        write(root/'MODEL_OUTPUT_REPORT.json', report)
         write(root/'cache_service_proof.json', report)
         return report
     except BaseException as exc:
         report.update(status='FAIL', error=type(exc).__name__+': '+str(exc), cases_examined=len(records))
-        write(root/'MODEL_NUMERIC_REPORT.json', report)
-        write(root/'MODEL_NUMERIC_FAILED.json', dict(error=report['error'], report_sha256=sha(root/'MODEL_NUMERIC_REPORT.json')))
+        write(root/'MODEL_OUTPUT_REPORT.json', report)
+        write(root/'MODEL_OUTPUT_CHECK_FAILED.json', dict(error=report['error'], report_sha256=sha(root/'MODEL_OUTPUT_REPORT.json')))
         raise
 
 

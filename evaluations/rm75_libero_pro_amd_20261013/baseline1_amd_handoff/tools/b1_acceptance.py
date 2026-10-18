@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import sys
 from handoff_common import limit_threads,read,write,run_worker,sha
-from b1_runtime_contract import configure_cpu_renderer,context,require_numeric,require_acceptance
+from b1_runtime_contract import configure_cpu_renderer,context,require_model_output_check,require_acceptance
 limit_threads()
 configure_cpu_renderer()
 p=argparse.ArgumentParser();p.add_argument('--run-root',required=True);p.add_argument('--stage',choices=('bindings','episodes','finalize'),required=True)
@@ -35,7 +35,7 @@ if args.stage=='bindings':
     write(root/'BINDING_PASS.json',{'status':'PASS','conditions':80,'model_requests':0,'receipts':receipts})
 elif args.stage=='episodes':
     assert read(root/'BINDING_PASS.json')['status']=='PASS'
-    require_numeric(root)
+    require_model_output_check(root)
     records=[]
     for case in read(root/'v6_validation_plan.json')['cases']:
         tid=case['task_index'];output=root/'runtime_validation'/f'task_{tid:03d}'

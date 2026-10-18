@@ -1,4 +1,4 @@
-"""Create a new AMD campaign, relocating inputs without changing policy budgets."""
+"""Create a fresh V8 placement campaign with explicit control semantics."""
 import argparse
 import ast
 import json
@@ -6,7 +6,8 @@ from pathlib import Path
 import shutil
 import sys
 from handoff_common import limit_threads,read,write,sha,freeze
-from b1_runtime_contract import CLOCK_MODES,control_protocol
+from b1_runtime_contract import CLOCK_MODES,DEFAULT_CONTROL_CLOCK,control_protocol
+from b1_place_geometry import patch_bridge,PLACE_REPAIR_VERSION
 limit_threads()
 
 def replace_function(text,name,body):
@@ -24,7 +25,7 @@ def offline_video(text):
     text=text[:begin]+'''        video_states=[]
         next_video_time=float(sim.d.time)
         if record_video:
-            metadata.update(video_mode='offline_actual_trajectory',trajectory_sampling_hz=25,inline_video_encoded=False,execution_revision=6)
+            metadata.update(video_mode='offline_actual_trajectory',trajectory_sampling_hz=25,inline_video_encoded=False)
             video_states.append((float(sim.d.time),sim.d.qpos.copy(),sim.d.qvel.copy(),sim.d.ctrl.copy()))
 '''+text[end:]
     begin=text.index('                    if renderer and float(sim.d.time)')
@@ -44,11 +45,9 @@ def offline_video(text):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--baseline',type=int,choices=(1,2),required=True)
     p.add_argument('--run-root',required=True);p.add_argument('--baseline1-root')
-    p.add_argument('--control-clock',choices=CLOCK_MODES,default='latency-v6')
-    p.add_argument('--acknowledge-new-control-protocol',action='store_true')
+    p.add_argument('--control-clock',choices=CLOCK_MODES,default=DEFAULT_CONTROL_CLOCK)
+    p.add_argument('--acknowledge-new-control-protocol',action='store_true',help='Deprecated compatibility flag; reviewed fixed clock is now the default')
     args=p.parse_args();package=Path(__file__).resolve().parents[1];root=Path(args.run_root).resolve()
-    if args.control_clock=='fixed-0.96' and not args.acknowledge_new_control_protocol:
-        raise RuntimeError('Fixed clock is a new protocol; pass --acknowledge-new-control-protocol only after owner review')
     if root.exists() and any(root.iterdir()):raise RuntimeError('Choose a new, empty run root; no overwrite or old score import')
     root.mkdir(parents=True,exist_ok=True)
     original=package/'original_runtime'
@@ -100,11 +99,14 @@ def main():
         write(root/'CONTROL_PROTOCOL.json',control_protocol(args.control_clock))
         shutil.copy2(package/'tools/b1_runtime_contract.py',root/'b1_runtime_contract.py')
         shutil.copy2(package/'tools/handoff_common.py',root/'handoff_common.py')
+        shutil.copy2(package/'tools/b1_place_geometry.py',root/'b1_place_geometry.py')
+        bridge_file=root/'source/libero_bridge.py'
+        bridge_file.write_text(patch_bridge(bridge_file.read_text()))
         for name in ('manifest.json','RUN_SCOPE_TWO_PERTURBATIONS.json','v6_validation_plan.json','phase_plan.json','numerical_repair_provenance.json','ik_kinematics_equivalence_proof.json'):
             if (original/name).exists():shutil.copy2(original/name,root/name)
         manifest=read(root/'manifest.json');manifest.update(common,model_service_pid=None,model_checkpoint=None,
             results_reuse=False,video_mode='offline_actual_trajectory',monitoring='server fault gates plus senior-owned monitor',
-            control_clock=args.control_clock,platform_revision='AMD_REPAIR_20261018',
+            control_clock=args.control_clock,platform_revision='AMD_PLACE_REPAIR_V8_20261018',placement_controller=PLACE_REPAIR_VERSION,cross_device_matching_required=False,
             comparison_group='RM75_AMD_'+args.control_clock,old_nvidia_scores_merge_allowed=False)
         write(root/'manifest.json',manifest)
         text=(root/'baseline1_v3_integrity.py').read_text()
@@ -125,6 +127,14 @@ def main():
         (root/'baseline1_v3_integrity.py').write_text(text)
         for name in ('rm75_pro_interface.py','v5_adapter_reference.py'):
             text=offline_video((root/name).read_text())
+            # All observation vectors already share this runtime origin. Record
+            # both frames so a relative TCP above 1m is not mistaken for world Z.
+            old='"tcp_xyz":(tcp-z).tolist(),"cube_xyz":(src-z).tolist(),'
+            assert text.count(old)==1
+            text=text.replace(old,'"coordinate_frame":"support_relative","support_origin_world_xyz_m":z.tolist(),"tcp_world_xyz_m":tcp.tolist(),"source_world_xyz_m":src.tolist(),"target_center_world_xyz_m":target.tolist(),'+old,1)
+            old='        # A target above the support plane requires a correspondingly safe carry height.\n        if result["intent"] in ("lift","carry"):\n            target[2]=max(target[2],sim.goal_point()[2]+.16)\n'
+            assert text.count(old)==1
+            text=text.replace(old,'        # The dependent motor request already saw this exact target.\n',1)
             if text.count('"MUJOCO_GL":"egl"')!=1:raise RuntimeError('Original renderer block changed')
             text=text.replace('"MUJOCO_GL":"egl"','"MUJOCO_GL":"osmesa"',1)
             text=text.replace('import os\n','import os\nfrom b1_runtime_contract import configure_cpu_renderer,validate_clock,control_frames,record_control\nconfigure_cpu_renderer()\n',1)
@@ -133,7 +143,7 @@ def main():
             text=text.replace(marker,marker+"    control_protocol=validate_clock(json.loads((Path(root)/'CONTROL_PROTOCOL.json').read_text()))\n",1)
             marker="        (output/'binding.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2))"
             assert text.count(marker)==1
-            text=text.replace(marker,"        metadata.update(control_clock=control_protocol['mode'],control_protocol=control_protocol,execution_revision=7 if control_protocol['new_protocol'] else 6,controller_duration='fixed_0.96_seconds' if control_protocol['new_protocol'] else 'actual_inference_time_plus_reused_HTTP_duration')\n"+marker,1)
+            text=text.replace(marker,"        metadata.update(control_clock=control_protocol['mode'],control_protocol=control_protocol,execution_revision=8 if control_protocol['new_protocol'] else 6,controller_duration='fixed_0.96_seconds' if control_protocol['new_protocol'] else 'actual_inference_time_plus_reused_HTTP_duration')\n"+marker,1)
             marker='                record={"step":step'
             assert text.count(marker)==1
             text=text.replace(marker,"                actuation_duration=.96 if control_protocol['mode']=='fixed-0.96' else dt\n"+marker,1)

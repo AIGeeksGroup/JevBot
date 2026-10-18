@@ -1,0 +1,49 @@
+{
+  "status": "LINUX_OFFLINE_SUBSET_PASS",
+  "checked_beijing": "2026-10-18T17:29:29.132967+08:00",
+  "root": "/root/autodl-tmp/b1_offline_repair_20261018_v8_final",
+  "subset_files": 307,
+  "archive_sha256": "9957d0e67e7ade24286c89d1b9ac4d3806ab6df74aaa768a14607dd32135edbb",
+  "stages": [
+    {
+      "stage": "repair_regressions",
+      "exit_code": 0,
+      "wall_seconds": 7.927935604006052
+    },
+    {
+      "stage": "numeric_comparison",
+      "exit_code": 0,
+      "wall_seconds": 1.667227353900671
+    },
+    {
+      "stage": "place_geometry",
+      "exit_code": 0,
+      "wall_seconds": 2.533371601253748
+    },
+    {
+      "stage": "prepare_default",
+      "exit_code": 0,
+      "wall_seconds": 0.898755207657814
+    },
+    {
+      "stage": "original_unit",
+      "exit_code": 0,
+      "wall_seconds": 1.9004734680056572
+    },
+    {
+      "stage": "reference_source",
+      "exit_code": 0,
+      "wall_seconds": 1.9847080670297146
+    },
+    {
+      "stage": "queue_faults",
+      "exit_code": 0,
+      "wall_seconds": 19.094170037657022
+    }
+  ],
+  "full_asset_package_verified": false,
+  "gpu_inference": false,
+  "robot_episodes": 0,
+  "paid_api_calls": 0,
+  "formal_started": false
+}

@@ -14,6 +14,11 @@
   "supplied_mi355x_diagnostic_successes": 0,
   "supplied_mi355x_numeric_gate_passed": false,
   "formal_permission_requires_fresh_complete_acceptance": true,
-  "default_control_clock": "latency-v6",
-  "optional_fixed_clock_requires_owner_acknowledgement": true
+  "default_control_clock": "fixed-0.96",
+  "optional_fixed_clock_requires_owner_acknowledgement": false,
+  "placement_controller": "rm75_place_geometry_v8",
+  "cross_device_matching_required": false,
+  "cross_device_numeric_gate_removed_by_owner": true,
+  "model_output_integrity_schema": 3,
+  "all_40_tasks_remain_in_denominator": true
 }

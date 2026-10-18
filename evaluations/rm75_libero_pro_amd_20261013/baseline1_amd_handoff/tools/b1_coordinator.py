@@ -24,8 +24,8 @@ lock=(root/'coordinator.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LO
 process=None;expected=None;lifecycle="STOPPED";failure=None
 def state(status,**detail):
     write(root/'run_status.json',{'status':status,'root':str(root),'updated_utc':datetime.now(timezone.utc).isoformat(),
-          'planned_episodes':4000,'execution_revision':7 if clock['new_protocol'] else 6,
-          'platform_revision':'AMD_REPAIR_20261018','control_clock':clock['mode'],'integrator':'implicitfast',
+          'planned_episodes':4000,'execution_revision':8 if clock['new_protocol'] else 6,
+          'platform_revision':'AMD_PLACE_REPAIR_V8_20261018','control_clock':clock['mode'],'integrator':'implicitfast',
           'active_phase':PHASES[0]['id'] if status=='RUNNING_PHASE_1' else None,**detail})
 def interrupt(signum,frame):raise KeyboardInterrupt('Owner stopped the handoff coordinator')
 signal.signal(signal.SIGTERM,interrupt)

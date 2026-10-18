@@ -3,14 +3,14 @@ import argparse
 from pathlib import Path
 import sys
 from handoff_common import limit_threads,read,write,sha
-from b1_runtime_contract import configure_cpu_renderer,require_numeric,context
+from b1_runtime_contract import configure_cpu_renderer,require_model_output_check,context
 limit_threads()
 configure_cpu_renderer()
 p=argparse.ArgumentParser();p.add_argument('--run-root',required=True);args=p.parse_args()
 root=Path(args.run_root).resolve();sys.path.insert(0,str(root))
 from baseline1_v3_integrity import verify_sources,verify_official_code,instrument_interface
 verify_sources(root);verify_official_code(root)
-require_numeric(root)
+require_model_output_check(root)
 import numpy as np
 import mujoco
 import rm75_pro_interface as interface

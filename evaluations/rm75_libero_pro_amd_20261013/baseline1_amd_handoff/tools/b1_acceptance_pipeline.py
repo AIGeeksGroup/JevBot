@@ -10,7 +10,7 @@ import time
 import uuid
 
 from handoff_common import limit_threads, read, write
-from b1_runtime_contract import CLOCK_MODES, configure_cpu_renderer
+from b1_runtime_contract import CLOCK_MODES,DEFAULT_CONTROL_CLOCK, configure_cpu_renderer
 
 
 def reserve_log_directory(root):
@@ -27,14 +27,12 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--run-root", required=True)
     p.add_argument("--identity-file", required=True)
-    p.add_argument("--control-clock", choices=CLOCK_MODES, default="latency-v6")
-    p.add_argument("--acknowledge-new-control-protocol", action="store_true")
+    p.add_argument("--control-clock", choices=CLOCK_MODES, default=DEFAULT_CONTROL_CLOCK)
+    p.add_argument("--acknowledge-new-control-protocol", action="store_true", help="Deprecated compatibility flag; fixed clock is now the reviewed default")
     args = p.parse_args()
     root = Path(args.run_root).resolve()
     if root.exists() and any(root.iterdir()):
         raise RuntimeError("Use a new empty run root; preserve every prior attempt")
-    if args.control_clock == "fixed-0.96" and not args.acknowledge_new_control_protocol:
-        raise RuntimeError("A fixed clock requires owner review and --acknowledge-new-control-protocol")
     package = Path(__file__).resolve().parents[1]
     logs = reserve_log_directory(root)
     prepare = [sys.executable, package / "tools/prepare_run.py", "--baseline", "1", "--run-root", root,
@@ -44,12 +42,13 @@ def main():
     command = lambda name, *extra: [sys.executable, package / "tools" / name, "--run-root", root, *extra]
     stages = [
         ("package", [sys.executable, package / "tools/verify_package.py"]),
+        ("placement_source", [sys.executable, package / "tools/test_place_geometry.py"]),
         ("prepare", prepare),
         ("attach", command("attach_model.py", "--identity-file", args.identity_file)),
         ("unit", [sys.executable, "-m", "unittest", "-v", "test_v6_runtime_fixes"]),
         ("source", [sys.executable, root / "test_v6_runtime_fixes.py", root / "v5_adapter_reference.py"]),
         ("queue_faults", [sys.executable, root / "test_baseline1_phase_fault_guard.py", root]),
-        ("golden", command("golden_model_check.py", "--package", package)),
+        ("model_interface", command("golden_model_check.py", "--package", package)),
         ("bindings", command("b1_acceptance.py", "--stage", "bindings")),
         ("episodes", command("b1_acceptance.py", "--stage", "episodes")),
         ("independent", command("audit_b1_acceptance.py")),

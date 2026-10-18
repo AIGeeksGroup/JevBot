@@ -23,10 +23,10 @@ def main():
             repeat=http_request(case['state'],case['questions'],120)
             write(out/f'case_{i:02d}_repeat.json',dict(input=case,response=repeat))
             rows.append(dict(case=i,first_sha256=sha(out/f'case_{i:02d}_first.json'),repeat_sha256=sha(out/f'case_{i:02d}_repeat.json')))
-        write(out/'COLLECTION.json',dict(status='DIAGNOSTIC_COLLECTION_COMPLETE_NOT_ACCEPTANCE',
+        write(out/'COLLECTION.json',dict(schema=1,status='DIAGNOSTIC_COLLECTION_COMPLETE_NOT_ACCEPTANCE',
               input_sha256=sha(inputs),health=health,cases=rows,http_requests=36,new_robot_episodes=0,
               formal_authorized=False))
-        print(json.dumps(dict(status='DIAGNOSTIC_COLLECTION_COMPLETE_NOT_ACCEPTANCE',output=str(out))))
+        print(json.dumps(dict(schema=1,status='DIAGNOSTIC_COLLECTION_COMPLETE_NOT_ACCEPTANCE',output=str(out))))
     except BaseException as exc:
         write(out/'COLLECTION_FAILED.json',dict(error=type(exc).__name__+': '+str(exc),completed_cases=len(rows),formal_authorized=False))
         raise

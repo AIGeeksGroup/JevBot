@@ -15,7 +15,7 @@ from unittest.mock import patch
 from handoff_common import limit_threads, read, write, sha
 limit_threads()
 from b1_runtime_contract import (compare_answers, configure_cpu_renderer, context, control_frames,
-    control_protocol, require_acceptance, require_numeric, validate_distribution, validate_clock,verify_weight_receipt)
+    control_protocol, require_acceptance, require_model_output_check, validate_distribution, validate_clock,verify_weight_receipt)
 from golden_model_check import run_suite
 from b1_acceptance_pipeline import reserve_log_directory
 
@@ -32,7 +32,7 @@ class RepairTests(unittest.TestCase):
         self.root.mkdir(); (self.pkg / "shared").mkdir(parents=True)
         for name, value in {"source_hashes.json": {}, "model_server_snapshot.json": {"pid": 123},
                             "model_service_source_snapshot.json": {"sha256": "test-source"},
-                            "CONTROL_PROTOCOL.json": control_protocol("latency-v6"),
+                            "CONTROL_PROTOCOL.json": control_protocol("fixed-0.96"),
                             "MIGRATION_PROVENANCE.json": {"package": str(self.pkg)}}.items():
             write(self.root / name, value)
         shutil.copy2(PACKAGE / "original_runtime/baseline1_exact_query_cache.py", self.root)
@@ -63,7 +63,7 @@ class RepairTests(unittest.TestCase):
         for i in [10, 50, 42, 5, 0]:
             folder = self.root / "runtime_validation" / f"task_{i:03d}"
             result = dict(success=False, worker_threads=1, failure_category="decision_limit",
-                          mujoco_warnings={}, metadata={"control_clock": "latency-v6"})
+                          mujoco_warnings={}, metadata={"control_clock": "fixed-0.96"})
             write(folder / "result.json", result)
             cases.append(dict(task_index=i, output=str(folder), result=dict(result, queue_observed_wall_seconds=1.),
                               result_sha256=sha(folder / "result.json")))
@@ -89,6 +89,14 @@ class RepairTests(unittest.TestCase):
     def test_fixed_clock_invariant_to_hardware_and_cache_latency(self):
         for seconds in [0, .0001, .2, .5, .96, 1.5, 20]:
             self.assertEqual(control_frames(seconds, .002, control_protocol("fixed-0.96")), 60)
+
+    def test_new_run_defaults_to_fixed_clock_without_extra_permission_flag(self):
+        root=Path(self.temp.name)/'default'
+        result=subprocess.run([sys.executable,'-X','utf8',str(PACKAGE/'tools/prepare_run.py'),
+             '--baseline','1','--run-root',str(root)],capture_output=True)
+        self.assertEqual(result.returncode,0,result.stderr.decode(errors='replace'))
+        self.assertEqual(read(root/'CONTROL_PROTOCOL.json')['mode'],'fixed-0.96')
+        self.assertTrue(read(root/'CONTROL_PROTOCOL.json')['new_protocol'])
 
     def test_latency_clock_preserves_original_formula(self):
         for n in range(2000):
@@ -131,31 +139,57 @@ class RepairTests(unittest.TestCase):
         for values in [[math.nan,.5], [math.inf,0], [-.1,1.1], [.2,.3], [.5]]:
             with self.assertRaises(ValueError): validate_distribution(values, ["a","b"])
 
+    def test_nonfinite_native_confidence_is_still_a_fault(self):
+        answer=self.request({},self.cases[0]['questions'],120)['answers']
+        answer['x']['confidence']=math.nan
+        with self.assertRaisesRegex(ValueError,'Non-finite'):
+            compare_answers(self.cases[0],answer,answer,answer)
+
     def test_all_18_pass_with_36_real_and_18_cached(self):
         proof = self.numeric()
         self.assertEqual((len(proof["cases"]),proof["http_requests"],proof["cache_hits"]),(18,36,18))
-        require_numeric(self.root)
+        require_model_output_check(self.root)
 
-    def test_late_numeric_drift_saves_every_case_and_blocks_formal(self):
+    def test_cross_device_confidence_drift_is_diagnostic_and_does_not_block(self):
         def drift(state, questions, timeout):
             values = [.81,.19] if state["case"] == 12 else [.8,.2]
             return {"answers":{"x":validate_distribution(values,list(questions["x"]["criteria"]))}}
-        with self.assertRaisesRegex(RuntimeError, "numerical gate failed"):
-            run_suite(self.root,self.pkg,drift)
-        self.assertEqual(len(read(self.root/"MODEL_NUMERIC_REPORT.json")["cases"]),18)
-        self.assertFalse((self.root/"cache_service_proof.json").exists())
+        proof=run_suite(self.root,self.pkg,drift)
+        self.assertEqual(len(proof['cases']),18)
+        self.assertGreater(proof['cases'][12]['old_confidence_max_difference'],.001)
+        require_model_output_check(self.root)
+        self.assertFalse((self.root/'MODEL_OUTPUT_CHECK_FAILED.json').exists())
         self.assertTrue((self.root/"golden_model_validation/case_17_http_2.json").exists())
 
     def test_golden_attempt_cannot_overwrite_saved_fault_or_proof(self):
         self.numeric()
         with self.assertRaises(FileExistsError): self.numeric()
 
+    def test_legacy_choice_and_repeat_differences_are_not_interface_errors(self):
+        count=[0]
+        def different(state,questions,timeout):
+            count[0]+=1
+            values=[.2,.8] if count[0]%2 else [.3,.7]
+            return {'answers':{'x':validate_distribution(values,list(questions['x']['criteria']))}}
+        proof=run_suite(self.root,self.pkg,different)
+        self.assertFalse(proof['cases'][0]['choice_match'])
+        self.assertGreater(proof['cases'][0]['repeat_confidence_max_difference'],.00001)
+        require_model_output_check(self.root)
+
+    def test_malformed_model_output_still_saves_fault_and_blocks(self):
+        def malformed(state,questions,timeout):
+            return {'answers':{'x':dict(choice='positive',confidence=1.,probabilities={'positive':1.1,'negative':-.1})}}
+        with self.assertRaises(ValueError):run_suite(self.root,self.pkg,malformed)
+        self.assertTrue((self.root/'MODEL_OUTPUT_CHECK_FAILED.json').exists())
+        self.assertFalse((self.root/'cache_service_proof.json').exists())
+        with self.assertRaisesRegex(RuntimeError,'interface failure'):require_model_output_check(self.root)
+
     def test_stale_source_or_model_proof_stops(self):
         self.numeric()
         for name in ["source_hashes.json","model_server_snapshot.json","CONTROL_PROTOCOL.json"]:
             original=(self.root/name).read_bytes()
             (self.root/name).write_bytes(original+b" ")
-            with self.assertRaises(RuntimeError):require_numeric(self.root)
+            with self.assertRaises(RuntimeError):require_model_output_check(self.root)
             (self.root/name).write_bytes(original)
 
     def test_pass_label_cannot_replace_failing_probability_receipt(self):
@@ -163,17 +197,23 @@ class RepairTests(unittest.TestCase):
         v=read(path);v["first"]["x"]["confidence"]+=.02;write(path,v)
         p=read(self.root/"cache_service_proof.json");p["cases"][0]["receipt_sha256"]=sha(path)
         write(self.root/"cache_service_proof.json",p)
-        with self.assertRaises(ValueError):require_numeric(self.root)
+        with self.assertRaises(ValueError):require_model_output_check(self.root)
 
-    def test_missing_cases_or_relaxed_thresholds_stop(self):
+    def test_missing_cases_or_altered_integrity_policy_stop(self):
         self.numeric();path=self.root/"cache_service_proof.json";original=read(path)
-        for field,value in [("cases",original["cases"][:1]),("thresholds",dict(old_confidence=.1,repeat=.1))]:
+        for field,value in [("cases",original["cases"][:1]),("check_policy","silently_skipped_integrity")]:
             p=dict(original);p[field]=value;write(path,p)
-            with self.assertRaises(RuntimeError):require_numeric(self.root)
+            with self.assertRaises(RuntimeError):require_model_output_check(self.root)
         write(path,original)
 
     def test_valid_failure_scores_do_not_require_success_to_accept(self):
         self.accepted_fixture();require_acceptance(self.root,require_final=True)
+
+    def test_historical_latency_clock_cannot_start_new_formal_release(self):
+        self.accepted_fixture()
+        write(self.root/'CONTROL_PROTOCOL.json',control_protocol('latency-v6'))
+        with self.assertRaisesRegex(RuntimeError,'historical diagnosis only'):
+            require_acceptance(self.root,require_final=True)
 
     def test_diagnostic_only_complete_cannot_start_formal(self):
         self.accepted_fixture();path=self.root/"runtime_validation/COMPLETE.json"

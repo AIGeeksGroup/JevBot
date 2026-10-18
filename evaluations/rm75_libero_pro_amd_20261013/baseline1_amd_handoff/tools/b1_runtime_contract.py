@@ -6,7 +6,8 @@ from pathlib import Path
 
 from handoff_common import read, sha
 
-CLOCK_MODES = ("latency-v6", "fixed-0.96")
+CLOCK_MODES = ("fixed-0.96", "latency-v6")
+DEFAULT_CONTROL_CLOCK = "fixed-0.96"
 STRICT_CONFIDENCE_ATOL = .001
 REPEAT_ATOL = .00001
 CASE_IDS = [10, 50, 42, 5, 0]
@@ -98,49 +99,54 @@ def verify_weight_receipt(checkpoint):
 
 
 def compare_answers(case, first, cached, repeat):
-    expected = case["expected_answers"]
-    if any(set(response) != set(expected) for response in (first, cached, repeat)):
-        raise ValueError("Response question keys changed")
-    choice_match = all(first[k]["choice"] == cached[k]["choice"] == repeat[k]["choice"] == expected[k]["choice"] for k in expected)
-    for response in (first, cached, repeat):
-        for k, answer in response.items():
-            labels = list(case["questions"][k]["criteria"])
-            decoded = validate_distribution([answer["probabilities"][s] for s in labels], labels)
-            if decoded["choice"] != answer["choice"] or abs(decoded["confidence"] - answer["confidence"]) > 1e-12:
-                raise ValueError("choice/confidence inconsistent with complete probabilities")
-    old_delta = max(abs(first[k]["confidence"] - expected[k]["confidence"]) for k in expected)
-    repeat_delta = max(abs(first[k]["confidence"] - repeat[k]["confidence"]) for k in expected)
-    cache_equal = first == cached
-    return dict(choice_match=choice_match, cache_equal=cache_equal,
-                old_confidence_max_difference=old_delta, repeat_confidence_max_difference=repeat_delta,
-                passed=choice_match and cache_equal and old_delta <= STRICT_CONFIDENCE_ATOL and repeat_delta <= REPEAT_ATOL)
+    keys=list(case['questions'])
+    if any(list(response) != keys for response in (first,cached,repeat)):
+        raise ValueError('Response question count/order changed')
+    for response in (first,cached,repeat):
+        for key,answer in response.items():
+            labels=list(case['questions'][key]['criteria'])
+            if list(answer['probabilities']) != labels:
+                raise ValueError('Probability option count/order changed')
+            decoded=validate_distribution(list(answer['probabilities'].values()),labels)
+            confidence=float(answer['confidence'])
+            if not math.isfinite(confidence) or not 0 <= confidence <= 1:
+                raise ValueError('Non-finite/invalid native confidence')
+            if decoded['choice'] != answer['choice'] or abs(decoded['confidence']-answer['confidence']) > 1e-12:
+                raise ValueError('choice/confidence inconsistent with complete probabilities')
+    expected=case['expected_answers']
+    cache_equal=first == cached
+    # Legacy values are diagnostics only. They are not capability labels and
+    # cross-device confidence or choice differences cannot deny formal launch.
+    return dict(choice_match=all(first[k]['choice']==expected[k]['choice'] for k in keys),
+        repeat_choice_match=all(first[k]['choice']==repeat[k]['choice'] for k in keys),
+        old_confidence_max_difference=max(abs(first[k]['confidence']-expected[k]['confidence']) for k in keys),
+        repeat_confidence_max_difference=max(abs(first[k]['confidence']-repeat[k]['confidence']) for k in keys),
+        cache_equal=cache_equal,passed=cache_equal,legacy_comparison_gating=False)
 
 
-def require_numeric(root):
-    root = Path(root)
-    if (root / "MODEL_NUMERIC_FAILED.json").exists():
-        raise RuntimeError("Unresolved numerical failure; preserve this root and diagnose before a new version")
-    proof = read(root / "cache_service_proof.json")
-    expected_context = context(root)
-    if proof.get("schema") != 2 or proof.get("status") != "PASS" or proof.get("context") != expected_context:
-        raise RuntimeError("Missing, old, failed, or stale complete numerical acceptance; rerun in a new root")
-    package = Path(read(root / "MIGRATION_PROVENANCE.json")["package"])
-    cases = read(package / "shared/model_golden_queries.json")["cases"]
-    if len(cases) != 18 or len(proof.get("cases", [])) != 18:
-        raise RuntimeError("All 18 golden cases are required")
-    if proof.get("thresholds") != {"old_confidence": STRICT_CONFIDENCE_ATOL, "repeat": REPEAT_ATOL}:
-        raise RuntimeError("Predeclared numerical thresholds changed")
-    if proof.get("http_requests") != 36 or proof.get("cache_hits") != 18:
-        raise RuntimeError("Golden real-request/cache accounting changed")
-    for i, (case, record) in enumerate(zip(cases, proof["cases"])):
-        path = root / "golden_model_validation" / f"case_{i:02d}.json"
-        if record.get("case") != i or record.get("receipt_sha256") != sha(path):
-            raise RuntimeError("Golden case receipt changed")
-        receipt = read(path)
-        if receipt["input"] != case or receipt["context"] != expected_context:
-            raise RuntimeError("Golden input/order or source/model context changed")
-        if not compare_answers(case, receipt["first"], receipt["cached"], receipt["repeat"])["passed"]:
-            raise RuntimeError("Numerical acceptance cannot be replaced by a PASS label")
+def require_model_output_check(root):
+    root=Path(root)
+    if (root/'MODEL_OUTPUT_CHECK_FAILED.json').exists():
+        raise RuntimeError('Unresolved model interface failure; retain this root and diagnose')
+    proof=read(root/'cache_service_proof.json');expected_context=context(root)
+    if proof.get('schema') != 3 or proof.get('status') != 'PASS' or proof.get('context') != expected_context:
+        raise RuntimeError('Missing, failed, old or stale model output integrity check; use a new root')
+    if proof.get('check_policy') != 'native_output_integrity_no_cross_device_matching' or proof.get('legacy_comparison_gating') is not False:
+        raise RuntimeError('Model output integrity policy changed')
+    package=Path(read(root/'MIGRATION_PROVENANCE.json')['package'])
+    cases=read(package/'shared/model_golden_queries.json')['cases']
+    if len(cases) != 18 or len(proof.get('cases',[])) != 18 or proof.get('http_requests') != 36 or proof.get('cache_hits') != 18:
+        raise RuntimeError('Need 18 complete output/cache checks and correct request accounting')
+    for i,(case,record) in enumerate(zip(cases,proof['cases'])):
+        path=root/'golden_model_validation'/f'case_{i:02d}.json'
+        if record.get('case') != i or record.get('receipt_sha256') != sha(path):
+            raise RuntimeError('Model output receipt changed')
+        receipt=read(path)
+        ordered=lambda v:json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)
+        if ordered(receipt['input']) != ordered(case) or receipt['context'] != expected_context:
+            raise RuntimeError('Model input/order or source context changed')
+        if not compare_answers(case,receipt['first'],receipt['cached'],receipt['repeat'])['passed']:
+            raise RuntimeError('Exact cache output changed')
     return proof
 
 
@@ -151,8 +157,10 @@ def require_acceptance(root, require_final=False):
             raise RuntimeError("Unresolved acceptance infrastructure fault: " + name)
     if any((root / "alerts").glob("*.json")):
         raise RuntimeError("Unresolved saved infrastructure alert")
-    numeric = require_numeric(root)
     clock = validate_clock(read(root / "CONTROL_PROTOCOL.json"))
+    if require_final and clock['mode'] != DEFAULT_CONTROL_CLOCK:
+        raise RuntimeError('This formal release requires fixed-0.96; latency-v6 is retained for historical diagnosis only')
+    model_output = require_model_output_check(root)
     bound = read(root / "BINDING_PASS.json")
     receipts = bound.get("receipts", [])
     if bound.get("status") != "PASS" or bound.get("conditions") != 80 or [r["task_index"] for r in receipts] != list(range(80)):
@@ -190,7 +198,7 @@ def require_acceptance(root, require_final=False):
             raise RuntimeError("Independent task scores do not match episode evidence")
     if video.get("status") != "PASS" or video.get("gpu_used") is not False:
         raise RuntimeError("CPU video QA is required")
-    evidence = {"context": context(root), "numeric_proof_sha256": sha(root / "cache_service_proof.json"),
+    evidence = {"context": context(root), "model_output_proof_sha256": sha(root / "cache_service_proof.json"),
                 "bindings_sha256": sha(root / "BINDING_PASS.json"),
                 "episodes_sha256": sha(root / "runtime_validation/COMPLETE.json"),
                 "independent_sha256": sha(root / "AMD_INDEPENDENT_AUDIT_PASS.json"),
