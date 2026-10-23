@@ -33,21 +33,18 @@ from rl_common import (counts7_of, forward_hidden_logits, load_rl_model,  # noqa
                        rows_for_obs, to_env_action)
 
 
-def greedy_or_random(model, batch, counts7, questions, rng, random_policy):
+def choose_actions(model, batch, counts7, rng, random_policy):
+    """返回**选项下标**（0..c-1），不是有符号 bin。
+
+    数据集里存的必须是与 scheme.reps 同构的下标（world_model.normalize_action 直接用它
+    索引 reps）。要喂给 env.step 时再经 to_env_action() 转成有符号 bin —— 这两者不能混。
+    """
     import torch
+    if random_policy:
+        return np.asarray([int(rng.integers(0, c)) for c in counts7], np.int64)
     with torch.no_grad():
         _h, logits = forward_hidden_logits(model, batch)
-    if random_policy:
-        acts = []
-        start = 0
-        for c in counts7:
-            acts.append(int(rng.integers(0, c)))
-            start += c
-        return np.asarray(acts, np.int64)
-    return to_env_action(
-        torch.stack([lg[:c].argmax() for lg, c in zip(logits, counts7)]).cpu().numpy(),
-        counts7,
-    )
+    return torch.stack([lg[:c].argmax() for lg, c in zip(logits, counts7)]).cpu().numpy()
 
 
 def main():
@@ -89,9 +86,9 @@ def main():
         for t in range(args.max_steps):
             batch = model.prepare(rows_for_obs(obs, questions))
             c7 = counts7_of(batch, 1)
-            a = greedy_or_random(model, batch, c7, questions, rng, args.random)
-            obs, r, done, info = env.step(to_env_action(a.reshape(1, -1), c7)[0]
-                                          if a.ndim == 2 else a)
+            a = choose_actions(model, batch, c7, rng, args.random)
+            # 存下标；喂给 env 时转成有符号 bin（env.step 要的是这个）
+            obs, r, done, info = env.step(to_env_action(a.reshape(1, -1), c7)[0])
             s2, _m2 = env.world_state()
             S.append(s); A.append(a); S2.append(s2)
             R.append(float(r)); D.append(bool(done)); SUCC.append(bool(info.get("success")))

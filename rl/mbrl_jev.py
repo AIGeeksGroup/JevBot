@@ -255,7 +255,7 @@ def _save(head, critic, n_bins, args, suffix=""):
 def evaluate(args):
     """在真实环境里跑 PolicyHead（贪心），报告成功率。用于确认 MBRL 没把策略训坏。"""
     from env_libero import LiberoRLEnv
-    from world_model import normalize_action  # noqa: F401  (仅用于对齐约定)
+    from rl_common import to_env_action
 
     scheme = json.loads(Path(args.scheme).read_text(encoding="utf-8"))
     n_bins = int(scheme["n_bins"])
@@ -283,7 +283,8 @@ def evaluate(args):
                 al, gl = head(torch.from_numpy(ws).float().to(dev).unsqueeze(0))
                 a = np.array([al[0, k].argmax().item() for k in range(6)]
                              + [gl[0].argmax().item()], dtype=np.int64)
-            _obs, _r, done, info = env.step(a)
+            # env.step 要的是有符号 bin（to_env_action 做下标 -> bin 的转换）
+            _obs, _r, done, info = env.step(to_env_action(a.reshape(1, -1), [n_bins] * 6 + [3])[0])
             if done:
                 break
         succ += int(bool(info.get("success")) if done else False)
