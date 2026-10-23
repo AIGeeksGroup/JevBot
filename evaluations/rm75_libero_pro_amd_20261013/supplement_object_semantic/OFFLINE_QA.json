@@ -1,0 +1,62 @@
+{
+  "status": "ADDITIVE_SUPPLEMENT_OFFLINE_CHECKS_PASS",
+  "base_commit": "2c110f62a38e69cd83b77e01cf4fb900069595a8",
+  "new_scope": [
+    "object",
+    "semantic"
+  ],
+  "conditions": 80,
+  "official_initial_states_checked": 4000,
+  "supplement_regressions_passed": 24,
+  "baseline1_regressions_passed": 6,
+  "baseline1_actuator_physics_ast_check": "PASS",
+  "baseline2_protocol_tests_passed": 16,
+  "baseline3_policy_tests_passed": 11,
+  "baseline3_guard_tests_passed": 28,
+  "baseline3_linux_only_guard_tests_skipped": 1,
+  "baseline4_offline_tests_passed": 25,
+  "unchanged_core_modules_checked": {
+    "1": [
+      "rm75_pro_interface.py",
+      "v5_adapter_reference.py"
+    ],
+    "2": [
+      "jev_policy.py",
+      "cloud_client.py",
+      "rm75_adapter.py",
+      "rm75_binding.py"
+    ],
+    "3": [
+      "policy.py",
+      "controller.py",
+      "pose_solver.py",
+      "rendering.py",
+      "client_contract.py"
+    ],
+    "4": [
+      "policy.py",
+      "controller.py",
+      "pose_solver.py",
+      "rendering.py",
+      "local_client.py"
+    ]
+  },
+  "synthetic_runtime_preparation_passed": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "python_ast_files": 8,
+  "document_shell_blocks": 26,
+  "document_links_checked": true,
+  "shell_check": "Git Bash bash -n only, not AMD runtime acceptance",
+  "official_raw_files": 160,
+  "converted_numpy_files": 80,
+  "models_loaded": false,
+  "paid_api_calls": 0,
+  "real_benchmark_episodes": 0,
+  "target_amd_runtime_tested": false,
+  "formal_campaigns_started": false,
+  "limits": "Synthetic predecessor-completion fixtures test preparation only; production has no completion bypass. No real new-scene binding/GPU/pilot/4000-episode claim. Target operator must complete the documented checks."
+}

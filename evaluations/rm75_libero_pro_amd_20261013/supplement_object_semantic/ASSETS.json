@@ -1,0 +1,2814 @@
+{
+  "dataset": "zhouxueyang/LIBERO-Pro",
+  "revision": "c86fc3b8293185a6f373677018ff3e37f8391602",
+  "dimensions": [
+    "object",
+    "semantic"
+  ],
+  "conditions": 80,
+  "planned_episodes": 4000,
+  "per_condition": 50,
+  "conversion": "First50 original rows; dtype/order preserved; no simulator-generated or repeated states; NumPy allow_pickle=False",
+  "tasks": [
+    {
+      "task_index": 0,
+      "base_task_index": 0,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "bddl": "inputs/000.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "e3a4d017f66cc196b21d81d3b8e80ec933e3af6c",
+        "size": 3063,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/000.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ba3a3ecf1d54fd5c8ecb1253fdea6d155cfe065a",
+        "size": 4883,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/000.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "2e093e1d98f3db11a0f75682efd599f065dc7d8faefe42a4fe28b7e1e4bc27b9",
+      "init_original_sha256": "cd937390b1d5afa346ef73a1e6cda0806775d2842304941e71a8bc9419273292",
+      "init_npy_sha256": "1e0cc288caffcc17f7edc891a479da715eb85600807a8cf1df1c09cb55ae361d",
+      "init_sha256": "cd937390b1d5afa346ef73a1e6cda0806775d2842304941e71a8bc9419273292"
+    },
+    {
+      "task_index": 1,
+      "base_task_index": 1,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "bddl": "inputs/001.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "6fa068380cc38ebe1bb02f3342c9020022621a07",
+        "size": 3029,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/001.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "dc14b58395bd1ba5aa790e5bd22355e85ad5724f",
+        "size": 4533,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/001.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "26878c290735e9ae0539b212c41144e9c8708ead7f06538f08c4abcdbe33f9f4",
+      "init_original_sha256": "6bb7b35433d17a39829830dc84dec6b7de5f9603a06ead7a435580fb44860827",
+      "init_npy_sha256": "77508aadc5461a4078b423f7f860beb6cd6c1c248cdc198ce130340396c941b9",
+      "init_sha256": "6bb7b35433d17a39829830dc84dec6b7de5f9603a06ead7a435580fb44860827"
+    },
+    {
+      "task_index": 2,
+      "base_task_index": 2,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "bddl": "inputs/002.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "3634bb858da3fbb913e27723c19d27ae229659dc",
+        "size": 3080,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/002.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "1c2c935fba50d7cb0777f860973f201dc30042ad",
+        "size": 5302,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/002.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "ea6ada049993b48aa6b18f6c646a19c85a4483d253183168a5284eb7334a7163",
+      "init_original_sha256": "1b1164a08a64d66b9e716f45b84ea31423cd7cab430be5f8073b92616109999f",
+      "init_npy_sha256": "7bdff717d9d05ae9e1a75b8a97ca3207860f0f7c14110b8870689082d9b4e6d0",
+      "init_sha256": "1b1164a08a64d66b9e716f45b84ea31423cd7cab430be5f8073b92616109999f"
+    },
+    {
+      "task_index": 3,
+      "base_task_index": 3,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "bddl": "inputs/003.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "7bde32bdd93a19e33f2b8f78af3619df6b19079d",
+        "size": 3027,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/003.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "aaeffd6be8330d184d76b0d62d39edf63fab6521",
+        "size": 4905,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/003.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "2593f7f1d2d1306fe6db7b57633647a7d70cf9cd77ed05c5b1fb155514261c57",
+      "init_original_sha256": "652c68fd8d4b01d8360a47bbc15c245e3ef4cc6e4e197adb1e720d719baab8d1",
+      "init_npy_sha256": "d2434287c5903527d5a78d46b4ef7b38fcf0c544eb2154ea17d5b7d98826423c",
+      "init_sha256": "652c68fd8d4b01d8360a47bbc15c245e3ef4cc6e4e197adb1e720d719baab8d1"
+    },
+    {
+      "task_index": 4,
+      "base_task_index": 4,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "bddl": "inputs/004.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "b638e2455a38a6cb983ec0f81a1c165f4b171927",
+        "size": 3039,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/004.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "77eb3c46bf08929991221fcef16a7863ee4ec1da",
+        "size": 4855,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/004.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "0b80ac89a2a51c5f1f31bd399ff66927ee7454572ba3b93bcd52c5b4d243aa0a",
+      "init_original_sha256": "c4aa415e7e447f2758ed35aeb0fce16f14a00aa29a63ba743be7b5a46c43bb40",
+      "init_npy_sha256": "3caa57b99c7ba08a9cf48674775521ef741e1a08d753cad24577b9f854d896b0",
+      "init_sha256": "c4aa415e7e447f2758ed35aeb0fce16f14a00aa29a63ba743be7b5a46c43bb40"
+    },
+    {
+      "task_index": 5,
+      "base_task_index": 5,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "bddl": "inputs/005.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "993cab6f02b5d738522580864d8615be89188874",
+        "size": 3032,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/005.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "88191ced668bc52839a4d5b0833c476305b89fe9",
+        "size": 4892,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/005.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "f7e7fcc955ade91b6ad9cb859c573b42bda3cd8447f1e6b73b274a5bd06d4373",
+      "init_original_sha256": "bde592a941a9eee784be0261f893054102466ab085d85c3ee9d0368a3df954ad",
+      "init_npy_sha256": "278cd82033ff6acfb572e60144d22e2b86880d528c7d9ce1a92a6bfefe1a4ac5",
+      "init_sha256": "bde592a941a9eee784be0261f893054102466ab085d85c3ee9d0368a3df954ad"
+    },
+    {
+      "task_index": 6,
+      "base_task_index": 6,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "bddl": "inputs/006.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "9e06b0b1834cb1ea4f4c753f0d082cd623429316",
+        "size": 3003,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/006.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "e4d0d43fc96da16cc72709b402871bb8ebe87ec9",
+        "size": 4298,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/006.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "0952a8ef0225280585b3ebfeada272d430287fd538e458963a5e4aaefb01694b",
+      "init_original_sha256": "0b7157ad5150047d1ec0735d9ad76832c809a7e5c765185853f244f2257291cc",
+      "init_npy_sha256": "5aff4e037aed1523bd8775a46bbb7291aeb43b3ad548997867a2ef22748af1d8",
+      "init_sha256": "0b7157ad5150047d1ec0735d9ad76832c809a7e5c765185853f244f2257291cc"
+    },
+    {
+      "task_index": 7,
+      "base_task_index": 7,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "bddl": "inputs/007.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "582a6c37a7f9f23b867cf40f572bf479bc240870",
+        "size": 3004,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/007.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "e374aba6a8fb1c3d457d862884a3928fafe1bf74",
+        "size": 3619,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/007.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "da60258c02cea24f380d44c3fad1fa7f1fbc62cf190acad6fdd71ae84c7a493f",
+      "init_original_sha256": "4e19607f2aa96eb2d668ad396f95867487da2156edece110ad83887f00c65445",
+      "init_npy_sha256": "4298ac3ced5605eba7b15c78ba3f4a6e0e2216ce835ee81002ffd15ca0e9871c",
+      "init_sha256": "4e19607f2aa96eb2d668ad396f95867487da2156edece110ad83887f00c65445"
+    },
+    {
+      "task_index": 8,
+      "base_task_index": 8,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "bddl": "inputs/008.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "c2b71ab5e3c01cee1ec87fdc650fe5bfbc1eda83",
+        "size": 3012,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/008.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ea0d2c7466977463f2f564dcdfd5d324ea2d9c58",
+        "size": 4898,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/008.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "1c2cbb90e479410650245b37e8e343a3283404fa0261f92e33fd3e2b4ce9fe39",
+      "init_original_sha256": "15409daf9366f8e80984697af48000e4b9a7aab72ee4cc172a6fee4e1e2a591b",
+      "init_npy_sha256": "eb49c5d56d447c6a3bded2e53bdf3dfa63b2744cffb4840b49e44c8ad18630c0",
+      "init_sha256": "15409daf9366f8e80984697af48000e4b9a7aab72ee4cc172a6fee4e1e2a591b"
+    },
+    {
+      "task_index": 9,
+      "base_task_index": 9,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_object",
+      "name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "bddl": "inputs/009.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "18d5b862d0f7b946f49a018c60e9740285f68732",
+        "size": 3021,
+        "path": "bddl_files/libero_spatial_object/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/009.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "e8fade354f38caaff0114db9c85cdb931c3f0707",
+        "size": 4905,
+        "path": "init_files/libero_spatial_object/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/009.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "1ece475766791a06f38fe2bb5053645e0e8d887aa7da017ddcd2d1c303eee206",
+      "init_original_sha256": "4ae32108872d1d685d66f1b6abd9babfe5645c487f71d64d9475dd075e4fcd09",
+      "init_npy_sha256": "e0faa536a2d2c27e47e097283c364bbfc3472004ba2c158341f90fd6385159b8",
+      "init_sha256": "4ae32108872d1d685d66f1b6abd9babfe5645c487f71d64d9475dd075e4fcd09"
+    },
+    {
+      "task_index": 10,
+      "base_task_index": 10,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "bddl": "inputs/010.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "74a3a9f08a857595f569387e267a1af5fcef8a70",
+        "size": 2182,
+        "path": "bddl_files/libero_object_object/pick_up_the_alphabet_soup_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/010.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "85343065cd8888f7caf7e61ae4f0c37093dcc44a",
+        "size": 4955,
+        "path": "init_files/libero_object_object/pick_up_the_alphabet_soup_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/010.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "ccc885a5817f50925669b902de89a891a7cbca193bf4a54e4dde00f6e974ef31",
+      "init_original_sha256": "9145aac8410721db67e83d4b6413c8db980fd3145b7f61831cbc99b0ff58788b",
+      "init_npy_sha256": "c42b1b2ece6d0ede1e7c13867896d7c41ac69d96b67f864b1d5ea7280f2459b5",
+      "init_sha256": "9145aac8410721db67e83d4b6413c8db980fd3145b7f61831cbc99b0ff58788b"
+    },
+    {
+      "task_index": 11,
+      "base_task_index": 11,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "bddl": "inputs/011.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "e7e57944dedb881bc11af6010c0bdf993369d9eb",
+        "size": 2198,
+        "path": "bddl_files/libero_object_object/pick_up_the_bbq_sauce_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/011.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "bad5520d4c8e4ed354b075528e52d1d80de4fd4f",
+        "size": 3398,
+        "path": "init_files/libero_object_object/pick_up_the_bbq_sauce_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/011.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "0639b15ed7abb04d59f163807688949d86ac976bd581cc77f9b24aebb4c71eb7",
+      "init_original_sha256": "650b107074818bcd4a3eaf45b90b6fe8f30a9eacf2d1638e85fd538e4d507851",
+      "init_npy_sha256": "7cd0019a7d58a0b5dc7265fa2f09ad5925bfd6c4108c775093c388609a81f4bc",
+      "init_sha256": "650b107074818bcd4a3eaf45b90b6fe8f30a9eacf2d1638e85fd538e4d507851"
+    },
+    {
+      "task_index": 12,
+      "base_task_index": 12,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "bddl": "inputs/012.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "b4e10d1014700bf240ce404f5ea59b3d2dfb16f5",
+        "size": 2162,
+        "path": "bddl_files/libero_object_object/pick_up_the_butter_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/012.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "4cdf00922d3309974eda2bd5ea3a4151c6ea9751",
+        "size": 3400,
+        "path": "init_files/libero_object_object/pick_up_the_butter_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/012.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "beb0387f33b72d6e6f33d14f26665eeef4267b39f6329b6ecb33b91810173c2f",
+      "init_original_sha256": "bd672d1d9addf7e113d51ff5d96c84ccad326aef9b38d788e827cb709bde9a28",
+      "init_npy_sha256": "6d30597d8bd8b5fad5cb63126441045b5d4c3281de9fe525c7069eb55495a5f8",
+      "init_sha256": "bd672d1d9addf7e113d51ff5d96c84ccad326aef9b38d788e827cb709bde9a28"
+    },
+    {
+      "task_index": 13,
+      "base_task_index": 13,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "bddl": "inputs/013.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "b5d987ba582b5007e4f0ca0e0e24cd5f1a389d3e",
+        "size": 2222,
+        "path": "bddl_files/libero_object_object/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/013.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "089fcf504a7917d4b22ffeff1802a20a8706e11e",
+        "size": 2600,
+        "path": "init_files/libero_object_object/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/013.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "ced3aba8233baee3d691a9898ad69eef94b0e9ebc6e166762cda1c815511d5eb",
+      "init_original_sha256": "510e205e0e3dc19dcea31ba38ab67975a2449712567186c0f668c102e3610c28",
+      "init_npy_sha256": "24d868e13c375a03fc5e16f948b750be4ee8fade2f3c257baa69843035b9deef",
+      "init_sha256": "510e205e0e3dc19dcea31ba38ab67975a2449712567186c0f668c102e3610c28"
+    },
+    {
+      "task_index": 14,
+      "base_task_index": 14,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "bddl": "inputs/014.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "0276686954896d8b97a89578dae9937d11bf90f9",
+        "size": 2158,
+        "path": "bddl_files/libero_object_object/pick_up_the_cream_cheese_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/014.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "00e398faadd16e98082cced897431e7d98cbe7cf",
+        "size": 4195,
+        "path": "init_files/libero_object_object/pick_up_the_cream_cheese_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/014.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "2bdd42a7e444d5d02723901b7e11c2ee1a2964b5a4ba972b495d79fce7a0c4a5",
+      "init_original_sha256": "0c127f132eb2d4877b01daad923f00df8917c77f0a5a58cb6434cc5e62a553bd",
+      "init_npy_sha256": "3d059f03a294e974a8fd7a6b731a409481c1e7da2a38c83fce94b1e2460100f0",
+      "init_sha256": "0c127f132eb2d4877b01daad923f00df8917c77f0a5a58cb6434cc5e62a553bd"
+    },
+    {
+      "task_index": 15,
+      "base_task_index": 15,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "bddl": "inputs/015.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "ba344d0d6940b9a80b3c2c5322ae6ef5cf59db2d",
+        "size": 2148,
+        "path": "bddl_files/libero_object_object/pick_up_the_ketchup_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/015.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "648a9ea6539c7250ee4e81b42c3b6dc2267c6bcc",
+        "size": 4163,
+        "path": "init_files/libero_object_object/pick_up_the_ketchup_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/015.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "a131f09aa2447b3f3caaceedac14fa07e32074e9e4b570e0ac5c905a1f930958",
+      "init_original_sha256": "62bfe2024756202e43116726f22b22c22b0bc399ac71b22b7498020e0297f1b4",
+      "init_npy_sha256": "ced0bc4f490366337d98039f1e9f31d23d4bd3bf6f1a1a379d553549070033bb",
+      "init_sha256": "62bfe2024756202e43116726f22b22c22b0bc399ac71b22b7498020e0297f1b4"
+    },
+    {
+      "task_index": 16,
+      "base_task_index": 16,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "bddl": "inputs/016.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "b95e6a730a8323d98944964c5fbb989b405d5a7b",
+        "size": 2161,
+        "path": "bddl_files/libero_object_object/pick_up_the_milk_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/016.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "c0605691c6b5f6b223678980ad2351401b59a6d4",
+        "size": 4151,
+        "path": "init_files/libero_object_object/pick_up_the_milk_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/016.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "9e77b95d4488d21dd262622c98f3e2e17c27f2adf6f15f501c2538f8499d0c40",
+      "init_original_sha256": "e8aaa6c48948a2ba3bf51076e59815c1917160c3bafc64984224b1303d29bf59",
+      "init_npy_sha256": "e3f938ad29ea312b965b9b697eb832ac8dccbd46936fcdf40d28ae1cf48ee206",
+      "init_sha256": "e8aaa6c48948a2ba3bf51076e59815c1917160c3bafc64984224b1303d29bf59"
+    },
+    {
+      "task_index": 17,
+      "base_task_index": 17,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "bddl": "inputs/017.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "3410cbf70ded111572f0e902ebd68737a56d896b",
+        "size": 2156,
+        "path": "bddl_files/libero_object_object/pick_up_the_orange_juice_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/017.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "441d22f89a3ea508353ed4b6562c4dc98ea8a161",
+        "size": 3346,
+        "path": "init_files/libero_object_object/pick_up_the_orange_juice_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/017.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "a13e18795ce27b8a8418345750d026ef1b5de7eb86d531eac5e9db8c6f2ab91b",
+      "init_original_sha256": "76ad7f9a7cce1fbe452fbac265dbb024ca94ca0778d1eb06655058e11f4cc9fa",
+      "init_npy_sha256": "3e032b9446bcef3f40ac05d19fc955f38881b65ba8d85d22b0515a0e99395a3c",
+      "init_sha256": "76ad7f9a7cce1fbe452fbac265dbb024ca94ca0778d1eb06655058e11f4cc9fa"
+    },
+    {
+      "task_index": 18,
+      "base_task_index": 18,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "bddl": "inputs/018.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "64968fadd8bd4c16da7b20372d89edb8db9adef1",
+        "size": 2173,
+        "path": "bddl_files/libero_object_object/pick_up_the_salad_dressing_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/018.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "8ebb77ebf99de90ebe57a96de11897ef93129cf5",
+        "size": 3388,
+        "path": "init_files/libero_object_object/pick_up_the_salad_dressing_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/018.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "55b68a1a543e665004181bdc379c7990c42abbdd78d670f82fff1c8f86946c48",
+      "init_original_sha256": "4918ad2d123d007b3aa50a73da7780249c90dd31455f89fad0580551f869488f",
+      "init_npy_sha256": "0c4b05cebb9b03f20ce999daff72af045afca3f0ed8045eb82bcf50e52a10717",
+      "init_sha256": "4918ad2d123d007b3aa50a73da7780249c90dd31455f89fad0580551f869488f"
+    },
+    {
+      "task_index": 19,
+      "base_task_index": 19,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_object",
+      "suite": "libero_object_object",
+      "name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "bddl": "inputs/019.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "c419b07c243d0fd245dfe8479bc3fec20b5d443c",
+        "size": 2176,
+        "path": "bddl_files/libero_object_object/pick_up_the_tomato_sauce_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/019.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "52c621b0637add866cd279122eb598d62b203a7e",
+        "size": 4112,
+        "path": "init_files/libero_object_object/pick_up_the_tomato_sauce_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/019.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "1be00c60b1519d4af13fe1bad53681b76de0b2e87a783699d1ae378a60b07b67",
+      "init_original_sha256": "0165da9cd8a2454e4e7c99a5e8f25d51cc7bf3674ad7d9ed4f10c256d0884a30",
+      "init_npy_sha256": "e901818e640ca13e95d63ea052a7fe2d8a54239d58804a012292ad9a27b1e4bb",
+      "init_sha256": "0165da9cd8a2454e4e7c99a5e8f25d51cc7bf3674ad7d9ed4f10c256d0884a30"
+    },
+    {
+      "task_index": 20,
+      "base_task_index": 20,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "open_the_middle_drawer_of_the_cabinet",
+      "bddl": "inputs/020.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "2f57858136ad6c38fe96d2ff905016622909f4bb",
+        "size": 2943,
+        "path": "bddl_files/libero_goal_object/open_the_middle_drawer_of_the_cabinet.bddl"
+      },
+      "init_original": "inputs/020.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "39a804b2ca89c0cf51977fc4348f134287d288bc",
+        "size": 4120,
+        "path": "init_files/libero_goal_object/open_the_middle_drawer_of_the_cabinet.pruned_init"
+      },
+      "init_npy": "inputs/020.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "2ba1c3abe63f78095dd0ebce54808e29ec560fa069b2f0924a5c8ea93cf21e35",
+      "init_original_sha256": "73f94bb57f8625939e3459f575a46fc84b7babe8cc638b4b281a8ef4d789c11d",
+      "init_npy_sha256": "582162f663a13fcd17665c253ff05e9e33d2818e43ca9dd0d75807e8571d2e82",
+      "init_sha256": "73f94bb57f8625939e3459f575a46fc84b7babe8cc638b4b281a8ef4d789c11d"
+    },
+    {
+      "task_index": 21,
+      "base_task_index": 21,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "bddl": "inputs/021.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "d3a9d05045f8e7d8d479e2f5656bab289d99ea5c",
+        "size": 3047,
+        "path": "bddl_files/libero_goal_object/open_the_top_drawer_and_put_the_bowl_inside.bddl"
+      },
+      "init_original": "inputs/021.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "5ee179867f79ea41b6636384bff1b502c4335441",
+        "size": 4130,
+        "path": "init_files/libero_goal_object/open_the_top_drawer_and_put_the_bowl_inside.pruned_init"
+      },
+      "init_npy": "inputs/021.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "7a95a6d6ab0ec39424f03a1743979e143f43ce251993bc8cccf68ec4bccf4324",
+      "init_original_sha256": "8febc8d40dec9bd26cb072370cd16ea41ef66a6b8125aaafc335cc2ff8007192",
+      "init_npy_sha256": "0c7c333623455c03fa69f1f14e28aba9778ae86d01477ac31672e472a8925828",
+      "init_sha256": "8febc8d40dec9bd26cb072370cd16ea41ef66a6b8125aaafc335cc2ff8007192"
+    },
+    {
+      "task_index": 22,
+      "base_task_index": 22,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "push_the_plate_to_the_front_of_the_stove",
+      "bddl": "inputs/022.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "1a4d32bc26cc96c37a15e05e2c8ffb5c51ca0a68",
+        "size": 3013,
+        "path": "bddl_files/libero_goal_object/push_the_plate_to_the_front_of_the_stove.bddl"
+      },
+      "init_original": "inputs/022.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "e52b8a8fd8385cfbd76ce4a50f7d3e2908fa339a",
+        "size": 4125,
+        "path": "init_files/libero_goal_object/push_the_plate_to_the_front_of_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/022.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "05a04afe0e756395b4968ee3eec0a9715ec240959086eb8c874aeb62db227ec0",
+      "init_original_sha256": "b15f1d48659f7ecf74ddc6be499a9238f10e5a93e33664adcae215ba028a573f",
+      "init_npy_sha256": "a684c2b8a261a06c3f0c8ffe654adcc3c7d7d3407288e19ab875f6ebdf7fae38",
+      "init_sha256": "b15f1d48659f7ecf74ddc6be499a9238f10e5a93e33664adcae215ba028a573f"
+    },
+    {
+      "task_index": 23,
+      "base_task_index": 23,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "put_the_bowl_on_the_plate",
+      "bddl": "inputs/023.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "0ec18770d2ea97c78655be7ed85936c68ae8c606",
+        "size": 3025,
+        "path": "bddl_files/libero_goal_object/put_the_bowl_on_the_plate.bddl"
+      },
+      "init_original": "inputs/023.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "11de070eb434d5a1097b277f59dc55853627a832",
+        "size": 4120,
+        "path": "init_files/libero_goal_object/put_the_bowl_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/023.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "69af3a8a44a5e2848894a13db9ecc0fb8b87ac8149fc6c18e1e0623bb7d8a5ce",
+      "init_original_sha256": "91bd3f2bfe19865bc532e62073231b3fe0e5ad7a268d3b72fc87f273c2216e93",
+      "init_npy_sha256": "b39cb3c982be287ef4ed9d0ee85effea73794c5cdb61f81f003da87ad806a231",
+      "init_sha256": "91bd3f2bfe19865bc532e62073231b3fe0e5ad7a268d3b72fc87f273c2216e93"
+    },
+    {
+      "task_index": 24,
+      "base_task_index": 24,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "put_the_bowl_on_the_stove",
+      "bddl": "inputs/024.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "ec5e6cd245605df1945ff331df23ff3acd65435c",
+        "size": 3022,
+        "path": "bddl_files/libero_goal_object/put_the_bowl_on_the_stove.bddl"
+      },
+      "init_original": "inputs/024.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "701e70f993e917307042ef9dcff4f343bae2236e",
+        "size": 4118,
+        "path": "init_files/libero_goal_object/put_the_bowl_on_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/024.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "c243a0de8e72c5e17a4b87528468504d828af1504d4e828d5f2ee437b5153b60",
+      "init_original_sha256": "907642a69eff5454ff1ccc9d20c4c6ff9c2963634545ae36c9598eea0bc25f5f",
+      "init_npy_sha256": "ea5d70d6c2abe2525f23058efda4d9d295a390a37f69acb37fdcc66a1fd380d0",
+      "init_sha256": "907642a69eff5454ff1ccc9d20c4c6ff9c2963634545ae36c9598eea0bc25f5f"
+    },
+    {
+      "task_index": 25,
+      "base_task_index": 25,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "put_the_bowl_on_top_of_the_cabinet",
+      "bddl": "inputs/025.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "37d1cd91d044a71fdf02ff10593511c0b4f71012",
+        "size": 3024,
+        "path": "bddl_files/libero_goal_object/put_the_bowl_on_top_of_the_cabinet.bddl"
+      },
+      "init_original": "inputs/025.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ee8b6130bf5acfca885ef94c94ba4fda9ab8b625",
+        "size": 4126,
+        "path": "init_files/libero_goal_object/put_the_bowl_on_top_of_the_cabinet.pruned_init"
+      },
+      "init_npy": "inputs/025.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "0697f80cec01abdf5695f146f3e40cd576415d014f49632cfb5339056e9e4a53",
+      "init_original_sha256": "3b2934662f1cce7aa84b1a94689d58029a3613f9ee9b3f302c17ec486aeafe1e",
+      "init_npy_sha256": "9f5c4b33e5d17d68b09b77c87e932346801e18fb89542e61a8e03125deadbc5e",
+      "init_sha256": "3b2934662f1cce7aa84b1a94689d58029a3613f9ee9b3f302c17ec486aeafe1e"
+    },
+    {
+      "task_index": 26,
+      "base_task_index": 26,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "put_the_cream_cheese_in_the_bowl",
+      "bddl": "inputs/026.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "85b183c61cd762bbc88b2033b8bd2c7c53bbae1a",
+        "size": 3025,
+        "path": "bddl_files/libero_goal_object/put_the_cream_cheese_in_the_bowl.bddl"
+      },
+      "init_original": "inputs/026.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ee19a893b12b0f91b501129441c13b61d89986c0",
+        "size": 4128,
+        "path": "init_files/libero_goal_object/put_the_cream_cheese_in_the_bowl.pruned_init"
+      },
+      "init_npy": "inputs/026.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "f7fb5c20c12bdce1fa989a2c863daa7732180d714bdb78453f2074629ae43688",
+      "init_original_sha256": "2bf294b1ebb56766c440441139c49292bede8587793cadcb93f6a418cd3d7c10",
+      "init_npy_sha256": "f4928bf50b7885eb426ef9581b0fdff8355a9d8581f8bdbf596b8ba6e3cc51af",
+      "init_sha256": "2bf294b1ebb56766c440441139c49292bede8587793cadcb93f6a418cd3d7c10"
+    },
+    {
+      "task_index": 27,
+      "base_task_index": 27,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "put_the_wine_bottle_on_the_rack",
+      "bddl": "inputs/027.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "36571a8603a9203ed1528eeea8459e6712c61848",
+        "size": 2968,
+        "path": "bddl_files/libero_goal_object/put_the_wine_bottle_on_the_rack.bddl"
+      },
+      "init_original": "inputs/027.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "13d72a90d1d2ddd06631c542bfdc69c1e4a38521",
+        "size": 4118,
+        "path": "init_files/libero_goal_object/put_the_wine_bottle_on_the_rack.pruned_init"
+      },
+      "init_npy": "inputs/027.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "4cf8e44712a7a269200114ef61176e4b8a1b21d1531b09abaf2478f0b8fe0769",
+      "init_original_sha256": "45f7e4e88cef72525904bb8f8ac57fa4fa51d277f2a7b9718beee0f6b657e9f0",
+      "init_npy_sha256": "5f2c00e361f566bf8fa667cc37e71e3021fe47107c0d300b969c40915695b480",
+      "init_sha256": "45f7e4e88cef72525904bb8f8ac57fa4fa51d277f2a7b9718beee0f6b657e9f0"
+    },
+    {
+      "task_index": 28,
+      "base_task_index": 28,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "bddl": "inputs/028.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "2955b44e9331e045c17213b7d69398ac8a5bbf79",
+        "size": 2979,
+        "path": "bddl_files/libero_goal_object/put_the_wine_bottle_on_top_of_the_cabinet.bddl"
+      },
+      "init_original": "inputs/028.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "4a25721dd379d807fcb971b960b51db4f77c56a3",
+        "size": 4138,
+        "path": "init_files/libero_goal_object/put_the_wine_bottle_on_top_of_the_cabinet.pruned_init"
+      },
+      "init_npy": "inputs/028.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "7c9084631f87470e5ad42bba7b1d8bdb6a7972aac9b0dafb85bf9895b81bf51e",
+      "init_original_sha256": "b889e9e584bc91c8b8652355e9abdb4df36c9c6ae8c4b2683b7942ab5616f2d8",
+      "init_npy_sha256": "846483ed4977ed9619f5288c09e055de25e325b0d7b9b88d32e68f97f3609d56",
+      "init_sha256": "b889e9e584bc91c8b8652355e9abdb4df36c9c6ae8c4b2683b7942ab5616f2d8"
+    },
+    {
+      "task_index": 29,
+      "base_task_index": 29,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_goal",
+      "suite": "libero_goal_object",
+      "name": "turn_on_the_stove",
+      "bddl": "inputs/029.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "cae8853582b0dcd89d0580ec0761706ff7e6438a",
+        "size": 2903,
+        "path": "bddl_files/libero_goal_object/turn_on_the_stove.bddl"
+      },
+      "init_original": "inputs/029.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "6c2b038008e74565bda70c4170a64b67132fe60b",
+        "size": 4140,
+        "path": "init_files/libero_goal_object/turn_on_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/029.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "9766aeef78848b2e41711b253b3cf1602a4c11ca8d37f7aa047a40a6d6f2ff3e",
+      "init_original_sha256": "6d95f205b6492b3f69453d5117559f95f6f32c195f92192ef1040fc3de1966d5",
+      "init_npy_sha256": "1f60feaa88c3a5d50470c9178f488877f106bdc1ff00e6be93a074cc3cfde9d8",
+      "init_sha256": "6d95f205b6492b3f69453d5117559f95f6f32c195f92192ef1040fc3de1966d5"
+    },
+    {
+      "task_index": 30,
+      "base_task_index": 30,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it",
+      "bddl": "inputs/030.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "1c4e1376a070dad1ab2d8e00220446786b0cdfda",
+        "size": 1552,
+        "path": "bddl_files/libero_10_object/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.bddl"
+      },
+      "init_original": "inputs/030.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "e42d229c4b5f3f31b9d7cc6797643440820ceb16",
+        "size": 2313,
+        "path": "init_files/libero_10_object/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.pruned_init"
+      },
+      "init_npy": "inputs/030.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        47
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "b29d7fdfee3957dae317592b584d5fe1a1527aa293efc0f79a8dd11b3f784170",
+      "init_original_sha256": "8808f1cbe3d05b1c64f0bd457c07a8ef66e1d1151542b9c968b913af7aee4607",
+      "init_npy_sha256": "4bce0020502de4d27e55c0e6c88f25f0a6fb77944696ca4e9ee0e79fa5bdc73f",
+      "init_sha256": "8808f1cbe3d05b1c64f0bd457c07a8ef66e1d1151542b9c968b913af7aee4607"
+    },
+    {
+      "task_index": 31,
+      "base_task_index": 31,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+      "bddl": "inputs/031.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "2da950d3192463bdc38fa1ebf4c00c02d2bc4eee",
+        "size": 2204,
+        "path": "bddl_files/libero_10_object/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.bddl"
+      },
+      "init_original": "inputs/031.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "4978e000d27d347214da1f54bf2908206011e892",
+        "size": 2741,
+        "path": "init_files/libero_10_object/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.pruned_init"
+      },
+      "init_npy": "inputs/031.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        51
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "4066b9d16ff7ea6555f7ac8700940c005876f3481cc86780aa920cb38b2e1116",
+      "init_original_sha256": "882d5bc0c0039e3df229f1bb0478b629820e937d4edededd48d1f84ddb046a39",
+      "init_npy_sha256": "6eaf72ddb642825cabe1f1d978129c011dbb8358016dea9855a0bad05f4a2348",
+      "init_sha256": "882d5bc0c0039e3df229f1bb0478b629820e937d4edededd48d1f84ddb046a39"
+    },
+    {
+      "task_index": 32,
+      "base_task_index": 32,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it",
+      "bddl": "inputs/032.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "cc4f734e633973e1a9805acef2dcd104a28f61ca",
+        "size": 1822,
+        "path": "bddl_files/libero_10_object/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.bddl"
+      },
+      "init_original": "inputs/032.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "2a469b15cce036c62c84ef130a82e2f1db19eadb",
+        "size": 2640,
+        "path": "init_files/libero_10_object/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.pruned_init"
+      },
+      "init_npy": "inputs/032.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        47
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "ab6600b36405fde6983bd0089e6579d554f8673e15acfdad1e7c1e823f83e416",
+      "init_original_sha256": "d206e6a9d66474bd36809c055a1fe1d54a5195a0204a2dc996b4772a702dd23c",
+      "init_npy_sha256": "556c48ed64c136f8af0064149874dcaa0b84a18cd26537d9302d3a5a8cf2907a",
+      "init_sha256": "d206e6a9d66474bd36809c055a1fe1d54a5195a0204a2dc996b4772a702dd23c"
+    },
+    {
+      "task_index": 33,
+      "base_task_index": 33,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+      "bddl": "inputs/033.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "e1198fc84a743f9ba6b8c2c38442f67d2fcd1f30",
+        "size": 1642,
+        "path": "bddl_files/libero_10_object/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.bddl"
+      },
+      "init_original": "inputs/033.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "58805351ec6d736b7d8aa18f57d4fc5c9194f271",
+        "size": 2655,
+        "path": "init_files/libero_10_object/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/033.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        47
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "2e000a752e7d1a0ce2ceaa2f10586fbf22845a32c93243422372d1359c4c2c9c",
+      "init_original_sha256": "de5e2de8a24c4422ca606ba534bcdab120a32fd515ce3473ca37d153d8663e27",
+      "init_npy_sha256": "667f2c4e4022ab2bc096f730d048d6a63a026bd9c86543a0afc5234d042c0831",
+      "init_sha256": "de5e2de8a24c4422ca606ba534bcdab120a32fd515ce3473ca37d153d8663e27"
+    },
+    {
+      "task_index": 34,
+      "base_task_index": 34,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket",
+      "bddl": "inputs/034.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "425db14fb06d865c832e8b7ea4d326330241ff63",
+        "size": 2408,
+        "path": "bddl_files/libero_10_object/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.bddl"
+      },
+      "init_original": "inputs/034.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "c4a650f1c5570b05bbf9159d7a457d0cadb5eed6",
+        "size": 4919,
+        "path": "init_files/libero_10_object/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/034.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        84
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "f62045ea75e923b4af59979ea18c1f8e23ae460144aada45ea131b4b976d0819",
+      "init_original_sha256": "fc8133ecc44d322783b682cb05a2aec5d4d6e2aa54bac83b06651e0c421bc452",
+      "init_npy_sha256": "2bebc140e5b7a03ddca46cf0182581e8aed6e195bc544343afe36c4f2e4e6f3e",
+      "init_sha256": "fc8133ecc44d322783b682cb05a2aec5d4d6e2aa54bac83b06651e0c421bc452"
+    },
+    {
+      "task_index": 35,
+      "base_task_index": 35,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket",
+      "bddl": "inputs/035.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "7ae6accbd42bd3dad6a67649c0e527503a9086ce",
+        "size": 3418,
+        "path": "bddl_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.bddl"
+      },
+      "init_original": "inputs/035.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "12e1282e1ef3d80717d7c9859663174ada7c2790",
+        "size": 7474,
+        "path": "init_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/035.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        123
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "de41f4dba725e5e98e4a451aa15b7684fd188704e9485f24f986e24e96a46864",
+      "init_original_sha256": "a7a241cac81fbda5a25a0c4b53e392039c2e691b534c20d60f92b663f9454e89",
+      "init_npy_sha256": "94f2fb0490f817a0260548020828e3046f8ba0894e04f30a76a31ab10328aadd",
+      "init_sha256": "a7a241cac81fbda5a25a0c4b53e392039c2e691b534c20d60f92b663f9454e89"
+    },
+    {
+      "task_index": 36,
+      "base_task_index": 36,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket",
+      "bddl": "inputs/036.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "91a5d2fc3af1a0efda388eb20dac12587b2bfeba",
+        "size": 3373,
+        "path": "bddl_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.bddl"
+      },
+      "init_original": "inputs/036.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "11b96064f27a0d3dfef783887c52f8f2bebde486",
+        "size": 7444,
+        "path": "init_files/libero_10_object/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/036.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        123
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "21a3442521b3f43b19f20c6496cda9fc0b105d27aada0486f106c9fb28f51602",
+      "init_original_sha256": "b856f020b0693aca3e3f255cf04edc50ee813ec08681774d4e067b5588f03194",
+      "init_npy_sha256": "75ec34a9b8e7af91cdbabad44e030c66c34bebe79f37b917a09e510d443fa321",
+      "init_sha256": "b856f020b0693aca3e3f255cf04edc50ee813ec08681774d4e067b5588f03194"
+    },
+    {
+      "task_index": 37,
+      "base_task_index": 37,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate",
+      "bddl": "inputs/037.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "70c594ac079c70aa17514e8ed5c813ba36d10d01",
+        "size": 2332,
+        "path": "bddl_files/libero_10_object/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.bddl"
+      },
+      "init_original": "inputs/037.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "39acb0920178e79e75dfeb403eff453376dbbfcb",
+        "size": 4891,
+        "path": "init_files/libero_10_object/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.pruned_init"
+      },
+      "init_npy": "inputs/037.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        84
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "bf5317273b8db522305c04fc16ceedd588e1de98fe694ffcccb56eafd7ef0063",
+      "init_original_sha256": "77f3fcea97edd50e9bd8ce3980e6e86ecb2219d3d0f525c66bedf8893e771b77",
+      "init_npy_sha256": "8d53e52d1e9aa2dfcf0f3accfeae47ca21a19e1cafd488a38730568398af8a5b",
+      "init_sha256": "77f3fcea97edd50e9bd8ce3980e6e86ecb2219d3d0f525c66bedf8893e771b77"
+    },
+    {
+      "task_index": 38,
+      "base_task_index": 38,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate",
+      "bddl": "inputs/038.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "49313a48a14d05e9c45e113450dde22947e0fd62",
+        "size": 2591,
+        "path": "bddl_files/libero_10_object/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.bddl"
+      },
+      "init_original": "inputs/038.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "5592079c1ed2ce5d2abcaec17f1e9cd82d0ea443",
+        "size": 4126,
+        "path": "init_files/libero_10_object/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/038.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        71
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "ed71778a2f8e00cd2ad2dba7749de071812f3cff4dc5659f8182c2df108bee47",
+      "init_original_sha256": "1996f83a68207c9713c18142af471b39868557a11a50dcf35d554b8a0925cd11",
+      "init_npy_sha256": "26a66562f73f71a5856fb63abf2e5aecd9d5594588cf715ef78547585774f051",
+      "init_sha256": "1996f83a68207c9713c18142af471b39868557a11a50dcf35d554b8a0925cd11"
+    },
+    {
+      "task_index": 39,
+      "base_task_index": 39,
+      "dimension": "object",
+      "perturbation": "object",
+      "family": "libero_10",
+      "suite": "libero_10_object",
+      "name": "STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy",
+      "bddl": "inputs/039.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "8dff219ea8dee87262bf1339780d09387fbfd884",
+        "size": 2055,
+        "path": "bddl_files/libero_10_object/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.bddl"
+      },
+      "init_original": "inputs/039.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "4813de86337010e7e25032a2de310f47f40ac6b1",
+        "size": 2293,
+        "path": "init_files/libero_10_object/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.pruned_init"
+      },
+      "init_npy": "inputs/039.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        45
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "fac6b552200292d588df0336518a64b050bce538fb94641a7fa628e96843f2b8",
+      "init_original_sha256": "3e7caeff01c85e421b4b785f4e65922a9b9f005e40ad27af6712d53f42b1d860",
+      "init_npy_sha256": "4814facf76c5304411f31b6d040d4ceef0e052024d02d03a169ea3f2deeccdad",
+      "init_sha256": "3e7caeff01c85e421b4b785f4e65922a9b9f005e40ad27af6712d53f42b1d860"
+    },
+    {
+      "task_index": 40,
+      "base_task_index": 0,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "bddl": "inputs/040.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "547d07eec48961d7d176a1c8484de53ff5808112",
+        "size": 3023,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/040.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "49d7fff54922f6014ee2e536b146f905c4226298",
+        "size": 4888,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/040.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "45bd633fc5920555eca0f8b58b4e2e8fe2c8d46c968ee4c3f7ed11d9acaeb565",
+      "init_original_sha256": "9819644a43e5ca5a6cf3b16ca564192810179a2adc4654692643f88701b544ff",
+      "init_npy_sha256": "e0e0b733e1fc597ea7365b76ff4fe56fd8ab52d8586e56dd0a02cc0c711effbb",
+      "init_sha256": "9819644a43e5ca5a6cf3b16ca564192810179a2adc4654692643f88701b544ff"
+    },
+    {
+      "task_index": 41,
+      "base_task_index": 1,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "bddl": "inputs/041.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "ac9eddb37ef4a31f3e783b00baf9e643e6b3b309",
+        "size": 2997,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/041.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "832c7d1b5744d44aa7ad79b46ed5d7eaf6b7b836",
+        "size": 4521,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/041.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "fbde2bf6ce88a17089a5a971c31918364f95650dd3610a1a74699b07cd6e0d52",
+      "init_original_sha256": "000afe979e9a025686054d1cf3e07d3175ade12483f3ea42fa683ab8ce2a901e",
+      "init_npy_sha256": "f6b04c177ef9a191a497b22016761e2429274dbf054fc1627c3c4408738acf02",
+      "init_sha256": "000afe979e9a025686054d1cf3e07d3175ade12483f3ea42fa683ab8ce2a901e"
+    },
+    {
+      "task_index": 42,
+      "base_task_index": 2,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "bddl": "inputs/042.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "59bae066bf34894120bcf6063de37fc5b5e43f88",
+        "size": 3028,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/042.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "d8a5906f76e561d38c842a9faeb7650178f30e79",
+        "size": 5302,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/042.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "b298f53440154d28d6ad6c9bc4931ea5715540dba96e45f2ce96df8e1f7b8cd7",
+      "init_original_sha256": "51ce54509587c941ed21e61f849032c19452443b2570b5608bb1caccb7567347",
+      "init_npy_sha256": "241862aa108e29bd42fa6b04ad8e23909871f24e3b9db96ca0efe6db9667bf8d",
+      "init_sha256": "51ce54509587c941ed21e61f849032c19452443b2570b5608bb1caccb7567347"
+    },
+    {
+      "task_index": 43,
+      "base_task_index": 3,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "bddl": "inputs/043.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "7bf6d24974443200ea93e50d62de481ee28c5bf9",
+        "size": 2992,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/043.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "f31c58e175eef7f4d5e68e46133f4d546a0bb9d5",
+        "size": 4909,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/043.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "bff0e0903b0bfbcd15a0512f89b543fdb585bdb634f7a5e09849a9f3fc4994b8",
+      "init_original_sha256": "e75e6a75a09d6f5cbcd4219b497a2c5e677cd744bf78650e91ebee7a73332c1e",
+      "init_npy_sha256": "27c8be85d6b306f911d1d0c5721ac9592e404025862b75b03e31a70de447eb57",
+      "init_sha256": "e75e6a75a09d6f5cbcd4219b497a2c5e677cd744bf78650e91ebee7a73332c1e"
+    },
+    {
+      "task_index": 44,
+      "base_task_index": 4,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "bddl": "inputs/044.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "823045024fd8827e146b3536c1b350e9161aedf2",
+        "size": 2992,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/044.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "dc390a40d93a195a69f8efb50a211c9f8914b238",
+        "size": 4858,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/044.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "7a69bb7415c23aaaddea2dc852bf7b02177eaf7ed84758a36c0988dd082eba21",
+      "init_original_sha256": "3ac07ec3f084a03ae3c7b1ff789e3e306fc3e34b5a803bac1f1d54095945449e",
+      "init_npy_sha256": "f88602133515b85bb7eb78532bab63161e4f476b927201830096864dbbee6b0b",
+      "init_sha256": "3ac07ec3f084a03ae3c7b1ff789e3e306fc3e34b5a803bac1f1d54095945449e"
+    },
+    {
+      "task_index": 45,
+      "base_task_index": 5,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "bddl": "inputs/045.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "02e15cf514096b76974d6c834badafef8ff0f4d8",
+        "size": 2990,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/045.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "f98af22eaf16d01c00cd05d5d2f7e781c0cfeb5d",
+        "size": 4882,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/045.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "b2dce057d8b34bb64486e7fd7d820ea2ef7d0bc430c1d6681c9f0382a248157d",
+      "init_original_sha256": "5436ea813b98c8df33bf7219f46817802a2ccb4148209890cb066b27b806e737",
+      "init_npy_sha256": "4d0f911fd0e2d8058e01d944e39b86c3f30e0da21e72ea61b75ed643944bc757",
+      "init_sha256": "5436ea813b98c8df33bf7219f46817802a2ccb4148209890cb066b27b806e737"
+    },
+    {
+      "task_index": 46,
+      "base_task_index": 6,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "bddl": "inputs/046.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "c00cf6281011ef1c662514e8ce7237c8ffc78ff8",
+        "size": 2963,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/046.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "cfca7db143d1b3d89a1d842e85c4f3f21b295538",
+        "size": 4281,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/046.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "b8523ea138e91fe3ca1628204d2a73ea22349166e7c6f42c916728814fd9c30a",
+      "init_original_sha256": "88131f82e7fc9033ca7480ab83f511dda725f6d6a2df7b025a58ad462eabb8fb",
+      "init_npy_sha256": "fc611f9aae58df3f0c6eabc07fc18351291a04be0ef9b16576e86c90b1fb0cc9",
+      "init_sha256": "88131f82e7fc9033ca7480ab83f511dda725f6d6a2df7b025a58ad462eabb8fb"
+    },
+    {
+      "task_index": 47,
+      "base_task_index": 7,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "bddl": "inputs/047.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "4ce07b11dc7cf4597340c73dcd108bead418d0f8",
+        "size": 2963,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/047.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ca9cae2bf6946edaaeac232d88e72decd9a2a4d5",
+        "size": 3618,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/047.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "0bfbc66b31e7663e9025574be3f88566e3d03a7497d148bc8e9ebed389f9f3bd",
+      "init_original_sha256": "340af3f4e6a198a03591928b7060ce611630a3094c7d16f362a3d66c7023f60f",
+      "init_npy_sha256": "64f6fe09e2898fcfe6edeb6c5d8b9d8a25cc0e83cf0d20b0878c86909f749c37",
+      "init_sha256": "340af3f4e6a198a03591928b7060ce611630a3094c7d16f362a3d66c7023f60f"
+    },
+    {
+      "task_index": 48,
+      "base_task_index": 8,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "bddl": "inputs/048.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "7b037d59b02dd69e64e104c86b2b72f8e31acf3c",
+        "size": 2964,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/048.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "fef3fcc1b655ef64ec11025db5c5c53275480cd0",
+        "size": 4910,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/048.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "9679b704f0210895dfed6dacde7e6540c019a781b6b0b95decf5b0c1bc30fa28",
+      "init_original_sha256": "3a23546ea681fe4d18177f4a04990cdd8de8d9f111833074d90b5900f9bb7179",
+      "init_npy_sha256": "57d51d0d4f66fa4bca78465c09714b4e5a21d2280ecd97a049bb27ba71bda5c1",
+      "init_sha256": "3a23546ea681fe4d18177f4a04990cdd8de8d9f111833074d90b5900f9bb7179"
+    },
+    {
+      "task_index": 49,
+      "base_task_index": 9,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_spatial",
+      "suite": "libero_spatial_lan",
+      "name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "bddl": "inputs/049.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "c05c5cb798a348d4bd29eedef6ea4642dba900c9",
+        "size": 2966,
+        "path": "bddl_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.bddl"
+      },
+      "init_original": "inputs/049.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "0edd45ccc561459480831f6819d9177ab723ddd2",
+        "size": 4910,
+        "path": "init_files/libero_spatial_lan/pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/049.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        92
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "84282e0f02c65e77d255f1f2a252fc2a27ade142dba505e35e731583bfa4914e",
+      "init_original_sha256": "64895203d5ac4718ba4850f5ae4326733ee1b31d04553200bee577754a84986e",
+      "init_npy_sha256": "181f27341f26e01a1610b1e53592f50fbfe08ad87ef2d9aefa257a68bd22aa2d",
+      "init_sha256": "64895203d5ac4718ba4850f5ae4326733ee1b31d04553200bee577754a84986e"
+    },
+    {
+      "task_index": 50,
+      "base_task_index": 10,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "bddl": "inputs/050.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "df85b81cf35b1180c3e5b29142c16fa0bb2a41a2",
+        "size": 2115,
+        "path": "bddl_files/libero_object_lan/pick_up_the_alphabet_soup_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/050.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "f504475ab5f7f7f5166f8f86d45aeccf2500084b",
+        "size": 4156,
+        "path": "init_files/libero_object_lan/pick_up_the_alphabet_soup_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/050.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "ca6e7f3dd1c959f661528368a6dba60c5376532d03f06a72cc61407fa1bd5f07",
+      "init_original_sha256": "54ccf1d892a66747e4e5a8f014173cd396bbcf1782a5a1bee117ddff9a51bb35",
+      "init_npy_sha256": "d877b4817fe6087290bd4fa0dc093cdd6b074a33ebb8b6aff0d4ddeba24b0962",
+      "init_sha256": "54ccf1d892a66747e4e5a8f014173cd396bbcf1782a5a1bee117ddff9a51bb35"
+    },
+    {
+      "task_index": 51,
+      "base_task_index": 11,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "bddl": "inputs/051.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "851b8223de9ceedb556e12c4f1100c8e22cc6127",
+        "size": 2139,
+        "path": "bddl_files/libero_object_lan/pick_up_the_bbq_sauce_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/051.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ded8e2f7fcd77a25fa93ec6dc222275239972657",
+        "size": 3394,
+        "path": "init_files/libero_object_lan/pick_up_the_bbq_sauce_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/051.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "971213ecd7bfd5e5ec701661d3ff17a3c131b12711285cef8a56082926acef48",
+      "init_original_sha256": "dcc789d0c00cf17ed50fa2bd466926f84fccfa6d138e12779cbcc565a0d2a755",
+      "init_npy_sha256": "47a37dce5d7af7f0724274d34b42eb0185e20c842121f5255d2a3b7e942f1734",
+      "init_sha256": "dcc789d0c00cf17ed50fa2bd466926f84fccfa6d138e12779cbcc565a0d2a755"
+    },
+    {
+      "task_index": 52,
+      "base_task_index": 12,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "bddl": "inputs/052.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "9a57ec89eb24b19752d0130ca40359516e76a088",
+        "size": 2100,
+        "path": "bddl_files/libero_object_lan/pick_up_the_butter_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/052.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "867c7ab4849018d974cbefcc14be80602107dc10",
+        "size": 3398,
+        "path": "init_files/libero_object_lan/pick_up_the_butter_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/052.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "b8629184a1176ad939e70d91ce61709e6bdca845a684a15b47791a723d05c1de",
+      "init_original_sha256": "f7003aedbabdfcbb667052f657a8f651ac89eb3cc5885b6fc8510568f25ac2d4",
+      "init_npy_sha256": "9a13bf037ea7e302c08c9fe5351867831b1c442a5880ae0aab8b788e70be1955",
+      "init_sha256": "f7003aedbabdfcbb667052f657a8f651ac89eb3cc5885b6fc8510568f25ac2d4"
+    },
+    {
+      "task_index": 53,
+      "base_task_index": 13,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "bddl": "inputs/053.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "ca81734d2303776b1f4462c7752bbe1199c477eb",
+        "size": 2158,
+        "path": "bddl_files/libero_object_lan/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/053.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "27f7b96719822f7a19a1d549e0a2ecab3ba9230c",
+        "size": 2579,
+        "path": "init_files/libero_object_lan/pick_up_the_chocolate_pudding_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/053.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "a37df5384129bdbb55cea9d2d7509d706b5f3d511c4d1b309c4e116c4d5390c6",
+      "init_original_sha256": "ceeed8e1edfe98dcf21a1b5ffbb3f668cdceb603610e441522f51f0c1fcec7b3",
+      "init_npy_sha256": "4ce4e2c85c3da8769714f9406b6a0c84f47bf16159976742bc32f1fdcb451dca",
+      "init_sha256": "ceeed8e1edfe98dcf21a1b5ffbb3f668cdceb603610e441522f51f0c1fcec7b3"
+    },
+    {
+      "task_index": 54,
+      "base_task_index": 14,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "bddl": "inputs/054.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "aa194ee55c339255c784ffb278234786f4bb2dba",
+        "size": 2103,
+        "path": "bddl_files/libero_object_lan/pick_up_the_cream_cheese_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/054.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "c8aad4b6cad1a71cd67e4097872d68d7ab634ffa",
+        "size": 4185,
+        "path": "init_files/libero_object_lan/pick_up_the_cream_cheese_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/054.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "7fa9b3acf373c074181b45d0f1dfb054234d0d223cbdba6a6696c1309fd32c79",
+      "init_original_sha256": "e901f0d0e07908a18f4ac66f729bf17f1c23584bdc134a79ea46ae98429a7626",
+      "init_npy_sha256": "b1b86476938028f2041de5f1626d2ef5a0cb8bba9792d8bef376ccd21f6af6d1",
+      "init_sha256": "e901f0d0e07908a18f4ac66f729bf17f1c23584bdc134a79ea46ae98429a7626"
+    },
+    {
+      "task_index": 55,
+      "base_task_index": 15,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "bddl": "inputs/055.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "c569c924af506815e6e031d416e02e5cd39e6380",
+        "size": 2089,
+        "path": "bddl_files/libero_object_lan/pick_up_the_ketchup_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/055.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ec8636c30c3b55f45f2eeac94aec9e8b43359f5e",
+        "size": 4159,
+        "path": "init_files/libero_object_lan/pick_up_the_ketchup_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/055.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "a0f912c578fba436c3aa9e8ba708c6059ac2fb9b2c2ffed4bdaf3f922cfb2468",
+      "init_original_sha256": "17c977494ca8a27870d58da10b85b6eaa22e63ac25deb56e9e2c2b380026a796",
+      "init_npy_sha256": "08b7da911a90891c3db66e3d8ca4b055ea7058eeb1cee16c2c05d46880dc9b9b",
+      "init_sha256": "17c977494ca8a27870d58da10b85b6eaa22e63ac25deb56e9e2c2b380026a796"
+    },
+    {
+      "task_index": 56,
+      "base_task_index": 16,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "bddl": "inputs/056.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "095cf267e76282242e322c71a6f76cf67ddbdb13",
+        "size": 2091,
+        "path": "bddl_files/libero_object_lan/pick_up_the_milk_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/056.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "3ebd6f0ef50424a2bbfa89ab53402a3d6d4f0184",
+        "size": 4138,
+        "path": "init_files/libero_object_lan/pick_up_the_milk_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/056.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "35a04ed9d16a637298836a50a74b0a5ec5644a36010b97eff1734dbe1ac445b3",
+      "init_original_sha256": "5569499fbf02205500985215024f6e55854315fbed95fec4a93918dd075fc634",
+      "init_npy_sha256": "e72dcf99e827afeb62ee0fcad1e636b8ae9af2b73c5bbaaf56f5fabfbf80554b",
+      "init_sha256": "5569499fbf02205500985215024f6e55854315fbed95fec4a93918dd075fc634"
+    },
+    {
+      "task_index": 57,
+      "base_task_index": 17,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "bddl": "inputs/057.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "dd18ba1c6ff176f16e134f1959b9ee432a058b42",
+        "size": 2121,
+        "path": "bddl_files/libero_object_lan/pick_up_the_orange_juice_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/057.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "8a96a7cf488c52afed0cd15bba50508eaab7ec46",
+        "size": 3358,
+        "path": "init_files/libero_object_lan/pick_up_the_orange_juice_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/057.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "399ca71f321900834565bd1aaafb4939a7b30fc5e173056bc2bd62f5517120e4",
+      "init_original_sha256": "5639ae20d22f97b0a99025ed47f11ab446317037f476e501ca2a42a9f414fac8",
+      "init_npy_sha256": "55003b4094137d918f19f0129eb922b0df1900e09a33f7cd1fa2c3b9503a46a8",
+      "init_sha256": "5639ae20d22f97b0a99025ed47f11ab446317037f476e501ca2a42a9f414fac8"
+    },
+    {
+      "task_index": 58,
+      "base_task_index": 18,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "bddl": "inputs/058.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "75547eadd79d55599774d88be00c166f188395ac",
+        "size": 2118,
+        "path": "bddl_files/libero_object_lan/pick_up_the_salad_dressing_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/058.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "6d9dc6fa11bfc365177831fc177dd85f6b8645e2",
+        "size": 3389,
+        "path": "init_files/libero_object_lan/pick_up_the_salad_dressing_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/058.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "8c070f2758559ac15bfd745f96a6e04e56a7e1b3bf422f5932c671204f4202b4",
+      "init_original_sha256": "4552fb5692da9a86401dba14fd7944a580a8fdfe7c610e3deec9f89b9b910db2",
+      "init_npy_sha256": "404df16b0a348db6ed9c91d210fa1ab1e1d7a8ee1972964e60199bffeac55a0a",
+      "init_sha256": "4552fb5692da9a86401dba14fd7944a580a8fdfe7c610e3deec9f89b9b910db2"
+    },
+    {
+      "task_index": 59,
+      "base_task_index": 19,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_object",
+      "suite": "libero_object_lan",
+      "name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "bddl": "inputs/059.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "5ed7b6910e581ef9ec69a1e024f98bdbecbfb975",
+        "size": 2107,
+        "path": "bddl_files/libero_object_lan/pick_up_the_tomato_sauce_and_place_it_in_the_basket.bddl"
+      },
+      "init_original": "inputs/059.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "ca0027889811b39001b5bbdb4521094b7d19bb22",
+        "size": 4110,
+        "path": "init_files/libero_object_lan/pick_up_the_tomato_sauce_and_place_it_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/059.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        110
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "a7e5418dba233547908a654951e827a83fc9aae829fbe5e5556f0ce91776983f",
+      "init_original_sha256": "1e3192de955d745a7b88d399896b8ecef11379ee9ac1426e1d87f761e27e9e59",
+      "init_npy_sha256": "06cbea229e98d511bcaae84d0829b9905ef87bb7b5c8aa5c22dc26fba8c536c6",
+      "init_sha256": "1e3192de955d745a7b88d399896b8ecef11379ee9ac1426e1d87f761e27e9e59"
+    },
+    {
+      "task_index": 60,
+      "base_task_index": 20,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "open_the_middle_drawer_of_the_cabinet",
+      "bddl": "inputs/060.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "5a03be87c4f597eee80db7cf5f38ed5c7ea6413c",
+        "size": 2942,
+        "path": "bddl_files/libero_goal_lan/open_the_middle_drawer_of_the_cabinet.bddl"
+      },
+      "init_original": "inputs/060.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "f2ceedcd97badc2fe8d45d4f388a0ebb8731c900",
+        "size": 4131,
+        "path": "init_files/libero_goal_lan/open_the_middle_drawer_of_the_cabinet.pruned_init"
+      },
+      "init_npy": "inputs/060.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "a24c086a5383d3fe5848e554eb6403ae8fa42bb7f06ec0343f10d09936540ee9",
+      "init_original_sha256": "413023f1ba4964790c862b3fd21f9fa69e9f0a8e13033d03b34ba2166d1464b9",
+      "init_npy_sha256": "da4e638a7f706d7600e077095a4c0696d2ef1bceaa5d45166f1682d73cee1af4",
+      "init_sha256": "413023f1ba4964790c862b3fd21f9fa69e9f0a8e13033d03b34ba2166d1464b9"
+    },
+    {
+      "task_index": 61,
+      "base_task_index": 21,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "bddl": "inputs/061.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "db3c328a68bde561069b2a9c7c00938f76249e8a",
+        "size": 2992,
+        "path": "bddl_files/libero_goal_lan/open_the_top_drawer_and_put_the_bowl_inside.bddl"
+      },
+      "init_original": "inputs/061.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "de6e1237e19d0c2f8d7b945af52852734882f194",
+        "size": 4134,
+        "path": "init_files/libero_goal_lan/open_the_top_drawer_and_put_the_bowl_inside.pruned_init"
+      },
+      "init_npy": "inputs/061.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "286f4ba641cbd653e3913b2b373cd9c86145b0ea7acb2853ca9ba43a32e70c3e",
+      "init_original_sha256": "13028ed7059204fc88cac2714e5572e9d35377b8641a4dc58529d8b8ee8f0f3b",
+      "init_npy_sha256": "38613871b9de25789b69b4357ad2a7a51b5e7433b3938723e2e077cc598d9903",
+      "init_sha256": "13028ed7059204fc88cac2714e5572e9d35377b8641a4dc58529d8b8ee8f0f3b"
+    },
+    {
+      "task_index": 62,
+      "base_task_index": 22,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "push_the_plate_to_the_front_of_the_stove",
+      "bddl": "inputs/062.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "05a801e13fb034cf2dbd18ace02d05d199230546",
+        "size": 2961,
+        "path": "bddl_files/libero_goal_lan/push_the_plate_to_the_front_of_the_stove.bddl"
+      },
+      "init_original": "inputs/062.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "b51cf1662e33a554756f422a8d5402f02bec30df",
+        "size": 4124,
+        "path": "init_files/libero_goal_lan/push_the_plate_to_the_front_of_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/062.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "beb82ca05a86dbc43b54ee57f26d743338620db186c15b7964dd8838853e17b5",
+      "init_original_sha256": "500099b3a3ffffefc3a8403058e355765650846205b54853149b5c529c26ab86",
+      "init_npy_sha256": "b21dacf91bf9ec68c4d32fd9c5a6225453f5d94017356d1ab44a5ab738fdaaaf",
+      "init_sha256": "500099b3a3ffffefc3a8403058e355765650846205b54853149b5c529c26ab86"
+    },
+    {
+      "task_index": 63,
+      "base_task_index": 23,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "put_the_bowl_on_the_plate",
+      "bddl": "inputs/063.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "819c600f43558fd442c699fb44671f6f35b2448b",
+        "size": 2936,
+        "path": "bddl_files/libero_goal_lan/put_the_bowl_on_the_plate.bddl"
+      },
+      "init_original": "inputs/063.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "0cfe67a3de38a65cc284c1f0849fab52a4f025ad",
+        "size": 4139,
+        "path": "init_files/libero_goal_lan/put_the_bowl_on_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/063.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "5332954d79483309828e79a03dd7386b50138c89414a54688fc464c60b22bd9c",
+      "init_original_sha256": "b3b25d4cbe48a3218f0028ab8b39a3af5b7a857acb26c676af23d133799a762a",
+      "init_npy_sha256": "10a03596ebda175060e98ac85a8a4c7eb80251be4957a96c7ed672d5377f91af",
+      "init_sha256": "b3b25d4cbe48a3218f0028ab8b39a3af5b7a857acb26c676af23d133799a762a"
+    },
+    {
+      "task_index": 64,
+      "base_task_index": 24,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "put_the_bowl_on_the_stove",
+      "bddl": "inputs/064.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "ddf81a9732c79cebdd45bd91909cb6519d825abb",
+        "size": 2963,
+        "path": "bddl_files/libero_goal_lan/put_the_bowl_on_the_stove.bddl"
+      },
+      "init_original": "inputs/064.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "f3c0a9535ec6c73baba6910bb744b15168da3fd2",
+        "size": 4144,
+        "path": "init_files/libero_goal_lan/put_the_bowl_on_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/064.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "60dea6504482a6b7a154e856ebdee0022991adb1ed71190a21f70602d23af77d",
+      "init_original_sha256": "20167bbc273555581eba01a95f5720777510d73eaab68e5d3e7cc1911fc2da46",
+      "init_npy_sha256": "5808868323c8469e90dc5e723ab61e4a9863d2a36259900a53f2b6ede30303da",
+      "init_sha256": "20167bbc273555581eba01a95f5720777510d73eaab68e5d3e7cc1911fc2da46"
+    },
+    {
+      "task_index": 65,
+      "base_task_index": 25,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "put_the_bowl_on_top_of_the_cabinet",
+      "bddl": "inputs/065.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "db5112188ef859a1cb93c733551f19618883dbfa",
+        "size": 2974,
+        "path": "bddl_files/libero_goal_lan/put_the_bowl_on_top_of_the_cabinet.bddl"
+      },
+      "init_original": "inputs/065.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "66198fb9ec48b79ad3dc2af849af1315cb56fd57",
+        "size": 4131,
+        "path": "init_files/libero_goal_lan/put_the_bowl_on_top_of_the_cabinet.pruned_init"
+      },
+      "init_npy": "inputs/065.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "cff3b8fa5dfb5878a763990174f4ec2070f262888a5a005deee85afb690b76d4",
+      "init_original_sha256": "608cfcd5b33806d84606de0dde339a8150559ab5e8eeec54c2ea123c508b66b6",
+      "init_npy_sha256": "e079cf58ee600886e1ebc7d3b44da2d9c551a9f1a091258f95053c41cf97f74e",
+      "init_sha256": "608cfcd5b33806d84606de0dde339a8150559ab5e8eeec54c2ea123c508b66b6"
+    },
+    {
+      "task_index": 66,
+      "base_task_index": 26,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "put_the_cream_cheese_in_the_bowl",
+      "bddl": "inputs/066.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "93c161c4b28cde5ef7f62ef6a28bf4a5a24ec2e5",
+        "size": 2954,
+        "path": "bddl_files/libero_goal_lan/put_the_cream_cheese_in_the_bowl.bddl"
+      },
+      "init_original": "inputs/066.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "058b28fa539250e009ff7869bc5e6568ceaeb24a",
+        "size": 4137,
+        "path": "init_files/libero_goal_lan/put_the_cream_cheese_in_the_bowl.pruned_init"
+      },
+      "init_npy": "inputs/066.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "b526fd1fafde359951f7666dfb6a820b0ef7b716d37f955845879df2d5fd3ffd",
+      "init_original_sha256": "d561471ddc497c07fa11739362d59c555211a347c47b81bb3fe4b134ce8eefff",
+      "init_npy_sha256": "9ac9319cc241b71b488f5d481f89368a1fd8a7f2d712fabab91279aa0ee0a34b",
+      "init_sha256": "d561471ddc497c07fa11739362d59c555211a347c47b81bb3fe4b134ce8eefff"
+    },
+    {
+      "task_index": 67,
+      "base_task_index": 27,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "put_the_wine_bottle_on_the_rack",
+      "bddl": "inputs/067.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "9efa1d43836b8ee665863e16210e4ce782dbbc86",
+        "size": 2955,
+        "path": "bddl_files/libero_goal_lan/put_the_wine_bottle_on_the_rack.bddl"
+      },
+      "init_original": "inputs/067.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "7ec67eb71fff72e27e17b06da4e87d400968ba30",
+        "size": 4130,
+        "path": "init_files/libero_goal_lan/put_the_wine_bottle_on_the_rack.pruned_init"
+      },
+      "init_npy": "inputs/067.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "d56154c34200ce0d1bcbabe1712288f945b4b0aa995be6cec7b2f3d47a457782",
+      "init_original_sha256": "0fd5d612f5ed27fc1c331cdcc9b37159acbf6de1cf4fb78ef030c51bb529cd5d",
+      "init_npy_sha256": "a1ac38bbffa1d4631a75816f802ebbe5b529fcc309a20009f29c4802719d558e",
+      "init_sha256": "0fd5d612f5ed27fc1c331cdcc9b37159acbf6de1cf4fb78ef030c51bb529cd5d"
+    },
+    {
+      "task_index": 68,
+      "base_task_index": 28,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "bddl": "inputs/068.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "a124f1e815b798ea4b951bb7b0596a254b9d9579",
+        "size": 2971,
+        "path": "bddl_files/libero_goal_lan/put_the_wine_bottle_on_top_of_the_cabinet.bddl"
+      },
+      "init_original": "inputs/068.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "0761db82c141ea94d9a6940f0e01ca5ef0913f5e",
+        "size": 4131,
+        "path": "init_files/libero_goal_lan/put_the_wine_bottle_on_top_of_the_cabinet.pruned_init"
+      },
+      "init_npy": "inputs/068.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "4d569bc740a84fb400505ff3f3eb1a6245be651b4f6ab98a77cc2890b7ecbd80",
+      "init_original_sha256": "4abb28cbb338d7a6d1078b8cdff41d47827c423004f158d924fb3d6d14e259ad",
+      "init_npy_sha256": "9b53abb044f8d1da2757e5b89b05448fe1f06c3526ade0fc5ae18650056d9c4e",
+      "init_sha256": "4abb28cbb338d7a6d1078b8cdff41d47827c423004f158d924fb3d6d14e259ad"
+    },
+    {
+      "task_index": 69,
+      "base_task_index": 29,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_goal",
+      "suite": "libero_goal_lan",
+      "name": "turn_on_the_stove",
+      "bddl": "inputs/069.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "c519b349a0aaacb35dbc959f7e334d4070bac140",
+        "size": 2893,
+        "path": "bddl_files/libero_goal_lan/turn_on_the_stove.bddl"
+      },
+      "init_original": "inputs/069.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "05ca54c123d54fd1dfdcd89957b73ec7533694e8",
+        "size": 4132,
+        "path": "init_files/libero_goal_lan/turn_on_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/069.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        79
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "d514fafbed07a3f1495ef9295ce443c6c6bbcbf44331b338b1116f5756dc3da4",
+      "init_original_sha256": "de9c59adde9fbb2c2a659ce9a183d4cb45b3a87098d4a98b232f1a4d994f33e2",
+      "init_npy_sha256": "bae161fcdc661ebab58a21ab2c2bff2d092122f9244e463d33e1a519b6f9bdf4",
+      "init_sha256": "de9c59adde9fbb2c2a659ce9a183d4cb45b3a87098d4a98b232f1a4d994f33e2"
+    },
+    {
+      "task_index": 70,
+      "base_task_index": 30,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it",
+      "bddl": "inputs/070.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "bc98b73728e305f7052babe1972541f17b5967ac",
+        "size": 1479,
+        "path": "bddl_files/libero_10_lan/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.bddl"
+      },
+      "init_original": "inputs/070.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "7739c7dcd9bcffeff771b55fbc4bbf03af2337ad",
+        "size": 2312,
+        "path": "init_files/libero_10_lan/KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it.pruned_init"
+      },
+      "init_npy": "inputs/070.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        47
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "75a8a628531e42eb7b9f44324ebdce58a3cff2a76d224c7942f1643f7ef837e3",
+      "init_original_sha256": "3f4523b0c0286629a601d22f319bba261185006e16347bc125acf3a699ff9c64",
+      "init_npy_sha256": "3d83ae341977b8975be3437e2caef5b8bb5ef349b59a73719df7cfc0b16ed2f5",
+      "init_sha256": "3f4523b0c0286629a601d22f319bba261185006e16347bc125acf3a699ff9c64"
+    },
+    {
+      "task_index": 71,
+      "base_task_index": 31,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+      "bddl": "inputs/071.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "65a88081a1694f2dc54b82b4dbff6a6cafebd47d",
+        "size": 2214,
+        "path": "bddl_files/libero_10_lan/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.bddl"
+      },
+      "init_original": "inputs/071.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "a101ab5f9ae3e872e3e2a017a625d859052654f2",
+        "size": 2738,
+        "path": "init_files/libero_10_lan/KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it.pruned_init"
+      },
+      "init_npy": "inputs/071.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        51
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "d77bdeae18a295ef0f58805a420ada8693a497d20b268464ebedcce9c2f0a8c8",
+      "init_original_sha256": "4bb230635f288c257694dcd7e6edd6adfec2c57828c993cd2b10deecfe37ed96",
+      "init_npy_sha256": "663c8ee538bef51078a2a5d2a72604da987cd9cb82223f6f8b418e10936c6e1c",
+      "init_sha256": "4bb230635f288c257694dcd7e6edd6adfec2c57828c993cd2b10deecfe37ed96"
+    },
+    {
+      "task_index": 72,
+      "base_task_index": 32,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it",
+      "bddl": "inputs/072.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "f310c485fd5ccdbb123029408ce5c3c2dbe507da",
+        "size": 1832,
+        "path": "bddl_files/libero_10_lan/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.bddl"
+      },
+      "init_original": "inputs/072.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "3414a82df272b9ab1917e0516c31bdbea3e28a95",
+        "size": 2643,
+        "path": "init_files/libero_10_lan/KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it.pruned_init"
+      },
+      "init_npy": "inputs/072.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        47
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "a3c35ae098c5cabcebff01e3fa8d2f8cc58b8bcebf322c4782bd4b5a636ea40e",
+      "init_original_sha256": "e6046ba7f4c5b4327825164a30ad4d447f7cd06f3df77f0eae76ff24dabdae14",
+      "init_npy_sha256": "6ce5ceef8eef0e521aefdf2d1d9970a995fa5572db3fa47cc2d88e0f4e78848a",
+      "init_sha256": "e6046ba7f4c5b4327825164a30ad4d447f7cd06f3df77f0eae76ff24dabdae14"
+    },
+    {
+      "task_index": 73,
+      "base_task_index": 33,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+      "bddl": "inputs/073.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "4423809eaa23b7fb1ed8ae40aaac5f042483bc58",
+        "size": 1549,
+        "path": "bddl_files/libero_10_lan/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.bddl"
+      },
+      "init_original": "inputs/073.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "510a987c2f3b0d4e7ef9a3f0e34f23ac8290c33d",
+        "size": 2642,
+        "path": "init_files/libero_10_lan/KITCHEN_SCENE8_put_both_moka_pots_on_the_stove.pruned_init"
+      },
+      "init_npy": "inputs/073.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        47
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "dde30310454bba0ec28583239f80d9a935cfa68809e095308417aa5c03c85b47",
+      "init_original_sha256": "5fa33872d124b98786269ab369a08eed421fce68e39cbb79f15d577ccecc850c",
+      "init_npy_sha256": "4be53f51887a216958ae638b95d91a77530ae07a6e025dd7caa720d44d893649",
+      "init_sha256": "5fa33872d124b98786269ab369a08eed421fce68e39cbb79f15d577ccecc850c"
+    },
+    {
+      "task_index": 74,
+      "base_task_index": 34,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket",
+      "bddl": "inputs/074.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "683287be8aaf8ab7ffeb2395432f20ee263b4e2c",
+        "size": 2278,
+        "path": "bddl_files/libero_10_lan/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.bddl"
+      },
+      "init_original": "inputs/074.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "7d542a2dacaf4a88e5e8fe8221e4e5115bad1c30",
+        "size": 4916,
+        "path": "init_files/libero_10_lan/LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/074.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        84
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "d2f99cab1f8b101dc38c296ebb7ede7952644271371c886c495f51cedbadb556",
+      "init_original_sha256": "705bb87ffa5c5089fc90462b20939667b438555b707f8e95720bb0c305ef0e03",
+      "init_npy_sha256": "dfd5abc52e72da3972997080a5b2bef8e1fe1146844796f211e1746aecf9645f",
+      "init_sha256": "705bb87ffa5c5089fc90462b20939667b438555b707f8e95720bb0c305ef0e03"
+    },
+    {
+      "task_index": 75,
+      "base_task_index": 35,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket",
+      "bddl": "inputs/075.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "855544d273171cd897836a50f76ad26ba8520b47",
+        "size": 3271,
+        "path": "bddl_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.bddl"
+      },
+      "init_original": "inputs/075.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "4970805c485aff757bb2467a30207c3fc7a90f72",
+        "size": 7440,
+        "path": "init_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/075.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        123
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "1739b71bf4cee786c8f5ab92270e4af664c8ad3f489fb48133ed79fa10c03db5",
+      "init_original_sha256": "8f494deb459632389f9c59829932a7dead4c8df674606d421921e1d7b4642352",
+      "init_npy_sha256": "961eeaf339386a27064d5f5e17fe5cba65003ff113d01a4e9912b017b27bdd2c",
+      "init_sha256": "8f494deb459632389f9c59829932a7dead4c8df674606d421921e1d7b4642352"
+    },
+    {
+      "task_index": 76,
+      "base_task_index": 36,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket",
+      "bddl": "inputs/076.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "ff5e8015a99d62efb7aa928396da7760f6f754f3",
+        "size": 3254,
+        "path": "bddl_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.bddl"
+      },
+      "init_original": "inputs/076.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "7eb30549aed8f9c9a63dfce25cf1268d9b383d32",
+        "size": 7442,
+        "path": "init_files/libero_10_lan/LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket.pruned_init"
+      },
+      "init_npy": "inputs/076.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        123
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "5873bc27cb68d5b8d3dd61a6ad2ced107831f3fab416dc19c3c52e0f17aed2d0",
+      "init_original_sha256": "ed085e604758c4a383300d8aa70e0acce511925e5bb5c007a926213c766efe3c",
+      "init_npy_sha256": "f6c76db06505553eafa95a9cb832c1b504bccab3202c9904034bab5f86e0ad04",
+      "init_sha256": "ed085e604758c4a383300d8aa70e0acce511925e5bb5c007a926213c766efe3c"
+    },
+    {
+      "task_index": 77,
+      "base_task_index": 37,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate",
+      "bddl": "inputs/077.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "e084a5ac4581e9e3881468f5362c6ff28814bd45",
+        "size": 2219,
+        "path": "bddl_files/libero_10_lan/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.bddl"
+      },
+      "init_original": "inputs/077.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "a4eefb1718b321b8c9a893ba4c9430bf2e269949",
+        "size": 4895,
+        "path": "init_files/libero_10_lan/LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate.pruned_init"
+      },
+      "init_npy": "inputs/077.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        84
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "8780da346b3885c18b676f2144e0062e3bed3a6aab9088ff07178feb8c2a64e0",
+      "init_original_sha256": "00ea1f76b6d67409b98e14ce9378773c76d066ff4db6a4326775d0e44476f2f3",
+      "init_npy_sha256": "89a992e82db6b162aebee77ff16baeb60fee7eaeb33bd8d958e2db1b1b784773",
+      "init_sha256": "00ea1f76b6d67409b98e14ce9378773c76d066ff4db6a4326775d0e44476f2f3"
+    },
+    {
+      "task_index": 78,
+      "base_task_index": 38,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate",
+      "bddl": "inputs/078.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "7a151a5e7e665f1432c5ea160f9ed60670a5a4e4",
+        "size": 2427,
+        "path": "bddl_files/libero_10_lan/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.bddl"
+      },
+      "init_original": "inputs/078.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "d00775c63e11ca6eb31eac2bebf8b83ba425a151",
+        "size": 4144,
+        "path": "init_files/libero_10_lan/LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate.pruned_init"
+      },
+      "init_npy": "inputs/078.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        71
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "126e1623d8e5db68964c8864fea54313054e5c33b07f6a62b733d90792fb3642",
+      "init_original_sha256": "0274659ab005a58571d0cafc1bca2fd8084187e421f9be236dc5831f1841f8ed",
+      "init_npy_sha256": "28e527ba77a6eb21632873bb0770aa4c825aa5b7be685056ed634270df4cf5f7",
+      "init_sha256": "0274659ab005a58571d0cafc1bca2fd8084187e421f9be236dc5831f1841f8ed"
+    },
+    {
+      "task_index": 79,
+      "base_task_index": 39,
+      "dimension": "semantic",
+      "perturbation": "lan",
+      "family": "libero_10",
+      "suite": "libero_10_lan",
+      "name": "STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy",
+      "bddl": "inputs/079.bddl",
+      "bddl_source": {
+        "type": "file",
+        "oid": "9308f52588d9dfdadcbe8e8e3a40e66d81adf7db",
+        "size": 2035,
+        "path": "bddl_files/libero_10_lan/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.bddl"
+      },
+      "init_original": "inputs/079.pruned_init",
+      "init_original_source": {
+        "type": "file",
+        "oid": "a64c611e45c6a6c62221cee0a160e23ff19a3902",
+        "size": 3113,
+        "path": "init_files/libero_10_lan/STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy.pruned_init"
+      },
+      "init_npy": "inputs/079.npy",
+      "n_initial_states": 50,
+      "unique_initial_states": 50,
+      "state_shape": [
+        50,
+        45
+      ],
+      "state_dtype": "float64",
+      "bddl_sha256": "5b37de4452bf1ce47a24af299a217a2d8287529870521824fdecea9a0acb4152",
+      "init_original_sha256": "ce80cdfa05535fb35a4841db5284736f2fca52da5d33aae61ed9958914af5deb",
+      "init_npy_sha256": "7f31a236f18fae74273e11b4fc77441b416332db251cc53ee0751bd8a99d453e",
+      "init_sha256": "ce80cdfa05535fb35a4841db5284736f2fca52da5d33aae61ed9958914af5deb"
+    }
+  ]
+}
