@@ -1,5 +1,7 @@
 # JevBot Baseline 2 测评交接文档——TypeSafe Jev 1.13／RM75
 
+> **2026-10-23资金恢复更新：** 新付费入口为 `budget_control/campaign.py`。额度不足明确输出“额度不够”并停止；补充额度后保留累计账本和全部有效成绩，显式断点继续。完整步骤见 [BUDGET_TOPUP_RESUME.md](BUDGET_TOPUP_RESUME.md)。原策略/控制/判分工具未改，不能用资金修订代替技术验收。
+
 更新日期：2026-10-14。项目：**JevBot: Decision Models Shaping the Future of Efficient Embodied Control**。
 
 本文交接闭源模型测评实现及其验收流程；NVIDIA主机上的CPU三题测试已完成，AMD主机尚需现场验收，组织形式参考提供的训练交接文档；**不需要训练、训练凭据或训练检查点**。Baseline 2 在 CPU 上仿真并调用 TypeSafe。只有 Baseline 1 使用选定的一张空闲 AMD MI325X。两者的运行目录、日志和验收证明必须分别保存。
@@ -119,6 +121,7 @@ cd "$BASE"
 # git clone https://github.com/AIGeeksGroup/MatildaJevBot.git repo
 export EVAL_SRC="$BASE/repo/evaluations/rm75_libero_pro_amd_20261013"
 export PKG2="$EVAL_SRC/baseline2_amd_handoff"
+export BUDGETCTL="$PKG2/budget_control"
 export RUN2="$BASE/runs/baseline2_rm75_jev113_cpu_20261014"
 export RUN1="$BASE/runs/baseline1_rm75_v6_amd_20261013"
 export EVALPY="$BASE/.venv-eval/bin/python"
@@ -262,7 +265,9 @@ export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=softpipe
 export TYPESAFE_API_KEY_FILE="$BASE/private/typesafe.key"
 export TYPESAFE_PROXY='http://127.0.0.1:17890'
-"$EVALPY" -u "$PKG2/tools/b2_campaign.py" --run-root "$RUN2" --mode pilot \
+"$EVALPY" "$BUDGETCTL/test_budget_resume.py"
+"$EVALPY" "$BUDGETCTL/manage.py" attach --run-root "$RUN2"
+"$EVALPY" -u "$BUDGETCTL/campaign.py" --run-root "$RUN2" --mode pilot \
   --max-spend-usd 0.20 > "$RUN2/pilot_driver.log" 2>&1
 ```
 
@@ -341,7 +346,7 @@ export CUDA_VISIBLE_DEVICES='' HIP_VISIBLE_DEVICES='' ROCR_VISIBLE_DEVICES=''
 export MUJOCO_GL=osmesa PYOPENGL_PLATFORM=osmesa LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=softpipe
 export TYPESAFE_API_KEY_FILE="$BASE/private/typesafe.key"
 export TYPESAFE_PROXY='http://127.0.0.1:17890'
-"$EVALPY" -u "$PKG2/tools/b2_campaign.py" --run-root "$RUN2" --mode formal \
+"$EVALPY" -u "$BUDGETCTL/campaign.py" --run-root "$RUN2" --mode formal \
   --max-spend-usd "$FORMAL_BUDGET_USD" > "$RUN2/formal_driver.log" 2>&1
 ```
 
@@ -399,7 +404,7 @@ source "$PKG2/tools/threads.sh"
 
 生成的离线入口已更名为 `baseline2_offline_queue.py`，避免遮蔽 Python 标准库 `queue`（会导致第三方线程池模块启动报错）。`original_runtime/queue.py` 保留原始历史字节，不能直接当作新入口。
 
-新离线入口仅支持 `--mode offline`／`summary`；历史自动恢复入口已停用。所有付费三题／正式运行均走 `tools/b2_campaign.py` 的版本、验收和资金保护。此修正不改变模型输入、选项顺序、动作、物理时钟或判分规则。
+新离线入口仅支持 `--mode offline`／`summary`；历史自动恢复入口已停用。所有付费三题／正式运行改走 `budget_control/campaign.py`，保留冻结原工具的版本、验收和资金保护；补充额度与显式断点恢复见资金恢复文档。此修正不改变模型输入、选项顺序、动作、物理时钟或判分规则。
 
 如果已经用较旧交接版本生成运行目录，保留旧现场并新建运行目录，不在已冻结目录里覆盖源码／重算哈希。小的移植问题也先隔离异常，修复后重新完成相应验收；不把基础设施异常计成模型失败。
 
@@ -421,9 +426,14 @@ source "$PKG2/tools/threads.sh"
 ```bash
 "$EVALPY" "$PKG2/tools/configure_pilot_allowance.py" --run-root "$RUN2" \
   --ceiling-usd 0.50 --owner-authorized --budget-source '负责人已批准本次固定三题累计上限0.50美元'
-"$EVALPY" "$PKG2/tools/b2_campaign.py" --run-root "$RUN2" --mode pilot --max-spend-usd 0.50
+"$EVALPY" "$BUDGETCTL/manage.py" attach --run-root "$RUN2"
+"$EVALPY" "$BUDGETCTL/campaign.py" --run-root "$RUN2" --mode pilot --max-spend-usd 0.50
 ```
 
 该资金文件不能与已有资金记录叠加或清零既有请求费用。资金模式变更需要负责人明确审核并保存旧记录；不得通过新目录绕过累计测试上限或重刷有效失败。计划正式测评时优先在三题前按第7节记录真实余额及正式资金分配。AMD新运行副本不得复制本目录内历史PASS文件为当前证明。
 
 移植过程中自己的失败即停脚本/资源链接错误也曾发生，全部在付费前隔离，未计作模型失败。这些不应描述成原GitHub策略bug。本次未因0/3分数修改策略、观察、候选选项、机器人复位、物理时钟、动作上限或判分定义。
+
+## 14. 额度不足与补充额度后继续
+
+详见 [BUDGET_TOPUP_RESUME.md](BUDGET_TOPUP_RESUME.md)：核验当前余额 → 登记新的累计总上限 → 离线恢复资金停止 → `--resume`。已完成的有效成功/失败均不重测；无效资金尝试和其费用保留。不删除费用账本、不自动充值，未知收费仍须先核验。

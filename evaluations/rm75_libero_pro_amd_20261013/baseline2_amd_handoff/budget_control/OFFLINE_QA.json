@@ -1,0 +1,26 @@
+{
+  "status": "BASELINE2_BUDGET_RESUME_OFFLINE_PASS",
+  "suites": [
+    {
+      "suite": "new_budget_resume",
+      "passed": 30
+    },
+    {
+      "suite": "original_budget_guards",
+      "passed": 9
+    },
+    {
+      "suite": "original_forecast_units",
+      "passed": 7
+    }
+  ],
+  "passed_tests": 46,
+  "original_policy_controller_physics_scoring_tools_changed": false,
+  "paid_api_calls": 0,
+  "actual_api_spend_usd": 0,
+  "target_amd_runtime_tested": false,
+  "actual_simulation_episodes": 0,
+  "test_host": "Windows; driver workers and POSIX lock calls use test fixtures",
+  "native_local_hardlink_test_passed": true,
+  "linux_process_lock_acceptance_required": true
+}
