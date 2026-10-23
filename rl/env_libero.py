@@ -649,6 +649,57 @@ class LiberoRLEnv:
             self._warned_no_image = True
         return out
 
+    # ---- 世界模型用：低维动力学状态（不含图像）----
+    # 注意：这不是策略的输入（策略仍然看图像）。它只给 world_model 学"动作 →
+    #   物理后果"。所以这里可以包含物体/目标位姿 —— 不存在"几何泄漏"问题：
+    #   世界模型不参与决策，只做预测。
+    WORLD_STATE_NAMES = ("eef_pos", "eef_rotvec", "gripper_open", "obj_pos", "goal_pos")
+
+    def world_state(self):
+        """返回 13 维动力学状态 + 可用性掩码。
+
+        [eef_pos(3), eef_rotvec(3), gripper_open(1), obj_pos(3), goal_pos(3)]
+        缺失的字段填 0，并在 mask 里标 0（训练时按 mask 过滤，避免学假信号）。
+        """
+        obs = self._raw_obs()
+        v = np.zeros(13, np.float64)
+        m = np.zeros(13, np.float64)
+
+        def put(i, arr, n):
+            a = np.asarray(arr, float).ravel()[:n]
+            if a.size == n and np.all(np.isfinite(a)):
+                v[i:i + n] = a
+                m[i:i + n] = 1.0
+
+        from robosuite.utils.transform_utils import quat2axisangle
+        put(0, obs.get("robot0_eef_pos"), 3)
+        if "robot0_eef_quat" in obs:
+            put(3, quat2axisangle(np.asarray(obs["robot0_eef_quat"], float)), 3)
+        if "robot0_gripper_qpos" in obs:
+            put(6, np.asarray(obs["robot0_gripper_qpos"], float)[:1], 1)
+
+        names = list(self._obj_of_interest)
+        if len(names) >= 1:
+            try:
+                put(7, np.asarray(obs[f"{names[0]}_pos"], float)
+                    + object_center_offset(self._env, names[0]), 3)
+            except Exception:
+                pass
+        if len(names) >= 2:
+            try:
+                put(10, np.asarray(obs[f"{names[1]}_pos"], float)
+                    + object_center_offset(self._env, names[1]), 3)
+            except Exception:
+                pass
+        return v, m
+
+    def success(self):
+        """官方成功谓词（世界模型的奖励来源之一）。"""
+        try:
+            return bool(self._env.check_success())
+        except Exception:
+            return False
+
     def _dense_dist(self):
         """夹爪到关注物体几何中心的最小欧氏距离（米）。稠密奖励用。"""
         obs = self._raw_obs()
