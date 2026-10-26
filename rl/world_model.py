@@ -419,6 +419,7 @@ def infer_mask(states: np.ndarray) -> np.ndarray:
 def train(args):
     args.rollout_horizon = getattr(args, "rollout_horizon", 1)
     args.rollout_coef = getattr(args, "rollout_coef", 1.0)
+    args.position_weight = getattr(args, "position_weight", 1.0)
     for name in ("epochs", "batch_size", "hidden", "layers", "n_models"):
         if getattr(args, name) < 1:
             raise SystemExit(f"{name} 必须为正")
@@ -426,6 +427,8 @@ def train(args):
         raise SystemExit("lr 必须为有限正数")
     if args.rollout_horizon < 1 or args.rollout_coef < 0 or not np.isfinite(args.rollout_coef):
         raise SystemExit("rollout-horizon 必须 >=1，rollout-coef 必须为有限非负数")
+    if args.position_weight <= 0 or not np.isfinite(args.position_weight):
+        raise SystemExit("position-weight 必须为有限正数")
     contract = validate_data_contract(args.data, getattr(args, "allow_legacy_data", False))
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
     S, S2, mask = clean_states(args.data, S, S2, getattr(args, "allow_legacy_data", False))
@@ -468,6 +471,9 @@ def train(args):
         print(f"[wm] 不预测的维度（dim_mask=0）：{np.where(dim_valid == 0)[0].tolist()}", flush=True)
     model.dim_mask.copy_(torch.from_numpy(dim_valid))
     target = S2 - S
+    loss_weight_np = np.ones(STATE_DIM, np.float32)
+    loss_weight_np[np.r_[0:3, 7:10]] = args.position_weight
+    loss_weight = torch.from_numpy(loss_weight_np).to(dev)
 
     tr_lengths = trajectory_lengths(S, S2, eids, D, mask, pool=tr)
     val_lengths = trajectory_lengths(S, S2, eids, D, mask, pool=val)
@@ -502,7 +508,7 @@ def train(args):
                 predicted.append(state[:, member, :] + net(x) * model.dim_mask)
             state = torch.stack(predicted, dim=1)
             truth = torch.from_numpy(S2[idx]).to(dev)[:, None, :]
-            valid = torch.from_numpy(mask[idx]).to(dev)[:, None, :]
+            valid = torch.from_numpy(mask[idx]).to(dev)[:, None, :] * loss_weight
             numerator = numerator + (((state - truth) ** 2) * valid).sum()
             denominator = denominator + valid.sum() * model.n_models
         return numerator / denominator.clamp_min(1)
@@ -519,8 +525,9 @@ def train(args):
             pred = model(s, a)                         # [B,N,S]
             # 除以 n_models：报告的 loss 才是"每个成员的 MSE"，能直接对 P1 的
             # 「obj 误差 < 10mm」比较；否则集成数一改阈值就漂。
-            one_loss = (((pred - y[:, None, :]) ** 2) * m[:, None, :]).sum() \
-                / (m.sum().clamp_min(1) * model.n_models)
+            weighted_mask = m[:, None, :] * loss_weight
+            one_loss = (((pred - y[:, None, :]) ** 2) * weighted_mask).sum() \
+                / (weighted_mask.sum().clamp_min(1) * model.n_models)
             if args.rollout_horizon > 1 and args.rollout_coef > 0:
                 starts = np.random.default_rng(args.seed * 100000 + ep * 1000 + i).choice(
                     tr_windows, size=min(args.batch_size, len(tr_windows)), replace=False)
@@ -541,8 +548,9 @@ def train(args):
             for i in range(0, len(val), args.batch_size):
                 s, a, y, m = batch(val[i:i + args.batch_size])
                 pred = model(s, a)
-                numerator += float((((pred - y[:, None, :]) ** 2) * m[:, None, :]).sum())
-                denominator += float(m.sum()) * model.n_models
+                weighted_mask = m[:, None, :] * loss_weight
+                numerator += float((((pred - y[:, None, :]) ** 2) * weighted_mask).sum())
+                denominator += float(weighted_mask.sum()) * model.n_models
         vloss = numerator / max(denominator, 1)
         if args.rollout_horizon > 1 and args.rollout_coef > 0:
             with torch.no_grad():
@@ -560,7 +568,8 @@ def train(args):
                                    "dim_mask": model.dim_mask.detach().cpu().tolist(),
                                    "scheme_fp": fp,
                                    "rollout_horizon": args.rollout_horizon,
-                                   "rollout_coef": args.rollout_coef},
+                                   "rollout_coef": args.rollout_coef,
+                                   "position_weight": args.position_weight},
                         "split": split,
                         "data_identity": identity,
                         "data_contract": contract,
@@ -953,6 +962,8 @@ def main():
                    help="训练时 teacher-free 开环损失长度；1 保持原单步训练")
     t.add_argument("--rollout-coef", type=float, default=1.0,
                    help="开环损失权重（rollout-horizon>1 时生效）")
+    t.add_argument("--position-weight", type=float, default=1.0,
+                   help="eef/object 三维位置相对旋转与夹爪的训练权重")
     t.add_argument("--allow-legacy-data", action="store_true", help="仅允许旧/合成数据作技术诊断，不构成 P1 通过证据")
 
     e = sub.add_parser("eval")

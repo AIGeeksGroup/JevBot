@@ -210,13 +210,14 @@ class PipelineTests(unittest.TestCase):
                                   epochs=2, batch_size=16, lr=.001, hidden=16, layers=1,
                                   n_models=2, val_frac=.25, split_by="episode", holdout_tasks=0,
                                   seed=0, device="cpu", allow_legacy_data=False,
-                                  rollout_horizon=4, rollout_coef=.5)
+                                  rollout_horizon=4, rollout_coef=.5, position_weight=3.0)
         with contextlib.redirect_stdout(io.StringIO()):
             wm.train(args)
         ck = torch.load(ckpt, map_location="cpu")
         self.assertEqual(ck["config"]["dim_mask"][6], 0)  # val availability cannot enable a dimension
         self.assertEqual(ck["config"]["rollout_horizon"], 4)
         self.assertEqual(ck["config"]["rollout_coef"], .5)
+        self.assertEqual(ck["config"]["position_weight"], 3.0)
         self.assertTrue(np.isfinite(ck["best_open_loop_val"]))
         self.assertEqual(ck["data_identity"], wm.data_fingerprint(self.path))
         self.assertTrue(np.array_equal(ck["val_idx"], val))
