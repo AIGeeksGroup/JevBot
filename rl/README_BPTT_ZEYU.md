@@ -1,6 +1,6 @@
 # JevBot BPTT：单任务上机执行单
 
-给 Zeyu / 训练侧，2026-10-26。代码分支：`bptt-libero-pilot-20261026`。
+给 Zeyu / 训练侧，2026-10-26。代码：[AIGeeksGroup/MatildaJevBot](https://github.com/AIGeeksGroup/MatildaJevBot/tree/bptt-libero-pilot-20261026)，分支 `bptt-libero-pilot-20261026`。
 
 本单替代旧 `HANDOFF_TRAINING_v5_MBRL.md` / `HANDOFF_MBRL_DEBUG_20261026.md` 的上机命令；旧文档保留作历史记录。
 
@@ -35,6 +35,7 @@ python rl/run_bptt_checks.py --report runs/bptt/code_checks.json
 沿用已验收的 GPU、LIBERO、VLM 环境，不要为了本单重装 CUDA/ROCm 的 torch。世界模型/head 本身只依赖 torch 与 numpy；VLM 采集需要完整 checkpoint 的原生运行时、processor 和 peft。
 
 ```bash
+git fetch origin
 git switch bptt-libero-pilot-20261026
 # 以下路径改为训练机已有路径。CKPT 必须是完整部署目录，含 decision_deployment.py。
 export CKPT=/path/to/epoch03/checkpoint-restored
