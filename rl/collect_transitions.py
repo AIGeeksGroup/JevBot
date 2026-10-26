@@ -106,7 +106,9 @@ def main():
                 print(f"[collect] [!] {task}: 没有可用的 init 文件（{exc}）—— 该任务退化为 "
                       f"seed-only，采集分布与 LIBERO-Pro 评测不一致", flush=True)
         if inits:
-            env.set_init_state(inits[k_in_task % len(inits)])
+            # apply_now=False：此刻 self._env 可能还是上一个任务的仿真器，
+            # 立刻应用会把这个任务的 init 灌进旧 sim（见 env.set_init_state 注释）
+            env.set_init_state(inits[k_in_task % len(inits)], apply_now=False)
         else:
             env.set_init_state(None)
         obs = env.reset(task, seed=args.seed + ep)
@@ -152,6 +154,7 @@ def main():
     # 逐集标签广播回每条转移：后面按 episode 分组做配对比较时要用
     succ_of_tr = ep_success[np.asarray(EID, np.int64)] if n_ep else np.zeros(0, bool)
 
+    Path(args.out).parent.mkdir(parents=True, exist_ok=True)   # np.savez 不建目录
     np.savez_compressed(args.out,
                         states=np.asarray(S, np.float32), actions=np.asarray(A, np.int64),
                         next_states=np.asarray(S2, np.float32), rewards=np.asarray(R, np.float32),

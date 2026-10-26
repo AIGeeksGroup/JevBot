@@ -184,6 +184,18 @@ def load_masks(path):
     return m
 
 
+def load_state_masks(path):
+    """**只**取 state_masks（不乘 next_state_masks）。
+
+    与 load_masks 的区别：那里是世界模型训练用的"这一步能否学到"的联合掩码；
+    这里回答的是"这个状态本身是否可读"，MBRL 判断奖励能不能算要用这个。
+    """
+    d = np.load(path, allow_pickle=True)
+    if "state_masks" not in d:
+        return None
+    return d["state_masks"].astype(np.float32)
+
+
 def load_task_ids(path):
     d = np.load(path, allow_pickle=True)
     if "task_ids" not in d:
@@ -313,6 +325,7 @@ def train(args):
                 target[idx], mask_t[idx])
 
     best_val = float("inf")
+    wrote = False
     for ep in range(args.epochs):
         model.train()
         order = np.random.default_rng(args.seed + ep).permutation(len(tr))
@@ -350,9 +363,15 @@ def train(args):
                         "split": split,
                         "val_idx": torch.from_numpy(np.asarray(val, np.int64)),
                         "best_val": best_val}, args.out)
+            wrote = True
         print(f"[wm] epoch {ep + 1}/{args.epochs} train {tot / max(len(tr), 1):.6e} "
               f"val {vloss:.6e} best {best_val:.6e}", flush=True)
-    print(f"[wm] saved -> {args.out}")
+    if wrote:
+        print(f"[wm] saved -> {args.out}  (best_val {best_val:.6e})")
+    else:
+        raise SystemExit(
+            f"[wm] 一次都没有保存：{args.epochs} 个 epoch 里 val loss 从未改善"
+            f"（或为 NaN）。{args.out} 里可能是上一轮的旧文件 —— 不要拿去评估。")
 
 
 def load_model(path, device):
@@ -365,13 +384,40 @@ def load_model(path, device):
     return m
 
 
-def _pose_err(e):
-    """一段绝对误差 [n,13] -> (eef mm, obj mm)。"""
-    return (float(np.sqrt((e[:, :3] ** 2).sum(axis=1)).mean() * 1000),
-            float(np.sqrt((e[:, 7:10] ** 2).sum(axis=1)).mean() * 1000))
+def _pose_err(e, m=None):
+    """一段绝对误差 [n,13] -> {eef_mm, obj_mm, eef_n, obj_n}。
+
+    给了 m（逐样本 13 维可用性掩码）时，只在三个分量都有效的样本上统计。
+
+    没有任何有效样本时该项返回 None，**不能返回 0.0**：obj 整组读不到时真值和
+    预测都是 0，误差恒等于 0，P1 的「32 步物体 <5cm」会被空过 —— 看起来完美，
+    实际那一维根本没在预测。
+    """
+    e = np.asarray(e, np.float64)
+    out = {}
+    for name, idx in (("eef", slice(0, 3)), ("obj", slice(7, 10))):
+        if len(e) == 0:
+            out[name + "_mm"], out[name + "_n"] = None, 0
+            continue
+        if m is None:
+            sel = np.ones(len(e), bool)
+        else:
+            sel = (np.asarray(m)[:, idx] > 0.5).all(axis=1)
+        if not sel.any():
+            out[name + "_mm"], out[name + "_n"] = None, 0
+            continue
+        rms = np.sqrt((e[sel][:, idx] ** 2).sum(axis=1).mean())
+        out[name + "_mm"], out[name + "_n"] = float(rms * 1000), int(sel.sum())
+    return out
 
 
-def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode_ids=None):
+def _fmt(v, unit="mm"):
+    """None -> 'n/a'（区分"没有有效样本"和"误差为零"）。"""
+    return f"{v:.1f}{unit}" if isinstance(v, (int, float)) else "n/a"
+
+
+def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode_ids=None,
+                  masks=None):
     """从 starts 出发，用记录的动作滚 horizon 步，返回位置误差。
 
     两个指标：
@@ -400,7 +446,7 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
 
     s_pred = torch.from_numpy(S[starts]).to(device)
     active = np.arange(len(starts))           # 仍存活的起点（starts 的下标）
-    step_err, open_err, curve = [], [], []
+    step_parts, open_parts, curve = [], [], []
     for k in range(horizon):
         keep = allowed[active] > k
         active = active[keep]
@@ -412,28 +458,30 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
         a = torch.from_numpy(A[idx]).to(device)
         s_true = torch.from_numpy(S[idx]).to(device)
         nxt_true = torch.from_numpy(S2[idx]).to(device)
+        mi = None if masks is None else masks[idx]
 
         with torch.no_grad():
             step_pred = model.step(s_true, a, member)
             s_pred = model.step(s_pred, a, member)
         se = (step_pred - nxt_true).abs().cpu().numpy()
         oe = (s_pred - nxt_true).abs().cpu().numpy()
-        step_err.append(se)
-        open_err.append(oe)
-        eef, obj = _pose_err(oe)
-        curve.append({"k": k + 1, "n": int(len(active)), "eef_mm": eef, "obj_mm": obj})
+        step_parts.append((se, mi))
+        open_parts.append((oe, mi))
+        curve.append({"k": k + 1, "n": int(len(active)), **_pose_err(oe, mi)})
 
-    def agg(errs):
-        if not errs:
+    def agg(parts):
+        if not parts:
             return {}
-        e = np.concatenate(errs, axis=0)
-        eef, obj = _pose_err(e)
-        return {"eef_mm": eef, "obj_mm": obj, "n": int(e.shape[0])}
+        e = np.concatenate([p[0] for p in parts], axis=0)
+        m = None if parts[0][1] is None else np.concatenate([p[1] for p in parts], axis=0)
+        return {**_pose_err(e, m), "n": int(e.shape[0])}
 
+    final = curve[-1] if curve else {}
     return {"horizon": horizon,
-            "step": agg(step_err),
-            "open_loop": agg(open_err),                       # 1..H 平均（旧口径）
-            "open_loop_final": curve[-1] if curve else {},    # 第 H 步（P1 用这个）
+            "step": agg(step_parts),
+            "open_loop": agg(open_parts),                     # 1..H 平均（旧口径）
+            "open_loop_final": final,                         # 第 H 步（P1 用这个）
+            "open_loop_final_is_horizon": bool(final.get("k") == horizon),
             "open_loop_curve": curve,
             "n_full": int((allowed >= horizon).sum())}
 
@@ -451,6 +499,24 @@ def evaluate(args):
         raise SystemExit(f"checkpoint 是用另一份 scheme 训的（{ck_fp} vs {fp}），"
                          f"评估出来的误差没有意义")
     model = load_model(args.ckpt, dev)
+
+    # 如果 checkpoint 把 eef 或 obj 整组关掉了，下面报出来的误差会恒为 0（真值与
+    # 预测都是 0），P1 的「<3cm / <5cm」会被空过。这种 checkpoint 直接拒评。
+    dm_cfg = ck.get("config", {}).get("dim_mask")
+    if dm_cfg is not None:
+        dm_arr = np.asarray(dm_cfg, np.float64)
+        dead = [n for n, sl in (("eef_pos", slice(0, 3)), ("obj_pos", slice(7, 10)))
+                if dm_arr[sl].min() <= 0]
+        if dead:
+            raise SystemExit(
+                f"checkpoint 的 dim_mask 把这几个字段整组关掉了：{dead}。"
+                f"它们的预测 Δ 恒为 0，误差指标会显示 0.0 —— 这个 checkpoint 的 "
+                f"开环误差没有意义，不能用来判 P1。先查 state_masks 为什么整组无效。")
+
+    masks = load_masks(args.data)
+    if masks is None:
+        print("[wm-eval] [!] 数据里没有 state_masks：误差按全体样本统计，"
+              "某个字段整组读不到时会出现 'n/a'（而不是 0）。", flush=True)
 
     rng = np.random.default_rng(args.seed)
     eids = load_episode_ids(args.data)
@@ -483,16 +549,29 @@ def evaluate(args):
 
     out = []
     for h in args.horizons:
-        r = rollout_error(model, S, A, S2, starts, h, dev, episode_ids=eids)
+        r = rollout_error(model, S, A, S2, starts, h, dev, episode_ids=eids, masks=masks)
         out.append(r)
         fin = r["open_loop_final"] or {}
-        print(f"[wm-eval] H={h:>3}  step: eef {r['step'].get('eef_mm', float('nan')):.1f}mm "
-              f"obj {r['step'].get('obj_mm', float('nan')):.1f}mm | "
-              f"open-loop avg: eef {r['open_loop'].get('eef_mm', float('nan')):.1f}mm "
-              f"obj {r['open_loop'].get('obj_mm', float('nan')):.1f}mm | "
-              f"**final(k={fin.get('k', '?')})**: eef {fin.get('eef_mm', float('nan')):.1f}mm "
-              f"obj {fin.get('obj_mm', float('nan')):.1f}mm | n_full {r['n_full']}", flush=True)
-    Path(args.report).write_text(json.dumps({"results": out}, indent=2), encoding="utf-8")
+        print(f"[wm-eval] H={h:>3}  step: eef {_fmt(r['step'].get('eef_mm'))} "
+              f"obj {_fmt(r['step'].get('obj_mm'))} | "
+              f"open-loop avg: eef {_fmt(r['open_loop'].get('eef_mm'))} "
+              f"obj {_fmt(r['open_loop'].get('obj_mm'))} | "
+              f"**final(k={fin.get('k', '?')})**: eef {_fmt(fin.get('eef_mm'))} "
+              f"obj {_fmt(fin.get('obj_mm'))} | n_full {r['n_full']}", flush=True)
+        if not r["open_loop_final_is_horizon"]:
+            print(f"[wm-eval] [!] H={h}: 没有起点能滚满 {h} 步（final 停在第 "
+                  f"{fin.get('k', '?')} 步，n_full={r['n_full']}）。这一行不能当 "
+                  f"{h} 步误差读 —— 要么加 --n-rollouts/补数据，要么改用更小的 H。", flush=True)
+        if fin.get("obj_mm") is None:
+            print(f"[wm-eval] [!] H={h}: obj 这一列没有有效样本（n/a），"
+                  f"不能据此判 P1 的物体误差。", flush=True)
+    Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.report).write_text(json.dumps(
+        {"data": str(args.data), "ckpt": str(args.ckpt),
+         "all_transitions": bool(args.all_transitions),
+         "split": ck.get("split"), "n_pool": int(len(pool)),
+         "n_starts": int(len(starts)), "masks": masks is not None,
+         "results": out}, indent=2), encoding="utf-8")
     print(f"[wm-eval] report -> {args.report}")
 
 

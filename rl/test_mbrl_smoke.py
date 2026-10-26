@@ -13,6 +13,9 @@
 5. shaped_reward 的成功项必须可微（旧的 0/1 硬门梯度为 0）。
 6. 世界模型训练/评估：按 episode 切分、open_loop_final 落盘、线性数据能学。
 7. 端到端：真实 train() 循环能把策略往"靠近目标"的方向推。
+8. 奖励前提：obj/goal 读不到（mask=0）时必须拒绝训练，不能拿 0 当坐标。
+9. 数据指纹：npz 的 scheme 与当前 scheme 不同源时必须拒绝。
+10. 分片合并：episode_ids 必须重编号，否则按 episode 切分会泄漏。
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ import torch.nn as nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import merge_shards  # noqa: E402
 import mbrl_jev  # noqa: E402
 import world_model  # noqa: E402
 from mbrl_jev import PolicyHead, check_actions, load_scheme, shaped_reward, soft_action  # noqa: E402
@@ -65,13 +69,21 @@ def make_transitions(path: Path, n=600, n_ep=30, seed=0):
     D = np.zeros(n, bool)
     D[np.linspace(20, n - 20, 5).astype(int)] = True
     EID = np.repeat(np.arange(n_ep), int(np.ceil(n / n_ep)))[:n]
+    ep_succ = np.zeros(n_ep, bool)
     np.savez_compressed(path, states=S, actions=A.astype(np.int64),
                         next_states=S.copy(), rewards=np.zeros(n, np.float32),
                         dones=D, successes=np.zeros(n, bool),
                         state_masks=np.ones((n, STATE_DIM), np.float32),
                         next_state_masks=np.ones((n, STATE_DIM), np.float32),
                         task_ids=(EID % 4).astype(np.int64),
-                        episode_ids=EID.astype(np.int64))
+                        episode_ids=EID.astype(np.int64),
+                        # 逐集字段：与 collect_transitions.py 的 schema_version=2 一致，
+                        # merge / 配对统计都要用
+                        episode_success=ep_succ,
+                        episode_truncated=np.zeros(n_ep, bool),
+                        episode_steps=np.bincount(EID, minlength=n_ep).astype(np.int64),
+                        episode_task=(np.arange(n_ep) % 4).astype(np.int64),
+                        episode_success_of_transition=ep_succ[EID])
     return path
 
 
@@ -272,6 +284,92 @@ def test_to_env_action_call_sites(td: Path):
 
 
 # ----------------------------------------------------------------------------
+# 6c. 奖励前提：obj/goal 读不到时必须拒绝训练（不能拿 0 当坐标）
+# ----------------------------------------------------------------------------
+
+def test_reward_requires_obj_and_goal(td: Path):
+    scheme = make_scheme(td / "scheme.json", horizon=1)
+    data = make_transitions(td / "tr.npz", n=200, n_ep=10)
+
+    d = dict(np.load(data, allow_pickle=True))
+    sm = d["state_masks"].copy()
+    sm[:, 10:13] = 0.0                       # goal_pos 全不可用（只剩 1 个关注物体时就是这样）
+    d["state_masks"] = sm
+    nog = td / "tr_nogoal.npz"
+    np.savez_compressed(nog, **d)
+
+    args = make_args(data=str(nog), scheme=str(scheme), out=str(td / "h.pt"),
+                     world_model=str(td / "does_not_exist.pt"))
+    try:
+        mbrl_jev.train(args)
+    except SystemExit as exc:
+        msg = str(exc)
+        assert "obj" in msg or "goal" in msg, f"报错信息没说清原因：{msg}"
+    else:
+        raise AssertionError(
+            "goal 维 mask=0 时仍然开训了 —— 距离奖励会变成到世界原点的距离，"
+            "P1 会把它误判成世界模型没学到接触")
+    print("    masked goal -> 拒绝训练")
+
+
+# ----------------------------------------------------------------------------
+# 6d. 数据指纹：npz 的 scheme 与当前 scheme 不同源时必须拒绝
+# ----------------------------------------------------------------------------
+
+def test_data_scheme_fingerprint(td: Path):
+    scheme = make_scheme(td / "scheme.json", horizon=1)
+    data = make_transitions(td / "tr.npz", n=200, n_ep=10)
+    d = dict(np.load(data, allow_pickle=True))
+    d["scheme_fp"] = np.str_("0000000000000000")     # 假装是另一份 scheme 采的
+    bad = td / "tr_badscheme.npz"
+    np.savez_compressed(bad, **d)
+
+    args = make_args(data=str(bad), scheme=str(scheme), out=str(td / "h.pt"),
+                     world_model=str(td / "does_not_exist.pt"))
+    try:
+        mbrl_jev.train(args)
+    except SystemExit as exc:
+        assert "scheme" in str(exc), f"报错信息没说清原因：{exc}"
+    else:
+        raise AssertionError("npz 的 scheme_fp 与当前 scheme 不符时仍然开训了")
+    print("    npz scheme mismatch -> 拒绝训练")
+
+
+# ----------------------------------------------------------------------------
+# 6e. 分片合并：episode_ids 必须重新编号，否则按 episode 切分会串味
+# ----------------------------------------------------------------------------
+
+def test_merge_shards_renumbers_episodes(td: Path):
+    shards = []
+    for i in range(2):
+        p = td / f"shard{i}.npz"
+        make_transitions(p, n=200, n_ep=10, seed=i)
+        d = dict(np.load(p, allow_pickle=True))
+        d["scheme_fp"] = np.str_(world_model.scheme_fingerprint(toy_reps(), 1))
+        np.savez_compressed(p, **d)
+        shards.append(str(p))
+
+    out = td / "merged.npz"
+    argv = sys.argv
+    sys.argv = ["merge_shards"] + shards + ["--out", str(out)]
+    try:
+        merge_shards.main()
+    finally:
+        sys.argv = argv
+
+    d = np.load(out, allow_pickle=True)
+    eid = d["episode_ids"]
+    assert len(np.unique(eid)) == 20, \
+        f"合并后只有 {len(np.unique(eid))} 个 episode（应为 20）—— 分片重号了，切分会串味"
+    assert d["episode_success"].shape == (20,), d["episode_success"].shape
+
+    tr, val, desc = world_model.make_split(len(eid), eid, None, 0.3, 0)
+    assert desc["by"] == "episode"
+    assert not (set(eid[tr]) & set(eid[val])), "train/val 出现了同一个 episode（泄漏）"
+    print(f"    merged eps {len(np.unique(eid))}  split tr {len(tr)} val {len(val)}")
+
+
+# ----------------------------------------------------------------------------
 # 6. 世界模型：按 episode 切分 + open_loop_final 落盘 + 线性数据能学
 # ----------------------------------------------------------------------------
 
@@ -285,6 +383,10 @@ def test_world_model_train_eval(td: Path):
         for _ in range(T):
             step_bins = rng.integers(-2, 3, 3)          # 每步 ≤2cm：真实轨迹的样子
             s = np.zeros(STATE_DIM, np.float32)
+            s[0:3] = (0.5, 0.1, 0.9)     # eef 必须可读，否则 dim_mask 会关掉它，
+                                         # 而 evaluate() 会拒绝评估这种 checkpoint。
+                                         # 三个分量都不能恒为 0（infer_mask 把"整列 0"
+                                         # 当成缺失字段）
             s[7:10], s[10:13] = obj, GOAL_XYZ
             s2 = s.copy()
             s2[7:10] = obj + 0.01 * step_bins           # 线性动力学
@@ -369,6 +471,9 @@ TESTS = [
     ("guards", test_action_space_guards),
     ("reward", test_success_term_is_differentiable),
     ("env_action", test_to_env_action_call_sites),
+    ("reward_mask", test_reward_requires_obj_and_goal),
+    ("data_scheme", test_data_scheme_fingerprint),
+    ("merge", test_merge_shards_renumbers_episodes),
     ("world_model", test_world_model_train_eval),
     ("train_loop", test_train_loop_moves_policy_toward_goal),
 ]

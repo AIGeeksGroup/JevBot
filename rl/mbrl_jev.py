@@ -22,9 +22,14 @@ BC 的动作分布。MBRL 训好 PolicyHead 之后，再把它的行为蒸馏回
 对每个想象步：
     a_soft = Σ_k p_k · bin_k          （Gumbel-softmax 松弛，bin_k 来自 scheme.reps/horizon）
     s_{t+1} = s_t + f_φ(s_t, a_soft)  （世界模型，参数冻结）
-    r_t = -‖obj − goal‖ + bonus·σ((ε − ‖obj−goal‖)/T)·1[上一步 ≥ ε]   （成功项可微）
+    s_{t+1}[10:13] = s_0[10:13]       （goal 钉回初值，堵住"移动预测目标"的作弊路径）
+    r_t = -‖obj − goal‖ + bonus·σ((ε − ‖obj−goal‖)/T)·1[上一步 ≥ ε]·1[还没成功过]   （成功项可微）
     J   = Σ γ^t r_t + γ^K·V(s_K)      （K 步想象 + critic bootstrap，bootstrap 取 detach）
     L   = −J/scale(J) + λ_v·MSE(V, J)/Var(J) + λ_bc·CE(π_head, a_bc)
+
+前提：obj_pos(7:10) 与 goal_pos(10:13) 必须可读。env_libero.world_state() 在拿不到
+obj_of_interest[0]/[1] 时会填 0 并置 mask=0，此时距离奖励没有定义 —— 所以想象起点
+会先按 state_masks 过滤，一个都不剩就直接报错（见 valid_reward_rows）。
 
 梯度只反传到 PolicyHead（世界模型冻结），所以显存是可控的。
 
@@ -60,7 +65,8 @@ import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from world_model import (ACTION_DIM, GRIPPER_VALUES, STATE_DIM, ResidualEnsemble,  # noqa: E402
-                         load_model, scheme_fingerprint)
+                         load_model, load_scheme_fp, load_state_masks,
+                         scheme_fingerprint)
 
 
 class PolicyHead(nn.Module):
@@ -160,12 +166,57 @@ def check_actions(A, n_bins, where=""):
                          f"[{A[:, 6].min()}, {A[:, 6].max()}]")
 
 
+def check_data_scheme(path, fp, where=""):
+    """数据里的动作下标必须与当前 scheme 同源。
+
+    形状校验查不出这件事：reps 变了，同一下标就是另一个物理动作，而 BC 项仍然
+    能跑出不断下降的 CE —— 只是学的是错的动作。world_model.train 已经校验了
+    npz 指纹，这里补上（bc 和 train 都会读 npz 的 actions）。
+    """
+    npz_fp = load_scheme_fp(path)
+    if npz_fp is not None and npz_fp != fp:
+        raise SystemExit(
+            f"[{where}] 数据是用另一份 scheme 采的（npz {npz_fp} vs 当前 {fp}）。"
+            f"动作下标的含义不同，BC/BPTT 都会学到错的动作 —— 换回采集时那份 scheme，或重采。")
+
+
+def valid_reward_rows(masks, cand, where="train"):
+    """筛掉 obj_pos / goal_pos 读不到的起点。
+
+    奖励是 distance(s[7:10], s[10:13])。env_libero.world_state() 在拿不到
+    obj_of_interest[0]/[1] 时会填 0 并置 mask=0：
+      - 只有 1 个关注物体 -> goal 全 0 -> 奖励变成"把物体推向世界坐标原点"；
+      - 一个都没有       -> obj 和 goal 都全 0 -> 距离恒 0、奖励恒 0、BPTT 无信号，
+                            而 P1 会把它误判成"世界模型没学到接触"。
+    所以这里直接不拿这些样本做想象起点，一个都不剩就报错（而不是静默训出垃圾）。
+    """
+    if masks is None:
+        print(f"[{where}] [!] 数据里没有 state_masks：无法确认 obj/goal 是否可读。"
+              f"如果 world_state() 曾经返回过 0，奖励就是错的。用 collect_transitions.py 重采可消除。",
+              flush=True)
+        return cand
+    ok = (masks[:, 7:13] > 0.5).all(axis=1)
+    keep = cand[ok[cand]]
+    dropped = len(cand) - len(keep)
+    if dropped:
+        print(f"[{where}] [!] {dropped}/{len(cand)} 个起点缺 obj/goal（mask=0），已剔除。"
+              f"这些样本的距离奖励没有定义。", flush=True)
+    if len(keep) == 0:
+        raise SystemExit(
+            f"[{where}] 所有起点都缺 obj_pos 或 goal_pos（第 7..12 维 mask=0）—— "
+            f"距离奖励没有定义，BPTT 无从训练。先查 env_libero.world_state() 的 "
+            f"obj_of_interest 是否拿得到两个物体（只有 1 个时 goal 维会是 0）。")
+    return keep
+
+
 def bc_pretrain(args):
     d = np.load(args.data, allow_pickle=True)
     S = torch.from_numpy(d["states"].astype(np.float32))
     A = torch.from_numpy(d["actions"].astype(np.int64))
     reps, n_bins, _horizon = load_scheme(args.scheme)
     check_actions(A.numpy(), n_bins, "bc")
+    fp = scheme_fingerprint(reps, _horizon)
+    check_data_scheme(args.data, fp, "bc")
     if S.ndim != 2 or S.shape[1] != STATE_DIM:
         raise SystemExit(f"states 形状应为 [N,{STATE_DIM}]，得到 {tuple(S.shape)}")
 
@@ -192,8 +243,11 @@ def bc_pretrain(args):
         print(f"[bc] epoch {ep + 1}/{args.epochs} ce {tot / max(cnt, 1):.4f}", flush=True)
 
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    # 必须带 scheme_fp：evaluate() 只在这个字段存在时才会拒绝错配的 scheme。
+    # 不写的话，用 A 训的 head 在 B 下评测会静默按 B 的含义解码下标。
     torch.save({"state_dict": head.state_dict(),
-                "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers}},
+                "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers},
+                "meta": {"method": "bc_pretrain", "scheme_fp": fp}},
                args.out)
     print(f"[bc] saved -> {args.out}")
 
@@ -208,12 +262,16 @@ def train(args):
     check_actions(A_bc, n_bins, "train")
     if S_all.ndim != 2 or S_all.shape[1] != STATE_DIM:
         raise SystemExit(f"states 形状应为 [N,{STATE_DIM}]，得到 {S_all.shape}")
+    fp = scheme_fingerprint(reps, horizon)
+    check_data_scheme(args.data, fp, "train")
 
     # 想象起点只取**非终止**状态：done 之后的"下一步"在世界模型里没有意义，
     # 从那里起滚 32 步会给策略一个假的回报基准。
     cand = np.where(~D_all)[0]
     if len(cand) == 0:
         raise SystemExit("数据里没有非终止转移（dones 全为 True），无法构造想象起点")
+    # 再筛掉 obj/goal 读不到的起点 —— 那些样本的距离奖励没有定义（见 valid_reward_rows）
+    cand = valid_reward_rows(load_state_masks(args.data), cand, "train")
 
     if args.log_every < 1:
         raise SystemExit("--log-every 必须 >= 1")
@@ -223,7 +281,21 @@ def train(args):
         raise SystemExit("--horizon（想象长度）必须 >= 1")
     if args.tau <= 0:
         raise SystemExit("--tau 必须 > 0（gumbel_softmax 会除零）")
-    fp = scheme_fingerprint(reps, horizon)
+    for name in ("lr", "gamma", "tau", "min_ret_std", "max_grad_norm", "success_temp"):
+        if not np.isfinite(getattr(args, name)):
+            raise SystemExit(f"--{name.replace('_', '-')} 不是有限数（得到 {getattr(args, name)}）")
+    if args.min_ret_std <= 0:
+        raise SystemExit("--min-ret-std 必须 > 0（为 0 时整批 return 相同会得到 inf，参数变 NaN）")
+    if not (0.0 <= args.gamma <= 1.0):
+        raise SystemExit(f"--gamma 必须在 [0,1]，得到 {args.gamma}")
+    if args.max_grad_norm <= 0:
+        raise SystemExit("--max-grad-norm 必须 > 0（负数会让梯度整体反号，而日志看不出异常）")
+    if args.lr <= 0:
+        raise SystemExit("--lr 必须 > 0")
+    if args.success_temp <= 0:
+        raise SystemExit("--success-temp 必须 > 0（越小越接近硬门）")
+    if args.vf_coef < 0 or args.bc_coef < 0:
+        raise SystemExit("--vf-coef / --bc-coef 不能为负")
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -317,13 +389,25 @@ def train(args):
         # BPTT 能工作的前提是世界模型的奖励真正依赖动作。∂dist/∂a ≈ 0 说明世界模型
         # 没学到"动作如何影响物体"（接触建模不足），调 lr / horizon 都没意义。
         # policy_grad 则直接回答"策略项到底有没有在训练"——旧 bug 下它恒为 0。
-        sens, pg_grad = None, None
+        sens, grip_sens, pg_grad = None, None, None
         if step == 1 or step % args.log_every == 0:
             with torch.enable_grad():
+                # 探针必须与训练**同一个量**：goal 钉回初值、滚几步、只看 6 个运动轴。
+                # 旧探针让世界模型自由预测 goal 再算距离，测到的是"动作能否推动预测
+                # 出来的 goal"—— 而训练图里那一路已经被 cat 切断了，于是 dD/da 会在
+                # 物体根本推不动的情况下照样过阈值。
                 a_probe = a0.detach().clone().requires_grad_(True)
-                s_probe = wm.step(s0.detach(), a_probe, requires_grad=True)
-                d_probe = torch.linalg.norm(s_probe[..., 7:10] - s_probe[..., 10:13], dim=-1)
-                sens = float(torch.autograd.grad(d_probe.sum(), a_probe)[0].abs().mean())
+                s_probe = s0.detach()
+                goal_p = s_probe[..., 10:13]
+                d_probe = torch.zeros(s_probe.shape[0], device=dev)
+                for _ in range(min(4, args.horizon)):
+                    s_probe = wm.step(s_probe, a_probe, requires_grad=True)
+                    s_probe = torch.cat([s_probe[..., :10], goal_p], dim=-1)
+                    d_probe = d_probe + torch.linalg.norm(
+                        s_probe[..., 7:10] - s_probe[..., 10:13], dim=-1)
+                g_probe = torch.autograd.grad(d_probe.sum(), a_probe)[0].detach()
+                sens = float(g_probe[..., :6].abs().mean())      # 只统计 6 个运动轴
+                grip_sens = float(g_probe[..., 6].abs().mean())  # 夹爪单独看
                 gs = torch.autograd.grad(policy_loss,
                                          [p for p in head.parameters() if p.requires_grad],
                                          retain_graph=True, allow_unused=True)
@@ -348,7 +432,8 @@ def train(args):
         if step % args.log_every == 0:
             rec = {"step": step, "ret": float(ret.mean().detach()), "ret_std": float(ret_std),
                    "policy_loss": float(policy_loss.detach()), "policy_grad": pg_grad,
-                   "dD_da": sens, "v_loss": float(v_loss.detach()), "bc": float(bc.detach()),
+                   "dD_da": sens, "dD_da_grip": grip_sens,
+                   "v_loss": float(v_loss.detach()), "bc": float(bc.detach()),
                    "grad_norm": float(gn), "dist": float(dist.mean().detach())}
             hist.append(rec)
             print(f"[mbrl] step {step}/{args.steps} ret {rec['ret']:.4f} "
@@ -385,7 +470,10 @@ def _write_report(args, hist):
         "dD_da": {"threshold": args.sens_threshold, "first": sens[0] if sens else None,
                   "last": sens[-1] if sens else None, "median": med,
                   "max": max(sens) if sens else None,
-                  "pass": bool(med is not None and med >= args.sens_threshold)},
+                  "pass": bool(med is not None and med >= args.sens_threshold),
+                  "probe": "4 步、goal 钉初值、只统计 6 个运动轴（与训练同一个量）"},
+        "dD_da_grip": [h.get("dD_da_grip") for h in hist
+                       if h.get("dD_da_grip") is not None],
         "policy_grad": {"first": pgrad[0] if pgrad else None,
                         "last": pgrad[-1] if pgrad else None,
                         "nonzero": bool(pgrad and min(pgrad) > 1e-12)},
@@ -428,7 +516,10 @@ def evaluate(args):
     ck = torch.load(args.head, map_location=dev)
     fp = scheme_fingerprint(reps, horizon)
     head_fp = (ck.get("meta") or {}).get("scheme_fp")
-    if head_fp is not None and head_fp != fp:
+    if head_fp is None:
+        print("[eval] [!] 这个 head 没有 scheme_fp（旧格式或旧版 bc 产物）：无法确认"
+              "它的下标用的是同一份 scheme。配对比较前请重训一次。", flush=True)
+    elif head_fp != fp:
         raise SystemExit(f"PolicyHead 是在另一份 scheme 上训的（{head_fp} vs {fp}），"
                          f"它的 argmax 下标在当前 scheme 下不是同一个动作")
     head = PolicyHead(n_bins=n_bins, hidden=ck["config"]["hidden"],
@@ -464,7 +555,9 @@ def evaluate(args):
             init_idx = None
             if inits:
                 init_idx = ep % len(inits)
-                env.set_init_state(inits[init_idx])
+                # apply_now=False：此刻 self._env 可能还是上一个任务的仿真器，
+                # 立刻应用会把这个任务的 init 灌进旧 sim（见 env.set_init_state 注释）
+                env.set_init_state(inits[init_idx], apply_now=False)
             else:
                 # env._init_state 不随任务切换自动清空：不清的话会把上一个任务的
                 # 初始状态带到这个任务上（静默串味）。

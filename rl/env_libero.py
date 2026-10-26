@@ -448,19 +448,23 @@ class LiberoRLEnv:
             raise ValueError(f"init 文件结构不对（应为状态列表）：{path}")
         return [np.asarray(s, float).ravel() for s in raw]
 
-    def set_init_state(self, state):
+    def set_init_state(self, state, apply_now=True):
         """设定 episode 初始状态；state=None 清除（回到 seed-only）。
 
         state：一条 init 状态（np 数组，如 load_inits()[i]）。缓存给下一次
         reset() —— reset 里 env.reset() 之后应用（镜像 LIBERO 官方评测脚本
-        libero/lifelong/evaluate.py 的顺序：reset -> set_init_state -> 空走几步）；
-        若 env 已存在，也立即应用一次（镜像 LIBERO ControlEnv.set_init_state
+        libero/lifelong/evaluate.py 的顺序：reset -> set_init_state -> 空走几步）。
+
+        apply_now：env 已存在时是否立刻也应用一次（镜像 LIBERO ControlEnv.set_init_state
         的即时语义），此时返回 obs，否则返回 None。
+        换任务时**必须**传 False：调用方通常是"先 set_init_state(新任务) 再
+        reset(新任务)"，此时 self._env 还是上一个任务的仿真器，立刻应用会把新任务
+        （sim state 维度可能不同）的 init 灌进旧仿真器 —— 轻则白算，重则 MuJoCo 报错。
 
         注意：_init_state 不随任务切换自动清空，换任务/换 init 要显式再 set。
         """
         self._init_state = None if state is None else np.asarray(state, float).ravel()
-        if self._init_state is not None and self._env is not None:
+        if apply_now and self._init_state is not None and self._env is not None:
             return self._env.set_init_state(self._init_state)
         return None
 
