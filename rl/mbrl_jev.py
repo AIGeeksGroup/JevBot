@@ -760,6 +760,22 @@ def evaluate(args):
     init_offset = getattr(args, "init_offset", 0)
     if per_task < 1 or args.max_steps < 1 or init_offset < 0:
         raise SystemExit("episodes-per-task/episodes 与 max-steps 必须为正整数，init-offset 必须非负")
+    video_every = getattr(args, "save_video_every", 0)
+    fps = getattr(args, "fps", 30)
+    if video_every < 0 or fps < 1:
+        raise SystemExit("save-video-every 不能为负，fps 必须为正整数")
+    video_ok = video_every > 0
+    agentview_frame = write_video = None
+    if video_ok:
+        try:
+            import imageio.v2  # noqa: F401
+            from eval_vla import agentview_frame, write_video
+        except ImportError as exc:
+            print(f"[eval] [!] 没有 imageio（{exc}）：关闭录像，继续评测。", flush=True)
+            video_ok = False
+    video_root = ((Path(args.out).parent if args.out else Path(".")) /
+                  "videos" / Path(args.head).stem)
+
     details, succ, total = [], 0, 0
     exposed_uids = set(meta.get("train_episode_uids", [])) | set(meta.get("val_episode_uids", []))
     evaluated_uids = set()
@@ -784,7 +800,7 @@ def evaluate(args):
                 # env._init_state 不随任务切换自动清空：不清的话会把上一个任务的
                 # 初始状态带到这个任务上（静默串味）。
                 env.set_init_state(None)
-            env.reset(task, seed=seed)
+            obs = env.reset(task, seed=seed)
             uid = None
             if not allow_legacy:
                 actual_spec = env.world_state_goal_spec()
@@ -801,6 +817,12 @@ def evaluate(args):
                 if uid in evaluated_uids:
                     raise SystemExit("评测包含重复初态；不能通过循环或重复init虚增样本数")
                 evaluated_uids.add(uid)
+            record = video_ok and ep % video_every == 0
+            frames = []
+            if record:
+                frame = agentview_frame(obs)
+                if frame is not None:
+                    frames.append(frame)
             done, truncated, info, steps = False, False, {}, 0
             for t in range(args.max_steps):
                 steps = t + 1
@@ -814,8 +836,12 @@ def evaluate(args):
                     a = np.array([al[0, k].argmax().item() for k in range(6)]
                                  + [gl[0].argmax().item()], dtype=np.int64)
                 # env.step 要的是**有符号 bin**（to_env_action 做下标 -> bin 的转换）
-                _obs, _r, done, info = env.step(
+                obs, _r, done, info = env.step(
                     to_env_action(a, [n_bins] * 6 + [3]))
+                if record:
+                    frame = agentview_frame(obs)
+                    if frame is not None:
+                        frames.append(frame)
                 if done:
                     break
             else:
@@ -823,12 +849,23 @@ def evaluate(args):
             # done = terminated or truncated；用 info 里的分项，别自己推
             truncated = bool(info.get("truncated", truncated))
             ok = bool(info.get("success")) if done else False
+            video_rel = None
+            if record and frames:
+                name = (f"{Path(task).stem}_init{init_idx}_seed{seed}_"
+                        f"success{int(ok)}.mp4")
+                video_path = video_root / name
+                try:
+                    write_video(video_path, frames, fps)
+                    video_rel = str(video_path)
+                except Exception as exc:
+                    print(f"[eval] [!] 录像失败（{name}）：{exc}", flush=True)
             succ += int(ok)
             total += 1
             details.append({"task": task, "seed": seed, "init_idx": init_idx,
                             "success": ok, "steps": steps, "truncated": truncated,
                             "episode_uid": uid,
-                            "init_file": init_file})
+                            "init_file": init_file,
+                            "video": video_rel})
             print(f"[eval] {task[:40]} ep {ep + 1}/{per_task} seed={seed} "
                   f"init={init_idx} success={ok} steps={steps}", flush=True)
 
@@ -927,6 +964,9 @@ def main():
     e.add_argument("--max-steps", type=int, default=300)
     e.add_argument("--seed", type=int, default=0)
     e.add_argument("--out", default=None, help="逐集结果 JSON（含 task/seed/init_idx/success）")
+    e.add_argument("--save-video-every", type=int, default=0,
+                   help="每多少集保存一段 agentview mp4（0=关闭）")
+    e.add_argument("--fps", type=int, default=30, help="录像帧率")
     e.add_argument("--device", default=None)
 
     args = ap.parse_args()
