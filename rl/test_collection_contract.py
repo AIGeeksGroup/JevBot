@@ -160,6 +160,33 @@ class CollectionTests(unittest.TestCase):
             with np.load(out) as d:
                 np.testing.assert_array_equal(d["actions"], np.ones((2, 7), dtype=np.int64))
 
+    def test_prototype_goal_metadata_is_preserved_in_dynamics_data(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "task.bddl").write_text("task")
+            scheme = root / "scheme.json"
+            scheme.write_text(json.dumps({"horizon": 8, "n_bins": 3,
+                                          "reps": [[-.1, 0., .1]] * 6}))
+            representation = {"kind": "success_offset_prototypes_v1",
+                              "offsets_m": [[0., 0., .01 * i] for i in range(5)],
+                              "count": 5, "source": "fixture"}
+            calibration = {"state_contract": STATE_CONTRACT, "task": "task",
+                           "goal_spec": dict(SPEC, goal_representation=representation),
+                           "calibration_episode_uids": ["external_calibration_case"]}
+            goal_path = root / "goal.json"
+            goal_path.write_text(json.dumps(calibration))
+            out = root / "prototype.npz"
+            argv = ["collect", "--random", "--scheme", str(scheme), "--bddl-dir", str(root),
+                    "--tasks", "task", "--init-dir", str(root), "--episodes", "1", "--out", str(out),
+                    "--goal-calibration", str(goal_path)]
+            with patch.object(collect, "LiberoRLEnv", FakeEnv), patch.object(sys, "argv", argv), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                collect.main()
+            with np.load(out, allow_pickle=False) as data:
+                saved = json.loads(str(data["goal_specs_json"]))["task"]
+                self.assertEqual(saved["goal_representation"], representation)
+                self.assertEqual(data["calibration_episode_uids"].tolist(), ["external_calibration_case"])
+
 
 if __name__ == "__main__":
     unittest.main()

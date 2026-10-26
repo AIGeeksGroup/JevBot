@@ -67,6 +67,19 @@ class GoalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "richer goal"):
                 goal.calibrate(source)
 
+    def test_dispersed_official_successes_can_be_explicit_prototypes(self):
+        with tempfile.TemporaryDirectory(prefix="jev_goal_proto_") as tmp:
+            source = Path(tmp) / "bc.npz"
+            heights = (0.02, 0.04, 0.08, 0.10, 0.14)
+            write_fixture(source, heights=heights, successes=(True,) * len(heights))
+            result = goal.calibrate(source, representation="prototypes")
+            representation = result["goal_spec"]["goal_representation"]
+            self.assertEqual(result["calibration_schema_version"], 2)
+            self.assertEqual(representation["kind"], "success_offset_prototypes_v1")
+            self.assertEqual(representation["count"], 5)
+            np.testing.assert_allclose(np.asarray(representation["offsets_m"])[:, 2], heights)
+            self.assertGreater(result["dispersion"]["p95_m"], 0.03)
+
     def test_nonfinite_terminal_position_is_rejected(self):
         with tempfile.TemporaryDirectory(prefix="jev_goal_finite_") as tmp:
             source = Path(tmp) / "bc.npz"

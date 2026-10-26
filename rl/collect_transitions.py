@@ -14,6 +14,14 @@ from world_model import load_scheme, scheme_fingerprint
 from world_state_contract import STATE_CONTRACT, episode_uid
 
 
+GOAL_BINDING_KEYS = ("predicate", "object", "target", "target_kind", "goal_offset")
+
+
+def physical_goal_spec(spec):
+    """Fields determined by the simulator; shaping metadata is calibrated separately."""
+    return {key: spec.get(key) for key in GOAL_BINDING_KEYS}
+
+
 def choose_actions(model, batch, counts7, rng, random_policy):
     """Return option indices; environment conversion happens only at step()."""
     if random_policy:
@@ -107,15 +115,18 @@ def main():
             init = inits[index] if inits else None
             env.set_init_state(init, apply_now=False)
             obs = env.reset(task, seed=seed)
-            spec = env.world_state_goal_spec()
-            if calibration and calibration["goal_spec"] != spec:
+            env_spec = env.world_state_goal_spec()
+            if calibration and physical_goal_spec(calibration["goal_spec"]) != physical_goal_spec(env_spec):
                 raise ValueError("Calibration goal binding differs from BDDL source/target")
+            spec = dict(env_spec)
+            if calibration and "goal_representation" in calibration["goal_spec"]:
+                spec["goal_representation"] = calibration["goal_spec"]["goal_representation"]
             if goal_spec is not None and spec != goal_spec:
                 raise ValueError("Goal binding changed within shard")
             goal_spec = spec
             if head is not None and head_meta.get("goal_spec") != spec:
                 raise ValueError("Head goal binding differs from simulator task")
-            uid = episode_uid(bddl.read_bytes(), init, seed, spec)
+            uid = episode_uid(bddl.read_bytes(), init, seed, env_spec)
             if uid in uids:
                 raise ValueError("Repeated task/init case; change init-offset")
             uids.append(uid)

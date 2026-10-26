@@ -20,9 +20,11 @@ import numpy as np
 from world_state_contract import STATE_CONTRACT
 
 
-def calibrate(data_path, max_p95_m=0.03):
+def calibrate(data_path, max_p95_m=0.03, representation="point"):
     if not np.isfinite(max_p95_m) or max_p95_m <= 0:
         raise ValueError("max-p95-m must be a finite positive distance in metres")
+    if representation not in ("point", "prototypes"):
+        raise ValueError("representation must be 'point' or 'prototypes'")
     with np.load(data_path, allow_pickle=False) as archive:
         required = {"schema_version", "state_contract", "data_source", "tasks", "task_ids",
                     "goal_specs_json", "states", "next_states", "state_masks", "next_state_masks",
@@ -100,15 +102,25 @@ def calibrate(data_path, max_p95_m=0.03):
     median = np.median(offsets, axis=0)
     deviations = np.linalg.norm(offsets - median, axis=1)
     p95 = float(np.quantile(deviations, 0.95))
-    if p95 > max_p95_m:
+    if representation == "point" and p95 > max_p95_m:
         raise ValueError(f"Successful offsets are too dispersed: p95={p95:.4f} m > {max_p95_m:.4f} m; "
                          "a single fixed offset is inadequate; use a richer goal representation")
     updated_spec = dict(spec, goal_offset=median.tolist())
+    if representation == "prototypes":
+        if len(offsets) < 5:
+            raise ValueError("Prototype goal representation needs at least 5 independent official successes")
+        updated_spec["goal_representation"] = {
+            "kind": "success_offset_prototypes_v1",
+            "offsets_m": offsets.tolist(),
+            "count": int(len(offsets)),
+            "source": "independent_official_success_terminals",
+        }
     digest = hashlib.sha256()
     with Path(data_path).open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(chunk)
-    return {"calibration_schema_version": 1, "state_contract": STATE_CONTRACT, "task": task,
+    return {"calibration_schema_version": 2 if representation == "prototypes" else 1,
+            "state_contract": STATE_CONTRACT, "task": task,
             "goal_spec": updated_spec, "calibration_episode_uids": sorted(uids.tolist()),
             "successful_episode_uids": success_uids, "successful_samples": len(offsets),
             "successful_episodes": len(success_uids), "calibration_episodes": len(uids),
@@ -116,7 +128,9 @@ def calibrate(data_path, max_p95_m=0.03):
                            "max_m": float(deviations.max()), "limit_p95_m": float(max_p95_m)},
             "previous_goal_offset": old_offset.tolist(), "source_data": str(Path(data_path).resolve()),
             "source_sha256": digest.hexdigest(),
-            "method": "median_terminal_source_minus_unshifted_anchor",
+            "method": ("official_success_offset_prototypes" if representation == "prototypes" else
+                       "median_terminal_source_minus_unshifted_anchor"),
+            "representation": representation,
             "note": "Reachable distance proxy from successful BC cases; official simulator success remains authoritative. "
                     "All calibration episode_uids are exposed cases and must be excluded from final evaluation."}
 
@@ -126,12 +140,13 @@ def main():
     parser.add_argument("--data", required=True)
     parser.add_argument("--out", required=True)
     parser.add_argument("--max-p95-m", type=float, default=0.03)
+    parser.add_argument("--representation", choices=("point", "prototypes"), default="point")
     args = parser.parse_args()
     target = Path(args.out)
     if target.exists():
         parser.error("Output exists; choose a new calibration artifact path")
     try:
-        result = calibrate(args.data, args.max_p95_m)
+        result = calibrate(args.data, args.max_p95_m, args.representation)
     except (ValueError, KeyError, OSError) as exc:
         parser.error(str(exc))
     target.parent.mkdir(parents=True, exist_ok=True)

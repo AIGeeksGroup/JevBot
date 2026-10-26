@@ -117,8 +117,21 @@ def soft_action(axis_logits, grip_logits, reps, horizon, tau=1.0, hard=False):
     return torch.cat([axes, grip.unsqueeze(-1)], dim=-1)
 
 
+def goal_distance(s_next, goal_deltas=None):
+    """Distance to a point goal or the nearest calibrated official-success prototype."""
+    obj = s_next[..., 7:10]
+    goal = s_next[..., 10:13]
+    if goal_deltas is None:
+        return torch.linalg.norm(obj - goal, dim=-1)
+    deltas = torch.as_tensor(goal_deltas, dtype=s_next.dtype, device=s_next.device)
+    if deltas.ndim != 2 or deltas.shape[1] != 3 or not len(deltas) or not torch.isfinite(deltas).all():
+        raise ValueError("goal_deltas must be a nonempty finite [K,3] tensor")
+    candidates = goal.unsqueeze(-2) + deltas
+    return torch.linalg.norm(obj.unsqueeze(-2) - candidates, dim=-1).min(dim=-1).values
+
+
 def shaped_reward(s_next, eps_m=0.05, prev_dist=None, bonus=1.0, temp=0.01,
-                  won=None, gamma=1.0):
+                  won=None, gamma=1.0, goal_deltas=None):
     """负距离 + 有界的 potential 差分；它不是官方成功谓词。
 
     旧的 sigmoid 入口项在 eps 外每步都能领到近 0.5 分，策略可在阈值外悬停刷分。
@@ -126,7 +139,7 @@ def shaped_reward(s_next, eps_m=0.05, prev_dist=None, bonus=1.0, temp=0.01,
     移动无法反复领取正奖励。prev_dist 必须保留计算图，才能正确消去路径梯度。
     won 仅用于兼容旧调用方：已进入过的轨迹停止额外塑形；主距离项始终保留。
     """
-    dist = torch.linalg.norm(s_next[..., 7:10] - s_next[..., 10:13], dim=-1)
+    dist = goal_distance(s_next, goal_deltas)
     if prev_dist is None:
         return -dist, dist
     temperature = max(float(temp), 1e-6)
@@ -257,7 +270,29 @@ def training_contract(data, allow_legacy=False):
     offset = np.asarray(spec.get("goal_offset", [0, 0, 0]), dtype=float)
     if offset.shape != (3,) or not np.isfinite(offset).all():
         raise SystemExit("goal_offset 必须是有限的 3 维米制偏移")
+    try:
+        goal_prototype_deltas(spec)
+    except ValueError as exc:
+        raise SystemExit(f"goal_representation 无效：{exc}") from exc
     return {"state_contract": contract, "task": task, "goal_spec": spec, "legacy": False}
+
+
+def goal_prototype_deltas(spec):
+    """Return prototype offsets relative to the state goal anchor, or None for a point goal."""
+    representation = spec.get("goal_representation")
+    if representation is None:
+        return None
+    if not isinstance(representation, dict) or representation.get("kind") != "success_offset_prototypes_v1":
+        raise ValueError("unsupported prototype kind")
+    offsets = np.asarray(representation.get("offsets_m", []), dtype=np.float32)
+    count = representation.get("count")
+    if offsets.ndim != 2 or offsets.shape[1:] != (3,) or len(offsets) < 5 \
+            or count != len(offsets) or not np.isfinite(offsets).all():
+        raise ValueError("prototype offsets must be finite [K,3], K>=5, with matching count")
+    center = np.asarray(spec.get("goal_offset", []), dtype=np.float32)
+    if center.shape != (3,) or not np.isfinite(center).all():
+        raise ValueError("prototype center goal_offset must be finite [3]")
+    return offsets - center[None, :]
 
 
 def model_step_and_uncertainty(wm, s, a, members=None):
@@ -436,6 +471,9 @@ def train(args):
     torch.manual_seed(args.seed)
     np.random.seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    goal_deltas_np = None if allow_legacy else goal_prototype_deltas(contract["goal_spec"])
+    goal_deltas = (None if goal_deltas_np is None else
+                   torch.from_numpy(goal_deltas_np).to(device=dev, dtype=torch.float32))
     wm_ck = torch.load(args.world_model, map_location="cpu")
     wm_fp = wm_ck.get("config", {}).get("scheme_fp")
     if wm_fp is None and not allow_legacy:
@@ -493,7 +531,7 @@ def train(args):
         gamma = args.gamma
         ret = torch.zeros(s.shape[0], device=dev)
         disc = 1.0
-        prev_dist = torch.linalg.norm(s[..., 7:10] - s[..., 10:13], dim=-1)
+        prev_dist = goal_distance(s, goal_deltas)
         # goal 在一条 episode 里是常量。世界模型也预测 goal 维，如果原样往下滚，
         # 策略可以靠"把预测的 goal 挪到物体旁边"来降低距离 —— 典型的 model-based
         # reward hacking，而且 dD/da 诊断看不出来。每步都把 goal 钉回初值。
@@ -513,7 +551,8 @@ def train(args):
             s, uncertainty = model_step_and_uncertainty(wm, s, a_soft, members)
             s = torch.cat([s[..., :10], goal0], dim=-1)  # 只保留前 10 维的计算图
             r, dist = shaped_reward(s, args.success_eps, prev_dist,
-                                    args.success_bonus, args.success_temp, won=won, gamma=gamma)
+                                    args.success_bonus, args.success_temp, won=won, gamma=gamma,
+                                    goal_deltas=goal_deltas)
             r = r - uncertainty_coef * uncertainty
             uncertainty_sum = uncertainty_sum + disc * uncertainty
             # 成功只认一次：进入过就不再给（否则在 eps 附近来回抖动能反复刷 bonus）
@@ -750,6 +789,8 @@ def evaluate(args):
             if not allow_legacy:
                 actual_spec = env.world_state_goal_spec()
                 expected_spec = meta.get("goal_spec", {})
+                # goal_representation is calibrated shaping metadata; the simulator
+                # can verify only the physical BDDL binding and median state anchor.
                 for key in ("predicate", "object", "target", "target_kind", "goal_offset"):
                     if actual_spec.get(key) != expected_spec.get(key):
                         raise SystemExit(f"评测环境的目标 {key} 与 head 不一致；请核对任务及 --goal-offset")

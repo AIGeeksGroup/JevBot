@@ -37,7 +37,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import merge_shards  # noqa: E402
 import mbrl_jev  # noqa: E402
 import world_model  # noqa: E402
-from mbrl_jev import PolicyHead, check_actions, load_scheme, shaped_reward, soft_action  # noqa: E402
+from mbrl_jev import (PolicyHead, check_actions, goal_distance, load_scheme,
+                      shaped_reward, soft_action)  # noqa: E402
 from world_model import GRIPPER_VALUES, ResidualEnsemble, normalize_action  # noqa: E402
 
 N_BINS = 33
@@ -262,6 +263,15 @@ def test_success_term_is_differentiable(td: Path):
     # 回归：离开成功区再进来不能再给一次（不然在 eps 附近抖就能刷 bonus）
     r3, _ = shaped_reward(s, 0.05, prev_out, 1.0, 0.01, won=torch.ones(1, dtype=torch.bool))
     assert float(r3.detach()) < float(r.detach()) - 0.5, "重复进入仍给了成功奖励"
+
+    # A broad official success region must use the nearest calibrated prototype,
+    # while the state still carries one median anchor in its last three fields.
+    proto_state = torch.zeros(1, STATE_DIM)
+    proto_state[:, 7:10] = torch.tensor([[0.53, 0.5, 0.5]])
+    proto_state[:, 10:13] = GOAL_XYZ
+    deltas = torch.tensor([[0.04, 0.0, 0.0], [-0.04, 0.0, 0.0]])
+    assert torch.allclose(goal_distance(proto_state), torch.tensor([0.03]), atol=1e-6)
+    assert torch.allclose(goal_distance(proto_state, deltas), torch.tensor([0.01]), atol=1e-6)
     print(f"    grad {float(g[0, 7:10].abs().sum()):.3e}")
 
 
