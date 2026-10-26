@@ -417,11 +417,15 @@ def infer_mask(states: np.ndarray) -> np.ndarray:
 
 
 def train(args):
+    args.rollout_horizon = getattr(args, "rollout_horizon", 1)
+    args.rollout_coef = getattr(args, "rollout_coef", 1.0)
     for name in ("epochs", "batch_size", "hidden", "layers", "n_models"):
         if getattr(args, name) < 1:
             raise SystemExit(f"{name} 必须为正")
     if args.lr <= 0 or not np.isfinite(args.lr):
         raise SystemExit("lr 必须为有限正数")
+    if args.rollout_horizon < 1 or args.rollout_coef < 0 or not np.isfinite(args.rollout_coef):
+        raise SystemExit("rollout-horizon 必须 >=1，rollout-coef 必须为有限非负数")
     contract = validate_data_contract(args.data, getattr(args, "allow_legacy_data", False))
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
     S, S2, mask = clean_states(args.data, S, S2, getattr(args, "allow_legacy_data", False))
@@ -465,9 +469,43 @@ def train(args):
     model.dim_mask.copy_(torch.from_numpy(dim_valid))
     target = S2 - S
 
+    tr_lengths = trajectory_lengths(S, S2, eids, D, mask, pool=tr)
+    val_lengths = trajectory_lengths(S, S2, eids, D, mask, pool=val)
+    tr_windows = np.asarray(tr)[tr_lengths[np.asarray(tr)] >= args.rollout_horizon]
+    val_windows = np.asarray(val)[val_lengths[np.asarray(val)] >= args.rollout_horizon]
+    if args.rollout_horizon > 1 and (not len(tr_windows) or not len(val_windows)):
+        raise SystemExit(
+            f"rollout-horizon={args.rollout_horizon} 没有完整的 train/val 窗口："
+            f"train={len(tr_windows)} val={len(val_windows)}")
+    if args.rollout_horizon > 1:
+        print(f"[wm] open-loop train H={args.rollout_horizon}: "
+              f"train_windows={len(tr_windows)} val_windows={len(val_windows)} "
+              f"coef={args.rollout_coef}", flush=True)
+
     def batch(idx):
         return (torch.from_numpy(S[idx]).to(dev), torch.from_numpy(A[idx]).to(dev),
                 torch.from_numpy(target[idx]).to(dev), torch.from_numpy(mask[idx]).to(dev))
+
+    def open_loop_loss(starts):
+        """Teacher-free recorded-action rollout loss for every ensemble member."""
+        starts = np.asarray(starts, np.int64)
+        state = torch.from_numpy(S[starts]).to(dev)[:, None, :].expand(
+            -1, model.n_models, -1).clone()
+        numerator = torch.zeros((), device=dev)
+        denominator = torch.zeros((), device=dev)
+        for k in range(args.rollout_horizon):
+            idx = starts + k
+            action = torch.from_numpy(A[idx]).to(dev)
+            predicted = []
+            for member, net in enumerate(model.nets):
+                x = torch.cat([state[:, member, :], action], dim=-1)
+                predicted.append(state[:, member, :] + net(x) * model.dim_mask)
+            state = torch.stack(predicted, dim=1)
+            truth = torch.from_numpy(S2[idx]).to(dev)[:, None, :]
+            valid = torch.from_numpy(mask[idx]).to(dev)[:, None, :]
+            numerator = numerator + (((state - truth) ** 2) * valid).sum()
+            denominator = denominator + valid.sum() * model.n_models
+        return numerator / denominator.clamp_min(1)
 
     best_val = float("inf")
     wrote = False
@@ -481,8 +519,15 @@ def train(args):
             pred = model(s, a)                         # [B,N,S]
             # 除以 n_models：报告的 loss 才是"每个成员的 MSE"，能直接对 P1 的
             # 「obj 误差 < 10mm」比较；否则集成数一改阈值就漂。
-            loss = (((pred - y[:, None, :]) ** 2) * m[:, None, :]).sum() \
+            one_loss = (((pred - y[:, None, :]) ** 2) * m[:, None, :]).sum() \
                 / (m.sum().clamp_min(1) * model.n_models)
+            if args.rollout_horizon > 1 and args.rollout_coef > 0:
+                starts = np.random.default_rng(args.seed * 100000 + ep * 1000 + i).choice(
+                    tr_windows, size=min(args.batch_size, len(tr_windows)), replace=False)
+                rollout_loss = open_loop_loss(starts)
+            else:
+                rollout_loss = torch.zeros((), device=dev)
+            loss = one_loss + args.rollout_coef * rollout_loss
             opt.zero_grad(set_to_none=True)
             loss.backward()
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -499,25 +544,36 @@ def train(args):
                 numerator += float((((pred - y[:, None, :]) ** 2) * m[:, None, :]).sum())
                 denominator += float(m.sum()) * model.n_models
         vloss = numerator / max(denominator, 1)
-        if vloss < best_val:
-            best_val = vloss
+        if args.rollout_horizon > 1 and args.rollout_coef > 0:
+            with torch.no_grad():
+                val_open_loop = float(open_loop_loss(val_windows))
+        else:
+            val_open_loop = 0.0
+        selection_loss = vloss + args.rollout_coef * val_open_loop
+        if selection_loss < best_val:
+            best_val = selection_loss
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
             torch.save({"state_dict": model.state_dict(),
                         "config": {"hidden": args.hidden, "layers": args.layers,
                                    "n_models": args.n_models, "state_dim": STATE_DIM,
                                    "action_dim": ACTION_DIM,
                                    "dim_mask": model.dim_mask.detach().cpu().tolist(),
-                                   "scheme_fp": fp},
+                                   "scheme_fp": fp,
+                                   "rollout_horizon": args.rollout_horizon,
+                                   "rollout_coef": args.rollout_coef},
                         "split": split,
                         "data_identity": identity,
                         "data_contract": contract,
                         "train_idx": torch.from_numpy(np.asarray(tr, np.int64)),
                         "val_idx": torch.from_numpy(np.asarray(val, np.int64)),
                         "train_episode_uids": exposed_uids,
-                        "best_val": best_val}, args.out)
+                        "best_val": best_val,
+                        "best_one_step_val": vloss,
+                        "best_open_loop_val": val_open_loop}, args.out)
             wrote = True
         print(f"[wm] epoch {ep + 1}/{args.epochs} train {tot / max(len(tr), 1):.6e} "
-              f"val {vloss:.6e} best {best_val:.6e}", flush=True)
+              f"val1 {vloss:.6e} valH {val_open_loop:.6e} select {selection_loss:.6e} "
+              f"best {best_val:.6e}", flush=True)
     if wrote:
         print(f"[wm] saved -> {args.out}  (best_val {best_val:.6e})")
     else:
@@ -893,6 +949,10 @@ def main():
                    help=">0 时把这么多任务整块留作 val（需要数据里有 task_ids）")
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--device", default=None)
+    t.add_argument("--rollout-horizon", type=int, default=1,
+                   help="训练时 teacher-free 开环损失长度；1 保持原单步训练")
+    t.add_argument("--rollout-coef", type=float, default=1.0,
+                   help="开环损失权重（rollout-horizon>1 时生效）")
     t.add_argument("--allow-legacy-data", action="store_true", help="仅允许旧/合成数据作技术诊断，不构成 P1 通过证据")
 
     e = sub.add_parser("eval")
