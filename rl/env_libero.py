@@ -338,16 +338,17 @@ class LiberoRLEnv:
         if scheme_artifact is not None:
             self.reps, self.horizon = load_scheme_artifact(scheme_artifact)
             # t_norm 分母：用 BC 侧存下的代表性 demo 长度（t_norm = step/(T-1)）。
-            # 没有该字段（旧工件）才退回预算口径，并说明量程会差约 10 倍。
+            # 旧工件没有该字段；对应的旧 BC JSONL 也可能根本没有 t_norm。
+            # 这种情况下必须省略该键，避免给旧 checkpoint 注入训练时未见字段。
             _denom = read_scheme_meta(scheme_artifact).get("t_norm_denom")
             if _denom:
                 self._t_norm_denom = float(_denom)
             else:
                 self._t_norm_denom = None
                 warnings.warn(
-                    "scheme 工件里没有 t_norm_denom（旧版工件）：t_norm 会退回用 "
-                    "评测预算做分母，与 BC 的量程可能差约 10 倍。重跑 make_questions.py "
-                    "可生成带该字段的新工件。", stacklevel=2)
+                    "scheme 工件里没有 t_norm_denom（旧版工件）：为匹配旧 BC JSONL，"
+                    "state 将省略 t_norm。只有使用新版 make_questions.py 重新生成训练数据"
+                    "和 scheme 后才应启用该字段。", stacklevel=2)
         else:
             self.horizon = int(horizon or 1)
             self.reps = _fallback_reps(n_bins, self.horizon)
@@ -613,23 +614,20 @@ class LiberoRLEnv:
         #   分母：BC 是逐 episode 按该 demo 实际长度 T 归一的；评测事先不知道 episode
         #   真实长度，所以用 scheme 工件里存的代表性 T-1（训练集 demo 中位数，由
         #   make_questions.py 写入 t_norm_denom），让评测的 t_norm 与 BC 落在同一量程。
-        #   只有旧工件没有该字段时，才退回"控制步预算"作分母（此时量程可能差约 10 倍，
-        #   加载时会 warn）。
+        #   旧工件没有该字段时省略 t_norm，以匹配旧训练 JSONL；不能用评测预算编造一个
+        #   checkpoint 从未见过的字段。
         control_step = self._step * self.horizon
-        if self._t_norm_denom:
-            total_control_steps = self._t_norm_denom + 1     # 还原成 T，下面减 1
-        else:
-            total_control_steps = self.max_steps * self.horizon
         state = {
             "task": self._task_text,
             "step": int(control_step),
-            "t_norm": round(control_step / max(total_control_steps - 1, 1), 3),
             "eef_pos_m": [round(float(v), 4) for v in eef],
             "eef_rotvec": [round(float(v), 4) for v in rotvec],
             # build_state 用 gripper_states[ei][0]（qpos[0]），这里对齐它，
             # 不用 bridge 的 q0-q1（那是 Jev 几何那条链的约定）
             "gripper_open_m": round(float(q[0]), 4),
         }
+        if self._t_norm_denom:
+            state["t_norm"] = round(control_step / self._t_norm_denom, 3)
         if self._last_cmd is not None:
             state["last_cmd"] = [round(float(v), 3) for v in self._last_cmd]
         out = {"state": state}
