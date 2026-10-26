@@ -17,16 +17,22 @@ PPO/GRPO 是 model-free：梯度全靠真实 rollout 采样，样本效率低。
 BC 的动作分布。MBRL 训好 PolicyHead 之后，再把它的行为蒸馏回 VLM readout。
 这条"MBRL 在低维空间探索 → 蒸馏回 VLM"的路径，是 v5 文档 3.2(b)(c) 的落地方式。
 
-## 优化目标
+## 优化目标（2026-10-26 修正后）
 
 对每个想象步：
-    a_soft = Σ_k p_k · bin_k        （Gumbel-softmax 松弛，bin_k 来自 scheme.reps/horizon）
+    a_soft = Σ_k p_k · bin_k          （Gumbel-softmax 松弛，bin_k 来自 scheme.reps/horizon）
     s_{t+1} = s_t + f_φ(s_t, a_soft)  （世界模型，参数冻结）
-    r_t = -‖obj − goal‖ + success_bonus·1[‖obj − goal‖ < ε]
-    J = Σ γ^t r_t + γ^K V(s_K)       （K 步想象 + critic bootstrap）
-    L = −J + λ_v·MSE(V, J) + λ_bc·CE(π_head, a_bc)
+    r_t = -‖obj − goal‖ + bonus·σ((ε − ‖obj−goal‖)/T)·1[上一步 ≥ ε]   （成功项可微）
+    J   = Σ γ^t r_t + γ^K·V(s_K)      （K 步想象 + critic bootstrap，bootstrap 取 detach）
+    L   = −J/scale(J) + λ_v·MSE(V, J)/Var(J) + λ_bc·CE(π_head, a_bc)
 
 梯度只反传到 PolicyHead（世界模型冻结），所以显存是可控的。
+
+[!] 2026-10-26 修掉的旧 bug：旧实现先算 `ret_norm = (ret − ret.mean()) / ret.std()`，
+再优化 `−ret_norm.mean()`。中心化后的批次均值**恒等于 0**，策略项的梯度被彻底抵消
+—— 那版 `train` 实际上只优化了 critic 和 BC 正则，想象回报对策略没有任何作用。
+现在的目标直接最大化想象回报本身，只对**尺度**（detach 后的 std / var）归一化，
+不做中心化。回归测试见 `rl/test_mbrl_smoke.py`。
 
 用法：
     # 1) 先用转移数据做 BC 预训练（给 PolicyHead 一个合理起点）
@@ -37,7 +43,7 @@ BC 的动作分布。MBRL 训好 PolicyHead 之后，再把它的行为蒸馏回
     # 3) 在真实环境评估 PolicyHead 与 BC 的差距
     python rl/mbrl_jev.py eval --head head_mbrl.pt --scheme ... --bddl-dir ... --episodes 20
 
-⚠️ 未在真实 LIBERO 上验证。第一次跑请用小 --steps 冒烟，确认 loss 不 NaN。
+[!] 未在真实 LIBERO 上验证。第一次跑请用小 --steps 冒烟，确认 loss 不 NaN。
 """
 
 from __future__ import annotations
@@ -53,7 +59,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from world_model import ACTION_DIM, STATE_DIM, ResidualEnsemble, load_model  # noqa: E402
+from world_model import (ACTION_DIM, GRIPPER_VALUES, STATE_DIM, ResidualEnsemble,  # noqa: E402
+                         load_model, scheme_fingerprint)
 
 
 class PolicyHead(nn.Module):
@@ -75,40 +82,94 @@ class PolicyHead(nn.Module):
 
 
 def soft_action(axis_logits, grip_logits, reps, horizon, tau=1.0, hard=False):
-    """Gumbel-softmax 松弛：返回 [.., 7] 的连续动作（前 6 轴为动作单位/horizon，末位 -1/0/+1）。"""
+    """Gumbel-softmax 松弛：返回 [.., 7] 的连续动作（前 6 轴为动作单位/horizon，末位 -1/0/+1）。
+
+    夹爪码与 env_libero / rl_common 保持同一约定：
+        0=open → −1.0，1=close → +1.0，2=hold → 0.0
+    （旧写法用"下标减 1"，把 close 编成 0、hold 编成 +1 —— 注释和实际语义对不上。）
+    """
     p_axis = F.gumbel_softmax(axis_logits, tau=tau, hard=hard, dim=-1)     # [..,6,K]
     p_grip = F.gumbel_softmax(grip_logits, tau=tau, hard=hard, dim=-1)     # [..,3]
     reps_t = torch.as_tensor(reps, dtype=axis_logits.dtype, device=axis_logits.device) / horizon
     axes = (p_axis * reps_t).sum(-1)                                       # [..,6]
-    grip = p_grip[..., 0] * -1.0 + p_grip[..., 2] * 1.0                    # 开/保持/合
+    grip = p_grip[..., 0] * GRIPPER_VALUES[0] + p_grip[..., 1] * GRIPPER_VALUES[1] \
+        + p_grip[..., 2] * GRIPPER_VALUES[2]
     return torch.cat([axes, grip.unsqueeze(-1)], dim=-1)
 
 
-def shaped_reward(s_next, eps_m=0.05, prev_dist=None, bonus=1.0):
-    """稠密塑形奖励 + 成功代理。
+def shaped_reward(s_next, eps_m=0.05, prev_dist=None, bonus=1.0, temp=0.01, won=None):
+    """稠密塑形奖励 + 可微的成功入口项。
 
-    r = -dist + bonus·1[dist<eps 且上一步 >=eps]   ← 只在**进入**成功区时给一次
+    r = -dist + bonus · σ((eps − dist)/temp) · 1[prev_dist ≥ eps 且之前没进过]
 
-    为什么不是每步都给：如果每步都给，成功区里的步数一多，回报会被一个常数主导，
-    策略梯度变成纯噪声（实测：每步给 5.0 时 return 从 20 涨到 48，但 dist 几乎没动，
-    grad_norm 从 49 爆到 539）。只给"进入"这一步，成功信号才有区分度。
+    为什么成功项要写成 sigmoid 而不是 0/1 门：
+      - 主项 −dist 提供几乎全部梯度，成功项只是给"接近成功"额外加权；
+      - 旧实现是 `(dist < eps)` 的硬门，转 float 后梯度恒为 0 —— 在"整批取均值"
+        的目标里它对策略没有任何作用，只是把日志里的 return 抬高；
+      - sigmoid 门在 eps 附近可微，策略能真的被拉进成功区。
 
-    这只是代理（真正的成功谓词在仿真里），所以 MBRL 训完之后必须在真实环境评估。
+    won：同一条想象轨迹的"已经成功过"标记（bool [B]，由调用方维护）。只靠
+    `prev_dist ≥ eps` 不够 —— 在 eps 附近上下抖动能反复"进入"，每次都白拿一个
+    远大于 -dist 的 bonus（实测单次数值 0.73 量级），这才是真正会被刷的地方。
+
+    这只是代理，真正的成功谓词在仿真里，MBRL 训完必须在真实环境评估。
     """
     dist = torch.linalg.norm(s_next[..., 7:10] - s_next[..., 10:13], dim=-1)
     if prev_dist is None:
         return -dist, dist
-    entered = (dist < eps_m) & (prev_dist >= eps_m)
-    return -dist + bonus * entered.float(), dist
+    gate = (prev_dist.detach() >= eps_m)
+    if won is not None:
+        gate = gate & ~won
+    gate = gate.to(dist.dtype)
+    soft = torch.sigmoid((eps_m - dist) / max(float(temp), 1e-6))
+    return -dist + bonus * soft * gate, dist
+
+
+def load_scheme(path):
+    """读 scheme 工件并校验 reps 形状；返回 (reps[6,K], n_bins, horizon)。
+
+    动作空间错位（选项下标 vs 有符号 bin）已经坑过一次，所以这里宁可炸掉也不要
+    带着形状不符的 reps 往下跑 —— argmax 出来的越界下标会静默取到错误的代表值。
+    """
+    scheme = json.loads(Path(path).read_text(encoding="utf-8"))
+    reps = np.asarray(scheme["reps"], np.float64)
+    n_bins = int(scheme["n_bins"])
+    horizon = int(scheme["horizon"])
+    if reps.shape != (6, n_bins):
+        raise SystemExit(f"scheme.reps 形状 {reps.shape} 与 n_bins={n_bins} 不符（应为 (6, {n_bins})）")
+    if horizon <= 0:
+        raise SystemExit(f"scheme.horizon 必须为正，得到 {horizon}")
+    return reps, n_bins, horizon
+
+
+def check_actions(A, n_bins, where=""):
+    """校验动作矩阵是**选项下标**（0..c-1），不是有符号 bin。
+
+    有符号 bin 会出现负数或 ≥c 的值，这里直接报错 —— 这类错位已经发生过一次，
+    静默跑下去只会得到看不到的错误代表值。
+    """
+    A = np.asarray(A)
+    if A.ndim != 2 or A.shape[1] != ACTION_DIM:
+        raise SystemExit(f"[{where}] actions 形状应为 [N,{ACTION_DIM}]，得到 {A.shape}")
+    if A[:, :6].min() < 0 or A[:, :6].max() >= n_bins:
+        raise SystemExit(
+            f"[{where}] 轴动作越界：[{A[:, :6].min()}, {A[:, :6].max()}] 不在 0..{n_bins - 1}，"
+            f"多半是把有符号 bin 当成了选项下标（要用 collect_transitions.py 存的格式）")
+    if A[:, 6].min() < 0 or A[:, 6].max() > 2:
+        raise SystemExit(f"[{where}] 夹爪动作必须是 0/1/2（open/close/hold），得到 "
+                         f"[{A[:, 6].min()}, {A[:, 6].max()}]")
 
 
 def bc_pretrain(args):
     d = np.load(args.data, allow_pickle=True)
     S = torch.from_numpy(d["states"].astype(np.float32))
     A = torch.from_numpy(d["actions"].astype(np.int64))
-    scheme = json.loads(Path(args.scheme).read_text(encoding="utf-8"))
-    n_bins = int(scheme["n_bins"])
+    reps, n_bins, _horizon = load_scheme(args.scheme)
+    check_actions(A.numpy(), n_bins, "bc")
+    if S.ndim != 2 or S.shape[1] != STATE_DIM:
+        raise SystemExit(f"states 形状应为 [N,{STATE_DIM}]，得到 {tuple(S.shape)}")
 
+    torch.manual_seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
     head = PolicyHead(n_bins=n_bins, hidden=args.hidden, layers=args.layers).to(dev)
     opt = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=1e-4)
@@ -141,15 +202,41 @@ def train(args):
     d = np.load(args.data, allow_pickle=True)
     S_all = d["states"].astype(np.float32)
     A_bc = d["actions"].astype(np.int64)
-    scheme = json.loads(Path(args.scheme).read_text(encoding="utf-8"))
-    reps = np.asarray(scheme["reps"], np.float64)
-    horizon = int(scheme["horizon"])
-    n_bins = int(scheme["n_bins"])
+    D_all = d["dones"].astype(bool) if "dones" in d else np.zeros(len(S_all), bool)
 
+    reps, n_bins, horizon = load_scheme(args.scheme)
+    check_actions(A_bc, n_bins, "train")
+    if S_all.ndim != 2 or S_all.shape[1] != STATE_DIM:
+        raise SystemExit(f"states 形状应为 [N,{STATE_DIM}]，得到 {S_all.shape}")
+
+    # 想象起点只取**非终止**状态：done 之后的"下一步"在世界模型里没有意义，
+    # 从那里起滚 32 步会给策略一个假的回报基准。
+    cand = np.where(~D_all)[0]
+    if len(cand) == 0:
+        raise SystemExit("数据里没有非终止转移（dones 全为 True），无法构造想象起点")
+
+    if args.log_every < 1:
+        raise SystemExit("--log-every 必须 >= 1")
+    if args.batch_size < 2:
+        raise SystemExit("--batch-size 必须 >= 2（1 时批次 std/var 恒为 0，回报归一化会 NaN）")
+    if args.horizon < 1:
+        raise SystemExit("--horizon（想象长度）必须 >= 1")
+    if args.tau <= 0:
+        raise SystemExit("--tau 必须 > 0（gumbel_softmax 会除零）")
+    fp = scheme_fingerprint(reps, horizon)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    wm_ck = torch.load(args.world_model, map_location="cpu")
+    wm_fp = wm_ck.get("config", {}).get("scheme_fp")
+    if wm_fp is not None and wm_fp != fp:
+        raise SystemExit(
+            f"世界模型是用另一份 scheme 训的（{wm_fp} vs {fp}）。动作语义不同，"
+            f"BPTT 的梯度没有意义 —— 用训练世界模型时的同一份 --scheme。")
     wm = load_model(args.world_model, dev).to(dev)
     for p in wm.parameters():
         p.requires_grad_(False)
+    wm.eval()
 
     head = PolicyHead(n_bins=n_bins, hidden=args.hidden, layers=args.layers).to(dev)
     if args.init:
@@ -165,63 +252,92 @@ def train(args):
 
     S_t = torch.from_numpy(S_all).to(dev)
     A_t = torch.from_numpy(A_bc).to(dev)
-    n = len(S_t)
     rng = np.random.default_rng(args.seed)
+    hist = []
 
     for step in range(1, args.steps + 1):
-        b = torch.from_numpy(rng.choice(n, size=args.batch_size, replace=False)).to(dev)
-        s = S_t[b]
-        s0 = s
+        b = torch.from_numpy(rng.choice(cand, size=args.batch_size,
+                                        replace=len(cand) < args.batch_size)).to(dev)
+        s0 = S_t[b]
+        s = s0
 
         # ---- 想象 rollout（世界模型冻结，梯度只到 head）----
         gamma = args.gamma
         ret = torch.zeros(s.shape[0], device=dev)
         disc = 1.0
         prev_dist = torch.linalg.norm(s[..., 7:10] - s[..., 10:13], dim=-1)
+        # goal 在一条 episode 里是常量。世界模型也预测 goal 维，如果原样往下滚，
+        # 策略可以靠"把预测的 goal 挪到物体旁边"来降低距离 —— 典型的 model-based
+        # reward hacking，而且 dD/da 诊断看不出来。每步都把 goal 钉回初值。
+        goal0 = s0[..., 10:13]
+        won = torch.zeros(s.shape[0], dtype=torch.bool, device=dev)
+        a0 = None
         for k in range(args.horizon):
             axis_logits, grip_logits = head(s)
-            a_soft = soft_action(axis_logits, grip_logits, reps, horizon, tau=args.tau)
+            a_soft = soft_action(axis_logits, grip_logits, reps, horizon,
+                                 tau=args.tau, hard=(args.action_mode == "hard_ste"))
+            if k == 0:
+                a0 = a_soft
             s = wm.step(s, a_soft, requires_grad=True)   # 必须保留计算图，否则 BPTT 传不回去
-            r, dist = shaped_reward(s, args.success_eps, prev_dist, args.success_bonus)
+            s = torch.cat([s[..., :10], goal0], dim=-1)  # 只保留前 10 维的计算图
+            r, dist = shaped_reward(s, args.success_eps, prev_dist,
+                                    args.success_bonus, args.success_temp, won=won)
+            # 成功只认一次：进入过就不再给（否则在 eps 附近来回抖动能反复刷 bonus）
+            won = won | (dist.detach() < args.success_eps)
             prev_dist = dist
             ret = ret + disc * r
             disc = disc * gamma
         if args.bootstrap:
-            ret = ret + disc * critic(s).squeeze(-1)
+            # bootstrap 必须 detach：否则策略可以靠"抬高 critic"虚增回报，
+            # 而不是靠真的靠近物体。
+            ret = ret + disc * critic(s).squeeze(-1).detach()
 
-        # ---- 回报归一化（与 PPO 同一类修正）----
-        # 不归一化时：return 量级 ~45，value MSE ~900，梯度范数爆到 500+。
-        # 归一化后 policy 项吃的是单位尺度的优势，value 头也在同尺度上回归，
-        # 两者单位一致（这是之前 PPO 踩过的坑）。
-        ret_std = float(ret.std().detach())
-        ret_norm = (ret - ret.mean()) / (ret.std() + 1e-8)
+        # ---- 策略目标：直接最大化想象回报（pathwise / BPTT）----
+        # [!] 这里**不能**写成 (ret - ret.mean()) 再取均值：中心化后的批次均值恒为 0，
+        # 策略项梯度被抵消，训练就只剩 critic 和 BC 在动（旧版本的 bug）。
+        # 世界模型可微，最大化 return 本身就是正确的 pathwise 目标；只需对**尺度**
+        # 归一化，避免 return ~O(10) 时 policy 项压过 BC 项。
+        ret_std = ret.detach().std().clamp_min(args.min_ret_std)
+        policy_loss = -(ret / ret_std).mean()
 
-        # ---- P1 核心诊断：回报对动作的敏感度 ∂dist/∂a ----
-        # BPTT 能work的前提是世界模型的奖励真正依赖动作。如果 ∂dist/∂a ≈ 0，
-        # 说明世界模型没学到"动作如何影响物体"（接触建模不足），策略梯度恒为 0，
-        # 调 lr / horizon 都没有意义。这是 v5 文档 P1 判据的直接量化。
-        sens = None
-        if step == 1 or step % args.log_every == 0:
-            with torch.enable_grad():
-                a_probe = a_soft.detach().clone().requires_grad_(True)
-                s_probe = wm.step(s.detach(), a_probe, requires_grad=True)
-                d_probe = torch.linalg.norm(s_probe[..., 7:10] - s_probe[..., 10:13], dim=-1)
-                g = torch.autograd.grad(d_probe.sum(), a_probe, retain_graph=False)[0]
-                sens = float(g.abs().mean())
-            if sens < 1e-4:
-                print(f"[mbrl] ⚠️ ∂dist/∂a ≈ {sens:.2e}：世界模型里动作不影响物体，"
-                      f"策略梯度没有信号（P1 判据不达标）。", flush=True)
-
-        # ---- critic 回归（detach 目标，避免互相追逐）----
+        # ---- critic：回归**原始**回报，MSE 按回报方差归一化（量级 1e3 的梯度问题）----
         v = critic(s0).squeeze(-1)
-        v_loss = F.mse_loss(v, ret_norm.detach())
+        v_target = ret.detach()
+        v_var = v_target.var().clamp_min(args.min_ret_std ** 2)
+        v_loss = F.mse_loss(v, v_target) / v_var
 
         # ---- BC 正则：防止策略头漂离数据分布 ----
         axis_logits0, grip_logits0 = head(s0)
         bc = sum(F.cross_entropy(axis_logits0[:, k], A_t[b][:, k]) for k in range(6)) / 6
         bc = bc + F.cross_entropy(grip_logits0, A_t[b][:, 6])
 
-        loss = -ret_norm.mean() + args.vf_coef * v_loss + args.bc_coef * bc
+        loss = policy_loss + args.vf_coef * v_loss + args.bc_coef * bc
+
+        # ---- P1 核心诊断：∂dist/∂a + 策略项自己的梯度范数 ----
+        # BPTT 能工作的前提是世界模型的奖励真正依赖动作。∂dist/∂a ≈ 0 说明世界模型
+        # 没学到"动作如何影响物体"（接触建模不足），调 lr / horizon 都没意义。
+        # policy_grad 则直接回答"策略项到底有没有在训练"——旧 bug 下它恒为 0。
+        sens, pg_grad = None, None
+        if step == 1 or step % args.log_every == 0:
+            with torch.enable_grad():
+                a_probe = a0.detach().clone().requires_grad_(True)
+                s_probe = wm.step(s0.detach(), a_probe, requires_grad=True)
+                d_probe = torch.linalg.norm(s_probe[..., 7:10] - s_probe[..., 10:13], dim=-1)
+                sens = float(torch.autograd.grad(d_probe.sum(), a_probe)[0].abs().mean())
+                gs = torch.autograd.grad(policy_loss,
+                                         [p for p in head.parameters() if p.requires_grad],
+                                         retain_graph=True, allow_unused=True)
+                _sq = torch.zeros((), device=dev)
+                for g in gs:
+                    if g is not None:
+                        _sq = _sq + (g.detach() ** 2).sum()
+                pg_grad = float(torch.sqrt(_sq))
+            if sens < args.sens_threshold:
+                print(f"[mbrl] [!] dD/da ≈ {sens:.2e} < {args.sens_threshold:.0e}："
+                      f"世界模型里动作几乎不影响物体，BPTT 没有信号（P1 判据不达标）。", flush=True)
+            if pg_grad < 1e-12:
+                print("[mbrl] [!] 策略项梯度为 0：目标函数写错了"
+                      "（历史上就是回报中心化导致的）。", flush=True)
 
         opt.zero_grad(set_to_none=True)
         loss.backward()
@@ -230,18 +346,57 @@ def train(args):
         opt.step()
 
         if step % args.log_every == 0:
-            print(f"[mbrl] step {step}/{args.steps} ret {ret.mean().item():.4f} "
-                  f"dD/da {sens:.2e} "
-                  f"v {v_loss.item():.4f} bc {bc.item():.4f} gn {float(gn):.2f} "
-                  f"dist {dist.mean().item():.4f}", flush=True)
+            rec = {"step": step, "ret": float(ret.mean().detach()), "ret_std": float(ret_std),
+                   "policy_loss": float(policy_loss.detach()), "policy_grad": pg_grad,
+                   "dD_da": sens, "v_loss": float(v_loss.detach()), "bc": float(bc.detach()),
+                   "grad_norm": float(gn), "dist": float(dist.mean().detach())}
+            hist.append(rec)
+            print(f"[mbrl] step {step}/{args.steps} ret {rec['ret']:.4f} "
+                  f"ret_std {rec['ret_std']:.4f} pg_grad {pg_grad:.2e} "
+                  f"dD/da {sens:.2e} v {rec['v_loss']:.4f} bc {rec['bc']:.4f} "
+                  f"gn {rec['grad_norm']:.2f} dist {rec['dist']:.4f}", flush=True)
         if args.save_every and step % args.save_every == 0:
-            _save(head, critic, n_bins, args, suffix=f"_{step}")
+            _save(head, critic, n_bins, args, fp, suffix=f"_{step}")
 
-    _save(head, critic, n_bins, args, suffix="_final")
+    _save(head, critic, n_bins, args, fp, suffix="_final")
+    _write_report(args, hist)
+    sens = [h["dD_da"] for h in hist if h.get("dD_da") is not None]
+    if sens and float(np.median(sens)) < args.sens_threshold:
+        print(f"[mbrl] P1 判据不达标：dD/da 中位数 {float(np.median(sens)):.2e} < "
+              f"{args.sens_threshold:.0e} —— 这次出来的 head 不要拿去评测，"
+              f"先修世界模型（见 HANDOFF_MBRL_DEBUG_20261026.md）。", flush=True)
     print(f"[mbrl] done -> {args.out}")
 
 
-def _save(head, critic, n_bins, args, suffix=""):
+def _write_report(args, hist):
+    """把 P1 判据落成文件，避免只看 stdout 拍脑袋。"""
+    p = (Path(args.report) if args.report
+         else Path(args.out).with_name(Path(args.out).stem + "_report.json"))
+    sens = [h["dD_da"] for h in hist if h.get("dD_da") is not None]
+    pgrad = [h["policy_grad"] for h in hist if h.get("policy_grad") is not None]
+    med = float(np.median(sens)) if sens else None
+    rep = {
+        "config": {"steps": args.steps, "horizon": args.horizon, "gamma": args.gamma,
+                   "tau": args.tau, "lr": args.lr, "batch_size": args.batch_size,
+                   "success_eps": args.success_eps, "success_bonus": args.success_bonus,
+                   "success_temp": args.success_temp, "vf_coef": args.vf_coef,
+                   "bc_coef": args.bc_coef, "bootstrap": bool(args.bootstrap),
+                   "data": str(args.data), "world_model": str(args.world_model)},
+        "dD_da": {"threshold": args.sens_threshold, "first": sens[0] if sens else None,
+                  "last": sens[-1] if sens else None, "median": med,
+                  "max": max(sens) if sens else None,
+                  "pass": bool(med is not None and med >= args.sens_threshold)},
+        "policy_grad": {"first": pgrad[0] if pgrad else None,
+                        "last": pgrad[-1] if pgrad else None,
+                        "nonzero": bool(pgrad and min(pgrad) > 1e-12)},
+        "history": hist,
+    }
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[mbrl] report -> {p}  (dD/da median {med}, pass={rep['dD_da']['pass']})")
+
+
+def _save(head, critic, n_bins, args, scheme_fp=None, suffix=""):
     p = Path(args.out)
     out = p.with_name(p.stem + suffix + p.suffix)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -249,19 +404,33 @@ def _save(head, critic, n_bins, args, suffix=""):
                 "critic": critic.state_dict(),
                 "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers},
                 "meta": {"method": "mbrl_bptt", "horizon": args.horizon,
+                         "action_mode": args.action_mode,
+                         "scheme_fp": scheme_fp,
                          "world_model": str(args.world_model)}}, out)
 
 
 def evaluate(args):
-    """在真实环境里跑 PolicyHead（贪心），报告成功率。用于确认 MBRL 没把策略训坏。"""
+    """在真实环境里跑 PolicyHead（贪心），报告成功率。用于确认 MBRL 没把策略训坏。
+
+    口径必须与 eval_vla.py 一致，否则数字没法跟 44/80、1859/8000 比：
+      - 每集先 set_init_state（LIBERO-Pro）；没给 --init-dir 就只是 seed-only 冒烟；
+      - seed = seed + task_index*1000 + ep（与 eval_vla 同一条线）；
+      - 逐集把 task / seed / init_idx / success / steps / truncated 落盘。
+    旧实现构造了 init_dir 却从不调用 load_inits/set_init_state —— `--init-dir` 是空的。
+    """
     from env_libero import LiberoRLEnv
+    from eval_vla import resolve_task_inits        # 复用已验证的 init 解析
     from rl_common import to_env_action
 
-    scheme = json.loads(Path(args.scheme).read_text(encoding="utf-8"))
-    n_bins = int(scheme["n_bins"])
+    reps, n_bins, horizon = load_scheme(args.scheme)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
 
     ck = torch.load(args.head, map_location=dev)
+    fp = scheme_fingerprint(reps, horizon)
+    head_fp = (ck.get("meta") or {}).get("scheme_fp")
+    if head_fp is not None and head_fp != fp:
+        raise SystemExit(f"PolicyHead 是在另一份 scheme 上训的（{head_fp} vs {fp}），"
+                         f"它的 argmax 下标在当前 scheme 下不是同一个动作")
     head = PolicyHead(n_bins=n_bins, hidden=ck["config"]["hidden"],
                       layers=ck["config"]["layers"]).to(dev)
     head.load_state_dict(ck["state_dict"])
@@ -270,27 +439,75 @@ def evaluate(args):
     env = LiberoRLEnv(bddl_files_dir=args.bddl_dir, scheme_artifact=args.scheme,
                       max_steps=args.max_steps, init_dir=args.init_dir)
     bddl_dir = Path(args.bddl_dir or env.bddl_files_dir)
-    tasks = sorted(f.stem for f in bddl_dir.glob("*.bddl"))
+    if args.tasks:
+        tasks = list(args.tasks)
+    else:
+        tasks = sorted(f.stem for f in bddl_dir.glob("*.bddl"))
+    if not tasks:
+        raise SystemExit(f"bddl 目录为空：{bddl_dir}")
 
-    succ = 0
-    for ep in range(args.episodes):
-        task = tasks[ep % len(tasks)]
-        env.reset(task, seed=args.seed + ep)
-        done = False
-        for _ in range(args.max_steps):
-            ws, _m = env.world_state()
-            with torch.no_grad():
-                al, gl = head(torch.from_numpy(ws).float().to(dev).unsqueeze(0))
-                a = np.array([al[0, k].argmax().item() for k in range(6)]
-                             + [gl[0].argmax().item()], dtype=np.int64)
-            # env.step 要的是有符号 bin（to_env_action 做下标 -> bin 的转换）
-            _obs, _r, done, info = env.step(to_env_action(a.reshape(1, -1), [n_bins] * 6 + [3])[0])
-            if done:
-                break
-        succ += int(bool(info.get("success")) if done else False)
-        print(f"[eval] ep {ep + 1}/{args.episodes} task={task[:40]} success={info.get('success')}",
-              flush=True)
-    print(f"[eval] success {succ}/{args.episodes} = {succ / max(args.episodes, 1):.3f}")
+    if args.init_dir is None:
+        print("[eval] [!] 没给 --init-dir：所有 episode 都是 seed-only 重置，"
+              "这不是 LIBERO-Pro 口径，分数只能当冒烟。", flush=True)
+
+    per_task = args.episodes_per_task or args.episodes
+    details, succ, total = [], 0, 0
+    all_tasks_have_inits = True
+    for ti, task in enumerate(tasks):
+        init_file, inits = resolve_task_inits(env, task)
+        if inits:
+            print(f"[eval] {task}: init {init_file}（{len(inits)} 条，逐集 ep % n）", flush=True)
+        else:
+            all_tasks_have_inits = False
+        for ep in range(per_task):
+            seed = args.seed + ti * 1000 + ep
+            init_idx = None
+            if inits:
+                init_idx = ep % len(inits)
+                env.set_init_state(inits[init_idx])
+            else:
+                # env._init_state 不随任务切换自动清空：不清的话会把上一个任务的
+                # 初始状态带到这个任务上（静默串味）。
+                env.set_init_state(None)
+            env.reset(task, seed=seed)
+            done, truncated, info, steps = False, False, {}, 0
+            for t in range(args.max_steps):
+                steps = t + 1
+                ws, _m = env.world_state()
+                with torch.no_grad():
+                    al, gl = head(torch.from_numpy(ws).float().to(dev).unsqueeze(0))
+                    a = np.array([al[0, k].argmax().item() for k in range(6)]
+                                 + [gl[0].argmax().item()], dtype=np.int64)
+                # env.step 要的是**有符号 bin**（to_env_action 做下标 -> bin 的转换）
+                _obs, _r, done, info = env.step(
+                    to_env_action(a, [n_bins] * 6 + [3]))
+                if done:
+                    break
+            else:
+                truncated = True
+            # done = terminated or truncated；用 info 里的分项，别自己推
+            truncated = bool(info.get("truncated", truncated))
+            ok = bool(info.get("success")) if done else False
+            succ += int(ok)
+            total += 1
+            details.append({"task": task, "seed": seed, "init_idx": init_idx,
+                            "success": ok, "steps": steps, "truncated": truncated,
+                            "init_file": init_file})
+            print(f"[eval] {task[:40]} ep {ep + 1}/{per_task} seed={seed} "
+                  f"init={init_idx} success={ok} steps={steps}", flush=True)
+
+    rate = succ / max(total, 1)
+    print(f"[eval] success {succ}/{total} = {rate:.3f}")
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(json.dumps(
+            {"head": str(args.head), "scheme": str(args.scheme),
+             "bddl_dir": str(bddl_dir), "init_dir": str(args.init_dir),
+             "seed": args.seed, "episodes_per_task": per_task, "max_steps": args.max_steps,
+             "liberopro_protocol": bool(args.init_dir is not None and all_tasks_have_inits),
+             "successes": succ, "episodes": total, "success_rate": rate,
+             "details": details}, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[eval] report -> {args.out}")
 
 
 def main():
@@ -320,13 +537,24 @@ def main():
     t.add_argument("--horizon", type=int, default=32)
     t.add_argument("--gamma", type=float, default=0.99)
     t.add_argument("--tau", type=float, default=1.0)
+    t.add_argument("--action-mode", choices=("hard_ste", "soft"), default="hard_ste",
+                   help="hard_ste：前向是 one-hot bin（与世界模型训练分布一致），梯度走 STE；"
+                        "soft：Gumbel 软组合（OOD，只作消融）")
     t.add_argument("--success-eps", type=float, default=0.05)
     t.add_argument("--success-bonus", type=float, default=1.0)
+    t.add_argument("--success-temp", type=float, default=0.01,
+                   help="成功项的 sigmoid 温度（米）；越小越接近硬门，梯度越尖")
     t.add_argument("--bootstrap", action="store_true",
-                   help="用 critic 给 horizon 末端 bootstrap（默认关：回报与 value 单位更干净）")
+                   help="用 critic 给 horizon 末端 bootstrap（默认关；开时 critic 输出 detach）")
     t.add_argument("--vf-coef", type=float, default=0.5)
     t.add_argument("--bc-coef", type=float, default=0.1)
     t.add_argument("--max-grad-norm", type=float, default=1.0)
+    t.add_argument("--min-ret-std", type=float, default=1e-2,
+                   help="回报尺度归一化的下界，防止整批 return 几乎相同时把梯度放大")
+    t.add_argument("--sens-threshold", type=float, default=1e-3,
+                   help="P1 判据：∂dist/∂a 中位数低于此值视为世界模型没学到动作影响")
+    t.add_argument("--report", default=None,
+                   help="训练指标 JSON 落盘路径（默认 <out 去后缀>_report.json）")
     t.add_argument("--log-every", type=int, default=50)
     t.add_argument("--save-every", type=int, default=2000)
 
@@ -334,10 +562,16 @@ def main():
     e.add_argument("--head", required=True)
     e.add_argument("--scheme", required=True)
     e.add_argument("--bddl-dir", default=None)
-    e.add_argument("--init-dir", default=None)
-    e.add_argument("--episodes", type=int, default=20)
+    e.add_argument("--init-dir", default=None,
+                   help="给了才是 LIBERO-Pro 口径（每集 set_init_state）")
+    e.add_argument("--tasks", nargs="*", default=None, help="只跑这些任务（默认目录内全部）")
+    e.add_argument("--episodes-per-task", type=int, default=None,
+                   help="每个任务跑几集（默认用 --episodes）")
+    e.add_argument("--episodes", type=int, default=20,
+                   help="每个任务跑几集（--episodes-per-task 未给时用它）")
     e.add_argument("--max-steps", type=int, default=300)
     e.add_argument("--seed", type=int, default=0)
+    e.add_argument("--out", default=None, help="逐集结果 JSON（含 task/seed/init_idx/success）")
     e.add_argument("--device", default=None)
 
     args = ap.parse_args()
