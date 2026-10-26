@@ -58,7 +58,11 @@ def arguments(**kw):
                 sens_threshold=0.001, uncertainty_coef=1.0, model_mode="sample",
                 allow_legacy_data=False, report=None, log_every=100, save_every=0,
                 init=None, data=None, scheme=None, world_model=None, out=None,
-                steps=220, horizon=4, epochs=2)
+                # Torch CPU kernels differ slightly between CUDA and ROCm
+                # distributions.  Keep the strict 4 cm endpoint criterion and
+                # give this analytic regression modest optimization headroom.
+                # The real pilot still runs 1000 steps.
+                steps=300, horizon=4, epochs=2)
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -136,7 +140,7 @@ class PolicyTests(unittest.TestCase):
             self.assertLess(after, 0.04, (before, after))
             self.assertEqual(loaded_meta["goal_spec"], SPEC)
             report = json.loads((td / "policy_report.json").read_text(encoding="utf-8"))
-            self.assertEqual([r["step"] for r in report["history"]], [1, 100, 200, 220])
+            self.assertEqual([r["step"] for r in report["history"]], [1, 100, 200, 300])
             self.assertTrue(report["policy_grad"]["nonzero"])
             self.assertFalse(report["p1"]["pass"], "analytic gradients must not pass real P1")
             print(f"  greedy true-dynamics final distance: {before:.4f} -> {after:.4f} m")

@@ -110,7 +110,10 @@ def make_args(**kw):
                 bc_coef=0.0, max_grad_norm=1.0, min_ret_std=1e-2, sens_threshold=1e-3,
                 report=None, log_every=100, save_every=0, init=None,
                 data=None, scheme=None, world_model=None, out=None,
-                steps=400, horizon=4, allow_legacy_data=True)
+                # Leave enough optimization margin for both CUDA and ROCm CPU
+                # builds.  The real pilot runs 1000 steps; this remains a short
+                # analytic regression while preserving the same >80% criterion.
+                steps=600, horizon=4, allow_legacy_data=True)
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -437,7 +440,7 @@ def test_train_loop_moves_policy_toward_goal(td: Path):
                 "state_dict": {}}, str(wm_path))
     args = make_args(data=str(data), scheme=str(scheme),
                      world_model=str(wm_path), out=str(td / "head.pt"),
-                     steps=400, horizon=4, log_every=100)
+                     steps=600, horizon=4, log_every=100)
 
     orig = mbrl_jev.load_model
     mbrl_jev.load_model = lambda path, dev: LinearWM(k=0.01).to(dev)
