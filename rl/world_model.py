@@ -6,7 +6,7 @@
 
 为什么只在状态空间、不进像素：
   - 像素级世界模型在接触密集场景里误差极大、训练成本高；
-  - 世界模型只需要回答"这个动作会让 eef/物体怎么动"，感知仍由策略（VLM）负责。
+  - 本实验的世界模型与小策略头均读取特权低维状态；迁回视觉 VLM 需要另做蒸馏。
 
 模型结构：残差 MLP（预测 Δs，而不是 s'），集成 N 个成员给出不确定性。
   s' = s + f_i(s, a)
@@ -15,8 +15,8 @@
 （缺失字段不参与损失，避免学假信号）。
 
 P1 的判据（见 HANDOFF_TRAINING_v5_MBRL.md）：
-  32 步想象 rollout 的累积误差：eef < 3cm、物体 < 5cm，且不发散。
-本文件自带 --eval-rollout 直接算这个数。
+  独立 episode 的 32 步开环终点误差：eef < 3cm、物体 < 5cm，且不发散。
+  eval 同时报覆盖、接触/物体运动子集和动作对照；合成数据不能证明 P1。
 
 用法：
   # 训练
@@ -42,6 +42,7 @@ import torch.nn.functional as F
 STATE_DIM = 13
 ACTION_DIM = 7          # 6 轴（动作单位）+ 1 夹爪（-1/0/+1）
 MASK_DIM = 13
+STATE_CONTRACT = "libero_single_relation_body_anchor_v1"
 
 # 夹爪码 -> robosuite action[6]，与 env_libero.GRIP_TO_ACTION / rl_common.to_env_action
 # 完全一致：0=open → -1.0，1=close → +1.0，2=hold → 0.0。
@@ -108,10 +109,17 @@ def normalize_action(a_idx: np.ndarray, reps: np.ndarray, horizon: int) -> np.nd
     reps: [6, n_bins]，每个 bin 的代表值（OSC_POSE 动作单位）。
     返回 [N, 7]：前 6 列 = reps[d][bin]/horizon，最后一列 = -1/0/+1（与 GRIPPER_VALUES 一致）。
     """
-    a_idx = np.asarray(a_idx, np.int64)
+    a_idx = np.asarray(a_idx)
+    if a_idx.dtype.kind not in "iu":
+        raise ValueError("动作必须是整数选项下标，不能把浮点动作静默取整")
+    a_idx = a_idx.astype(np.int64)
+    if horizon <= 0 or not np.isfinite(reps).all():
+        raise ValueError("horizon 必须为正，reps 必须有限")
     n_bins = reps.shape[1]
     if a_idx.ndim != 2 or a_idx.shape[1] != ACTION_DIM:
         raise ValueError(f"a_idx 形状应为 [N,{ACTION_DIM}]，得到 {a_idx.shape}")
+    if not len(a_idx):
+        raise ValueError("动作数据为空")
     if a_idx[:, :6].min() < 0 or a_idx[:, :6].max() >= n_bins:
         raise ValueError(
             f"轴动作越界：[{a_idx[:, :6].min()}, {a_idx[:, :6].max()}] 不在 0..{n_bins - 1}；"
@@ -146,7 +154,7 @@ def load_scheme(path):
     reps = np.asarray(scheme["reps"], np.float64)
     n_bins = int(scheme["n_bins"])
     horizon = int(scheme["horizon"])
-    if reps.shape != (6, n_bins):
+    if n_bins < 3 or n_bins % 2 != 1 or reps.shape != (6, n_bins) or not np.isfinite(reps).all():
         raise SystemExit(f"scheme.reps 形状 {reps.shape} 与 n_bins={n_bins} 不符（应为 (6, {n_bins})）")
     if horizon <= 0:
         raise SystemExit(f"scheme.horizon 必须为正，得到 {horizon}")
@@ -154,16 +162,137 @@ def load_scheme(path):
 
 
 def load_npz(path):
-    d = np.load(path, allow_pickle=True)
+    d = read_arrays(path, ("states", "actions", "next_states", "rewards", "dones", "successes"))
+    n = len(d["states"])
+    for key in ("states", "next_states"):
+        if d[key].shape != (n, STATE_DIM):
+            raise ValueError(f"{key} 必须为 [N,{STATE_DIM}]")
+    for key in ("rewards", "dones", "successes"):
+        if d[key].shape != (n,):
+            raise ValueError(f"{key} 必须为 [N]")
+    if n == 0:
+        raise ValueError("数据没有转移")
+    if d["actions"].shape != (n, ACTION_DIM) or d["actions"].dtype.kind not in "iu":
+        raise ValueError("actions 必须为 [N,7] 整数选项下标")
     return (d["states"].astype(np.float32), d["actions"].astype(np.int64),
             d["next_states"].astype(np.float32), d["rewards"].astype(np.float32),
             d["dones"].astype(bool), d["successes"].astype(bool))
 
 
+def read_arrays(path, keys=None):
+    """Transition archives contain numeric/unicode arrays, never pickled objects."""
+    with np.load(path, allow_pickle=False) as data:
+        return {key: data[key] for key in (data.files if keys is None else keys) if key in data.files}
+
+
+def load_data_contract(path):
+    d = read_arrays(path, ("schema_version", "state_contract", "goal_specs_json", "tasks", "scheme_fp", "data_source"))
+    return {"schema_version": int(d.get("schema_version", 0)),
+            "state_contract": str(d["state_contract"]) if "state_contract" in d else None,
+            "goal_specs": json.loads(str(d.get("goal_specs_json", "{}"))),
+            "tasks": [str(t) for t in d.get("tasks", [])],
+            "scheme_fp": str(d["scheme_fp"]) if "scheme_fp" in d else None,
+            "data_source": str(d["data_source"]) if "data_source" in d else None}
+
+
+def data_fingerprint(path):
+    """Content identity, independent of ZIP timestamps/compression/key order."""
+    digest = hashlib.sha256()
+    for key, value in sorted(read_arrays(path).items()):
+        if key == "goal_specs_json":
+            value = np.asarray(json.dumps(json.loads(str(value)), sort_keys=True, separators=(",", ":")))
+        value = np.ascontiguousarray(value)
+        digest.update(json.dumps([key, str(value.dtype), list(value.shape)]).encode())
+        digest.update(value.tobytes())
+    return digest.hexdigest()
+
+
+def validate_data_contract(path, allow_legacy=False):
+    contract = load_data_contract(path)
+    if contract["schema_version"] != 3 or contract["state_contract"] != STATE_CONTRACT:
+        if not allow_legacy:
+            raise SystemExit("需要 schema3 的独立初态、mask 和目标语义数据；旧/合成数据只能显式 --allow-legacy-data 作技术诊断")
+        return contract
+    d = read_arrays(path)
+    required = ("state_masks", "next_state_masks", "episode_ids", "episode_uids", "task_ids")
+    if any(k not in d for k in required):
+        raise SystemExit(f"schema3 缺少字段：{[k for k in required if k not in d]}")
+    if len(contract["tasks"]) != 1 or set(contract["goal_specs"]) != set(contract["tasks"]):
+        raise SystemExit("本轮只支持一个任务及其唯一 goal_spec；不同目标不能混训")
+    spec = contract["goal_specs"][contract["tasks"][0]]
+    if (not isinstance(spec, dict) or str(spec.get("predicate", "")).lower() not in ("on", "in")
+            or not spec.get("object") or not spec.get("target") or spec.get("object") == spec.get("target")
+            or spec.get("target_kind") not in ("object", "site")):
+        raise SystemExit("goal_spec 必须标明唯一 On/In 的 object、target 及 object/site 目标类型")
+    offset = np.asarray(spec.get("goal_offset", []), dtype=float)
+    if offset.shape != (3,) or not np.isfinite(offset).all():
+        raise SystemExit("goal_spec.goal_offset 必须为有限米制三维向量")
+    if not np.all(d["task_ids"] == 0):
+        raise SystemExit("单任务 task_ids 必须全部为 0")
+    if contract["scheme_fp"] is None:
+        raise SystemExit("schema3 缺少 scheme_fp")
+    eids = d["episode_ids"]
+    if not len(eids) or eids.dtype.kind not in "iu" or eids.shape != (len(d["states"]),) or np.any(eids < 0):
+        raise SystemExit("episode_ids 必须为逐转移的非负整数")
+    uids = np.asarray(d["episode_uids"]).astype(str)
+    if uids.ndim != 1 or len(uids) != int(eids.max()) + 1 or len(set(uids)) != len(uids):
+        raise SystemExit("episode_uids 必须覆盖逐集索引且每个独立初态只能出现一次")
+    if not np.array_equal(np.unique(eids), np.arange(len(uids))) or any(not u for u in uids):
+        raise SystemExit("episode_ids 必须稠密编号，episode_uids 不能为空")
+    runs = eids[np.r_[True, eids[1:] != eids[:-1]]]
+    if len(runs) != len(uids):
+        raise SystemExit("同一 episode 的转移必须连续排列，不能交错或断开")
+    for eid in np.unique(eids):
+        rows = np.flatnonzero(eids == eid)
+        if len(rows) > 1 and np.asarray(d["dones"])[rows[:-1]].any():
+            raise SystemExit("done 后仍有同一 episode 的转移")
+        anchor = np.asarray(d["states"])[rows[0], 10:13]
+        for key in ("states", "next_states"):
+            masks = d["state_masks" if key == "states" else "next_state_masks"]
+            valid = (masks[rows, 10:13] > .5).all(axis=1)
+            if valid.any() and not np.allclose(d[key][rows[valid], 10:13], anchor, atol=1e-6):
+                raise SystemExit("state_contract 要求 goal 在 episode 中固定，数据却发生漂移")
+    return contract
+
+
+def episode_uids_for_rows(path, rows):
+    d = read_arrays(path, ("episode_uids", "episode_ids"))
+    if "episode_uids" not in d or "episode_ids" not in d:
+        return []
+    return sorted(set(str(d["episode_uids"][int(e)]) for e in np.unique(d["episode_ids"][rows])))
+
+
+def calibration_episode_uids(path):
+    d = read_arrays(path, ("calibration_episode_uids",))
+    values = np.asarray(d.get("calibration_episode_uids", []))
+    if values.ndim != 1 or any(not str(v) for v in values):
+        raise SystemExit("calibration_episode_uids 必须为一维非空 UID 字符串数组")
+    return sorted(set(map(str, values)))
+
+
+def clean_states(path, states, next_states, allow_legacy=False):
+    d = read_arrays(path, ("state_masks", "next_state_masks"))
+    if "state_masks" not in d or "next_state_masks" not in d:
+        if not allow_legacy:
+            raise SystemExit("缺少逐转移 state_masks/next_state_masks")
+        sm = infer_mask(states)
+        nm = infer_mask(next_states)
+    else:
+        sm, nm = d["state_masks"], d["next_state_masks"]
+    for key, mask, values in (("state_masks", sm, states), ("next_state_masks", nm, next_states)):
+        if mask.shape != values.shape or not np.isfinite(mask).all() or not np.isin(mask, [0, 1]).all():
+            raise SystemExit(f"{key} 必须是与状态同形的 0/1 掩码")
+        if not np.isfinite(values[mask > 0.5]).all():
+            raise SystemExit(f"{key} 标为有效的状态含 NaN/Inf")
+    # Missing entries must not contaminate other, observed coordinates through the MLP.
+    return (np.where(sm > .5, states, 0).astype(np.float32),
+            np.where(nm > .5, next_states, 0).astype(np.float32), sm * nm)
+
+
 def load_episode_ids(path):
     """episode_ids（可选）。多步 rollout 评估必须知道哪些转移是同一条轨迹上的连续步，
     否则会把不相邻的样本当成"滚了 k 步"，误差没有意义。"""
-    d = np.load(path, allow_pickle=True)
+    d = read_arrays(path, ("episode_ids",))
     if "episode_ids" not in d:
         return None
     return d["episode_ids"].astype(np.int64)
@@ -175,7 +304,7 @@ def load_masks(path):
     有就用真实的 mask；没有才退回 infer_mask 的"整列恒为 0"启发式 —— 后者会把
     "某些 episode 缺失 obj/goal 的 0"当成真值，世界模型和奖励都会学到假信号。
     """
-    d = np.load(path, allow_pickle=True)
+    d = read_arrays(path, ("state_masks", "next_state_masks"))
     if "state_masks" not in d:
         return None
     m = d["state_masks"].astype(np.float32)
@@ -190,14 +319,14 @@ def load_state_masks(path):
     与 load_masks 的区别：那里是世界模型训练用的"这一步能否学到"的联合掩码；
     这里回答的是"这个状态本身是否可读"，MBRL 判断奖励能不能算要用这个。
     """
-    d = np.load(path, allow_pickle=True)
+    d = read_arrays(path, ("state_masks",))
     if "state_masks" not in d:
         return None
     return d["state_masks"].astype(np.float32)
 
 
 def load_task_ids(path):
-    d = np.load(path, allow_pickle=True)
+    d = read_arrays(path, ("task_ids",))
     if "task_ids" not in d:
         return None
     return d["task_ids"].astype(np.int64)
@@ -205,8 +334,8 @@ def load_task_ids(path):
 
 def load_scheme_fp(path):
     """采集时写进 npz 的 scheme 指纹（旧数据没有，返回 None）。"""
-    d = np.load(path, allow_pickle=True)
-    if "scheme_fp" not in d.files:
+    d = read_arrays(path, ("scheme_fp",))
+    if "scheme_fp" not in d:
         return None
     return str(d["scheme_fp"])
 
@@ -217,8 +346,17 @@ def make_split(n, episode_ids, task_ids, val_frac, seed, split_by="episode", hol
     默认**按 episode 切**：随机按 transition 切会让同一条轨迹的相邻步同时落进
     train 和 val，val 误差被严重低估（几乎等于在 train 上评估）。
     """
+    if not 0 < val_frac < 1 or n < 2 or holdout_tasks < 0:
+        raise SystemExit("切分要求 0 < val_frac < 1、至少两条转移及非负 holdout_tasks")
+    for name, ids in (("episode_ids", episode_ids), ("task_ids", task_ids)):
+        if ids is not None and (np.asarray(ids).shape != (n,) or np.asarray(ids).dtype.kind not in "iu"):
+            raise SystemExit(f"{name} 必须是 [N] 整数")
+    if split_by == "episode" and episode_ids is None:
+        raise SystemExit("episode 切分缺少 episode_ids；禁止静默退回随机 transition 切分")
+    if holdout_tasks and (task_ids is None or len(np.unique(task_ids)) <= holdout_tasks):
+        raise SystemExit("holdout_tasks 需要明确 task_ids，且必须留下至少一个训练任务")
     rng = np.random.default_rng(seed + 991)
-    if holdout_tasks and task_ids is not None:
+    if holdout_tasks:
         ut = np.unique(task_ids)
         rng.shuffle(ut)
         k = min(int(holdout_tasks), max(0, len(ut) - 1))
@@ -229,7 +367,9 @@ def make_split(n, episode_ids, task_ids, val_frac, seed, split_by="episode", hol
     elif split_by == "episode" and episode_ids is not None:
         ue = np.unique(episode_ids)
         rng.shuffle(ue)
-        n_val_ep = max(1, int(len(ue) * val_frac))
+        if len(ue) < 2:
+            raise SystemExit("至少需要两个独立 episode 才能拆 train/val")
+        n_val_ep = min(len(ue) - 1, max(1, int(len(ue) * val_frac)))
         hold = set(int(e) for e in ue[:n_val_ep])
         m = np.isin(episode_ids, list(hold))
         val, tr = np.where(m)[0], np.where(~m)[0]
@@ -277,7 +417,15 @@ def infer_mask(states: np.ndarray) -> np.ndarray:
 
 
 def train(args):
+    for name in ("epochs", "batch_size", "hidden", "layers", "n_models"):
+        if getattr(args, name) < 1:
+            raise SystemExit(f"{name} 必须为正")
+    if args.lr <= 0 or not np.isfinite(args.lr):
+        raise SystemExit("lr 必须为有限正数")
+    contract = validate_data_contract(args.data, getattr(args, "allow_legacy_data", False))
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
+    S, S2, mask = clean_states(args.data, S, S2, getattr(args, "allow_legacy_data", False))
+    identity = data_fingerprint(args.data)
     reps, _n_bins, horizon = load_scheme(args.scheme)
     A = normalize_action(A_idx, reps, horizon)
     fp = scheme_fingerprint(reps, horizon)
@@ -291,38 +439,35 @@ def train(args):
     n = len(S)
     eids = load_episode_ids(args.data)
     tids = load_task_ids(args.data)
-    if args.split_by == "episode" and eids is None:
-        print("[wm] [!] 数据里没有 episode_ids，退回按 transition 随机切分 —— "
-              "val 误差会被低估（相邻步泄漏）。重新采集可消除。", flush=True)
     tr, val, split = make_split(n, eids, tids, args.val_frac, args.seed,
                                 args.split_by, args.holdout_tasks)
+    calibration_uids = calibration_episode_uids(args.data)
+    if set(calibration_uids) & set(episode_uids_for_rows(args.data, val)):
+        raise SystemExit("用于校准 goal_offset 的 episode UID 不能进入验证集；请独立保留校准初态")
+    exposed_uids = sorted(set(episode_uids_for_rows(args.data, tr)) | set(calibration_uids))
     print(f"[wm] split={split['by']} train={len(tr)} val={len(val)}", flush=True)
 
+    torch.manual_seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
     model = ResidualEnsemble(hidden=args.hidden, layers=args.layers,
                              n_models=args.n_models).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
 
-    masks = load_masks(args.data)
-    if masks is None:
-        mask = infer_mask(S)
-    else:
-        mask = masks
-        dead = np.where(mask.sum(axis=0) == 0)[0]
-        if len(dead):
-            print(f"[wm] 掩码里恒为 0 的维度：{dead.tolist()}（不参与损失）", flush=True)
-    # 维度级门：多数样本都无效的字段直接不预测（否则开环时乱值会污染其它维度）
-    dim_valid = (mask.mean(axis=0) >= 0.5).astype(np.float32)
+    # Validation statistics must never decide model dimensions/preprocessing.
+    dim_valid = (mask[tr].sum(axis=0) > 0).astype(np.float32)
+    if contract["state_contract"] == STATE_CONTRACT:
+        dim_valid[10:13] = 0.0  # episode-fixed anchor is an input, not a learned moving target
+    if not mask[tr].sum() or not mask[val].sum():
+        raise SystemExit("train/val 没有任何有效状态坐标")
     if not dim_valid.all():
         print(f"[wm] 不预测的维度（dim_mask=0）：{np.where(dim_valid == 0)[0].tolist()}", flush=True)
     model.dim_mask.copy_(torch.from_numpy(dim_valid))
-    mask_t = torch.from_numpy(mask).to(dev)
-    target = torch.from_numpy(S2 - S).to(dev)          # 学 Δs
+    target = S2 - S
 
     def batch(idx):
         return (torch.from_numpy(S[idx]).to(dev), torch.from_numpy(A[idx]).to(dev),
-                target[idx], mask_t[idx])
+                torch.from_numpy(target[idx]).to(dev), torch.from_numpy(mask[idx]).to(dev))
 
     best_val = float("inf")
     wrote = False
@@ -346,11 +491,14 @@ def train(args):
         sched.step()
 
         model.eval()
+        numerator = denominator = 0.0
         with torch.no_grad():
-            s, a, y, m = batch(val)
-            pred = model(s, a)
-            vloss = float((((pred - y[:, None, :]) ** 2) * m[:, None, :]).sum()
-                          / (m.sum().clamp_min(1) * model.n_models))
+            for i in range(0, len(val), args.batch_size):
+                s, a, y, m = batch(val[i:i + args.batch_size])
+                pred = model(s, a)
+                numerator += float((((pred - y[:, None, :]) ** 2) * m[:, None, :]).sum())
+                denominator += float(m.sum()) * model.n_models
+        vloss = numerator / max(denominator, 1)
         if vloss < best_val:
             best_val = vloss
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
@@ -361,7 +509,11 @@ def train(args):
                                    "dim_mask": model.dim_mask.detach().cpu().tolist(),
                                    "scheme_fp": fp},
                         "split": split,
+                        "data_identity": identity,
+                        "data_contract": contract,
+                        "train_idx": torch.from_numpy(np.asarray(tr, np.int64)),
                         "val_idx": torch.from_numpy(np.asarray(val, np.int64)),
+                        "train_episode_uids": exposed_uids,
                         "best_val": best_val}, args.out)
             wrote = True
         print(f"[wm] epoch {ep + 1}/{args.epochs} train {tot / max(len(tr), 1):.6e} "
@@ -407,7 +559,8 @@ def _pose_err(e, m=None):
             out[name + "_mm"], out[name + "_n"] = None, 0
             continue
         rms = np.sqrt((e[sel][:, idx] ** 2).sum(axis=1).mean())
-        out[name + "_mm"], out[name + "_n"] = float(rms * 1000), int(sel.sum())
+        out[name + "_mm"] = float(rms * 1000) if np.isfinite(rms) else None
+        out[name + "_n"] = int(sel.sum())
     return out
 
 
@@ -416,88 +569,225 @@ def _fmt(v, unit="mm"):
     return f"{v:.1f}{unit}" if isinstance(v, (int, float)) else "n/a"
 
 
-def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode_ids=None,
-                  masks=None):
-    """从 starts 出发，用记录的动作滚 horizon 步，返回位置误差。
+def trajectory_lengths(S, S2, episode_ids, dones=None, masks=None, pool=None):
+    """Number of consecutive transitions, including the final terminal transition.
 
-    两个指标：
-      - step：每步都从**真实**状态预测下一步（衡量模型本身的单步精度）
-      - open_loop：一直用自己预测的状态往下滚（衡量误差累积，这才是 P1 的判据）
-
-    [!] `open_loop` / `step` 是**第 1..H 步的平均**，恒小于第 H 步误差。
-    P1 判据「32 步累积误差」必须看 `open_loop_final`（= 第 H 步那一行），
-    旧报告只给平均值，会系统性低估误差。`n_full` 是真正能滚满 H 步的起点数。
-
-    要求：同一 episode 的转移在数据里是**连续排列**的（collect_transitions.py 就是这么存的）。
-    给了 episode_ids 时，跨 episode 边界会截断，避免把不相邻样本当成多步轨迹。
+    Stop at done, a changed episode, a missing pool row, or a broken state chain.
+    Never infer a trajectory from file adjacency alone.
     """
+    n = len(S)
+    if episode_ids is None or np.asarray(episode_ids).shape != (n,):
+        raise SystemExit("多步评估必须有逐转移 episode_ids")
+    allowed = np.ones(n, np.int64)
+    included = np.ones(n, bool)
+    if pool is not None:
+        included[:] = False
+        included[np.asarray(pool, np.int64)] = True
+    done = np.zeros(n, bool) if dones is None else np.asarray(dones, bool)
+    for i in range(n - 2, -1, -1):
+        valid = np.ones(STATE_DIM, bool) if masks is None else (masks[i] * masks[i + 1] > .5)
+        continuous = np.allclose(S2[i, valid], S[i + 1, valid], rtol=1e-5, atol=1e-6)
+        if included[i] and included[i + 1] and not done[i] and episode_ids[i] == episode_ids[i + 1] and continuous:
+            allowed[i] = allowed[i + 1] + 1
+    allowed[~included] = 0
+    return allowed
+
+
+def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode_ids=None,
+                  masks=None, dones=None, lengths=None, contact_flags=None, contact_valid=None):
+    """Recorded-action open loop. The H endpoint is absent unless H was reached.
+
+    Errors may rise or fall along a trajectory; the 1..H average does not bound the
+    H endpoint. Coverage and contact endpoints are reported separately.
+    """
+    if horizon < 1:
+        raise ValueError("horizon 必须为正")
     starts = np.asarray(starts, np.int64)
-    if episode_ids is None:
-        episode_ids = np.zeros(len(S), np.int64)      # 没给就当作一条长轨迹
-
-    # 每个起点允许滚多少步（到 episode 结束或数据末尾）
-    allowed = np.zeros(len(starts), np.int64)
-    for i, st in enumerate(starts):
-        e = episode_ids[st]
-        k = 0
-        while st + k < len(S) - 1 and k < horizon and episode_ids[st + k] == e:
-            k += 1
-        allowed[i] = k
-
+    if len(starts) and (starts.min() < 0 or starts.max() >= len(S)):
+        raise ValueError("rollout 起点越界")
+    lengths = trajectory_lengths(S, S2, episode_ids, dones, masks) if lengths is None else lengths
+    allowed = np.minimum(lengths[starts], horizon)
+    sm = np.ones_like(S) if masks is None else masks
     s_pred = torch.from_numpy(S[starts]).to(device)
-    active = np.arange(len(starts))           # 仍存活的起点（starts 的下标）
+    active = np.arange(len(starts))
+    path_mask = sm[starts].copy()
+    touched = np.zeros(len(starts), bool)
+    observed_contact = np.ones(len(starts), bool)
+    moving = np.zeros(len(starts), bool)
     step_parts, open_parts, curve = [], [], []
+    final_error = np.empty((0, STATE_DIM))
+    final_masks = np.empty((0, STATE_DIM))
     for k in range(horizon):
         keep = allowed[active] > k
         active = active[keep]
-        if len(active) == 0:
+        if not len(active):
             break
         s_pred = s_pred[torch.from_numpy(keep).to(device)]
-
         idx = starts[active] + k
+        path_mask[active] *= sm[idx]
+        moving[active] |= np.linalg.norm(S2[idx, 7:10] - S[idx, 7:10], axis=1) > .001
+        if contact_flags is not None:
+            touched[active] |= np.asarray(contact_flags)[idx]
+        if contact_valid is None:
+            observed_contact[active] = False
+        else:
+            observed_contact[active] &= np.asarray(contact_valid)[idx]
         a = torch.from_numpy(A[idx]).to(device)
-        s_true = torch.from_numpy(S[idx]).to(device)
-        nxt_true = torch.from_numpy(S2[idx]).to(device)
-        mi = None if masks is None else masks[idx]
-
         with torch.no_grad():
-            step_pred = model.step(s_true, a, member)
+            step_pred = model.step(torch.from_numpy(S[idx]).to(device), a, member)
             s_pred = model.step(s_pred, a, member)
-        se = (step_pred - nxt_true).abs().cpu().numpy()
-        oe = (s_pred - nxt_true).abs().cpu().numpy()
-        step_parts.append((se, mi))
-        open_parts.append((oe, mi))
-        curve.append({"k": k + 1, "n": int(len(active)), **_pose_err(oe, mi)})
+        se = (step_pred.cpu().numpy() - S2[idx])
+        oe = (s_pred.cpu().numpy() - S2[idx])
+        step_parts.append((se, sm[idx]))
+        open_parts.append((oe, path_mask[active].copy()))
+        curve.append({"k": k + 1, "n": int(len(active)), **_pose_err(oe, path_mask[active])})
+        if k + 1 == horizon:
+            final_error, final_masks = oe, path_mask[active]
 
     def agg(parts):
         if not parts:
-            return {}
-        e = np.concatenate([p[0] for p in parts], axis=0)
-        m = None if parts[0][1] is None else np.concatenate([p[1] for p in parts], axis=0)
-        return {**_pose_err(e, m), "n": int(e.shape[0])}
+            return {**_pose_err(np.empty((0, STATE_DIM))), "n": 0}
+        return {**_pose_err(np.concatenate([p[0] for p in parts]),
+                            np.concatenate([p[1] for p in parts])), "n": sum(len(p[0]) for p in parts)}
 
-    final = curve[-1] if curve else {}
-    return {"horizon": horizon,
-            "step": agg(step_parts),
-            "open_loop": agg(open_parts),                     # 1..H 平均（旧口径）
-            "open_loop_final": final,                         # 第 H 步（P1 用这个）
-            "open_loop_final_is_horizon": bool(final.get("k") == horizon),
-            "open_loop_curve": curve,
-            "n_full": int((allowed >= horizon).sum())}
+    reached = len(final_error) > 0
+    final = {"k": horizon, "n": len(final_error), **_pose_err(final_error, final_masks)}
+    contact_sel = (touched[active] & observed_contact[active]) if reached else np.zeros(0, bool)
+    moving_sel = moving[active] if reached else np.zeros(0, bool)
+    return {"horizon": horizon, "step": agg(step_parts), "open_loop": agg(open_parts),
+            "open_loop_final": final, "open_loop_final_is_horizon": reached,
+            "open_loop_curve": curve, "n_full": int((allowed >= horizon).sum()),
+            "n_episodes": int(len(np.unique(np.asarray(episode_ids)[starts[allowed >= horizon]]))),
+            "contact_final": {"n": int(contact_sel.sum()),
+                              "n_episodes": int(len(np.unique(np.asarray(episode_ids)[starts[active][contact_sel]]))) if reached else 0,
+                              **_pose_err(final_error[contact_sel], final_masks[contact_sel])},
+            "moving_object_final": {"n": int(moving_sel.sum()),
+                                    "n_episodes": int(len(np.unique(np.asarray(episode_ids)[starts[active][moving_sel]]))) if reached else 0,
+                                    **_pose_err(final_error[moving_sel], final_masks[moving_sel])},
+            "finite": all(np.isfinite(p[0]).all() for p in open_parts)}
+
+
+def action_diagnostics(model, S, A, S2, pool, masks, device, seed, contacts=None, readable=None):
+    """Check held-out moving-object transitions against persistence and shuffled actions.
+
+    A nonzero derivative alone is not evidence of correct contact dynamics. These
+    paired diagnostics also require that the recorded action predicts better.
+    """
+    valid = (masks[:, np.r_[0:3, 7:13]] > .5).all(axis=1)
+    moving = np.linalg.norm(S2[:, 7:10] - S[:, 7:10], axis=1) > .001
+    selected = valid & moving
+    has_contact = contacts is not None and readable is not None
+    if has_contact:
+        selected &= contacts & readable
+    indices = np.asarray(pool)[selected[pool]]
+    n_eligible = len(indices)
+    if n_eligible < 2:
+        return {"eligible_moving_rows": n_eligible, "n": 0, "contact_subset": has_contact,
+                "recorded_obj_mm": None, "shuffled_obj_mm": None,
+                "persistence_obj_mm": None, "action_effect_obj_mm": None, "dD_da": None}
+    rng = np.random.default_rng(seed + 77)
+    indices = rng.choice(indices, min(512, len(indices)), replace=False)
+    s = torch.from_numpy(S[indices]).to(device)
+    a = torch.from_numpy(A[indices]).to(device)
+    perm = torch.from_numpy(rng.permutation(len(indices))).to(device)
+    with torch.no_grad():
+        predicted = model.step(s, a).cpu().numpy()
+        shuffled = model.step(s, a[perm]).cpu().numpy()
+    def obj_error(error):
+        return _pose_err(error, masks[indices])["obj_mm"]
+    probe_a = a.detach().clone().requires_grad_(True)
+    probe = s.detach()
+    goal = probe[:, 10:13]
+    for _ in range(4):
+        probe = model.step(probe, probe_a, requires_grad=True)
+        probe = torch.cat([probe[:, :10], goal], dim=-1)
+    distance = torch.linalg.vector_norm(probe[:, 7:10] - goal, dim=-1).sum()
+    gradient = torch.autograd.grad(distance, probe_a, allow_unused=True)[0] if distance.requires_grad else None
+    sensitivity = float(gradient[:, :6].abs().mean().detach()) if gradient is not None else 0.0
+    return {"eligible_moving_rows": n_eligible, "n": len(indices), "contact_subset": has_contact,
+            "recorded_obj_mm": obj_error(predicted - S2[indices]),
+            "shuffled_obj_mm": obj_error(shuffled - S2[indices]),
+            "persistence_obj_mm": obj_error(S[indices] - S2[indices]),
+            "action_effect_obj_mm": obj_error(predicted - shuffled),
+            "dD_da": sensitivity if np.isfinite(sensitivity) else None,
+            "action_std": A[indices].std(axis=0).tolist()}
+
+
+def p1_assessment(results, sensitivity, contract, checkpoint, args, external=False):
+    """Small, explicit evidence checklist; does not replace independent simulator eval."""
+    missing, failed = [], []
+    if contract["schema_version"] != 3 or contract["data_source"] != "libero":
+        missing.append("需要真实 LIBERO 采集的 schema3 数据；合成/legacy 测试不能证明 P1")
+    if args.all_transitions or (not external and checkpoint.get("split", {}).get("by") != "episode"):
+        missing.append("需要独立 episode 验证集，不能使用训练 transition")
+    h32 = next((r for r in results if r["horizon"] == 32), None)
+    if h32 is None or h32["n_full"] < 16 or h32["n_episodes"] < 2:
+        missing.append("H32 至少需要 16 个完整窗口且来自至少两个独立验证 episode")
+    if h32 is not None:
+        for group in ("open_loop_final", "contact_final", "moving_object_final"):
+            row = h32[group]
+            if row.get("eef_mm") is None or row.get("obj_mm") is None or row.get("n", 0) < 1:
+                missing.append(f"H32 {group} 缺有效样本（需覆盖接触与物体移动）")
+            elif row["eef_mm"] >= 30 or row["obj_mm"] >= 50:
+                failed.append(f"H32 {group} 超过 eef<30mm / obj<50mm")
+            if row.get("eef_n", 0) != row.get("n", 0) or row.get("obj_n", 0) != row.get("n", 0):
+                missing.append(f"H32 {group} 有路径上的 eef/obj mask 缺失，不能只挑可读部分通过")
+            if group != "open_loop_final" and row.get("n_episodes", 0) < 2:
+                missing.append(f"H32 {group} 需要覆盖至少两个独立验证 episode")
+        if not h32["finite"]:
+            failed.append("开环出现 NaN/Inf")
+    if not sensitivity["contact_subset"] or sensitivity["n"] < 2:
+        missing.append("需要可读接触标签上的 held-out 物体运动，静止轨迹低误差不能通过")
+    else:
+        actual = sensitivity["recorded_obj_mm"]
+        if actual is None or any(sensitivity[k] is None for k in ("shuffled_obj_mm", "persistence_obj_mm", "action_effect_obj_mm")):
+            failed.append("动作对照预测非有限")
+        elif not (actual < sensitivity["persistence_obj_mm"] and actual < sensitivity["shuffled_obj_mm"]
+                  and sensitivity["action_effect_obj_mm"] > .001):
+            failed.append("记录动作未优于静止/打乱动作对照，未验证正确动作依赖")
+    # dD/da is reported, not a universal hard threshold: units/contact timing matter.
+    return {"status": "fail" if failed else ("not_ready" if missing else "pass"),
+            "missing_evidence": missing, "failed_checks": failed,
+            "scope": "Single-task privileged-state world-model feasibility only; not VLA or official task success.",
+            "sensitivity_note": "dD_da is a local four-step diagnostic; contact prediction and action controls are required too."}
 
 
 def evaluate(args):
+    if not args.horizons or min(args.horizons) < 1 or args.n_rollouts < 1:
+        raise SystemExit("horizons 和 n_rollouts 必须为正")
+    legacy = getattr(args, "allow_legacy_data", False)
+    contract = validate_data_contract(args.data, legacy)
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
+    S, S2, masks = clean_states(args.data, S, S2, legacy)
+    arrays = read_arrays(args.data)
     reps, _n_bins, horizon = load_scheme(args.scheme)
     A = normalize_action(A_idx, reps, horizon)
 
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
     ck = torch.load(args.ckpt, map_location=dev)
+    identity = data_fingerprint(args.data)
+    external = bool(getattr(args, "external_holdout", False))
+    saved_identity = ck.get("data_identity")
+    if saved_identity is None and not legacy:
+        raise SystemExit("旧 checkpoint 没有 data_identity，不能确认独立验证集；仅 --allow-legacy-data 可作诊断")
+    if ck.get("data_contract") is not None and ck["data_contract"] != contract:
+        raise SystemExit("checkpoint 与评估数据的状态/目标/动作语义契约不同")
+    if external:
+        if identity == saved_identity:
+            raise SystemExit("external-holdout 不能使用世界模型自己的训练数据文件")
+        external_uids = episode_uids_for_rows(args.data, np.arange(len(S)))
+        trained_uids = ck.get("train_episode_uids", [])
+        if not external_uids or not trained_uids or set(external_uids) & set(trained_uids):
+            raise SystemExit("external-holdout 需要可核对、与训练初态不重叠的 episode_uids")
+    elif saved_identity is not None and saved_identity != identity:
+        raise SystemExit("data_identity 不符：不能把 checkpoint.val_idx 用到另一份/重排后的数据；独立新数据请用 --external-holdout")
     fp = scheme_fingerprint(reps, horizon)
     ck_fp = ck.get("config", {}).get("scheme_fp")
     if ck_fp is not None and ck_fp != fp:
         raise SystemExit(f"checkpoint 是用另一份 scheme 训的（{ck_fp} vs {fp}），"
                          f"评估出来的误差没有意义")
+    if contract["scheme_fp"] is not None and contract["scheme_fp"] != fp:
+        raise SystemExit("评估 npz 的 scheme_fp 与 --scheme 不同")
     model = load_model(args.ckpt, dev)
 
     # 如果 checkpoint 把 eef 或 obj 整组关掉了，下面报出来的误差会恒为 0（真值与
@@ -513,20 +803,14 @@ def evaluate(args):
                 f"它们的预测 Δ 恒为 0，误差指标会显示 0.0 —— 这个 checkpoint 的 "
                 f"开环误差没有意义，不能用来判 P1。先查 state_masks 为什么整组无效。")
 
-    masks = load_masks(args.data)
-    if masks is None:
-        print("[wm-eval] [!] 数据里没有 state_masks：误差按全体样本统计，"
-              "某个字段整组读不到时会出现 'n/a'（而不是 0）。", flush=True)
-
     rng = np.random.default_rng(args.seed)
     eids = load_episode_ids(args.data)
     if eids is None:
-        print("[wm-eval] [!] 数据里没有 episode_ids：把整份数据当作一条连续轨迹，"
-              "跨 episode 边界会被算成多步，误差可能虚高。重新用 collect_transitions.py 采集可消除。")
+        raise SystemExit("评估缺少 episode_ids，不能把文件邻接当成轨迹")
 
     # 起点池：优先用训练时存下的 val 索引（按 episode/task 切，无泄漏）
     val_idx = ck.get("val_idx")
-    if val_idx is not None and not args.all_transitions:
+    if val_idx is not None and not args.all_transitions and not external:
         pool = np.asarray(val_idx.detach().cpu() if torch.is_tensor(val_idx) else val_idx,
                           np.int64)
         print(f"[wm-eval] 使用 checkpoint 里的 val 切分（{len(pool)} 条，"
@@ -535,21 +819,31 @@ def evaluate(args):
         pool = np.arange(len(S))
         if val_idx is not None:
             print("[wm-eval] [!] --all-transitions：用了全部转移，可能包含训练集", flush=True)
-        elif not args.all_transitions:
-            print("[wm-eval] [!] checkpoint 里没有 val_idx（旧格式）：只能用全部转移，"
-                  "误差可能偏乐观", flush=True)
-
-    if len(S) <= max(args.horizons) + 1:
-        raise SystemExit(f"数据只有 {len(S)} 条转移，不够滚 {max(args.horizons)} 步")
-    cand = pool[~D[pool]]
-    cand = cand[cand < len(S) - max(args.horizons)]
-    if len(cand) == 0:
-        raise SystemExit("没有可用的 rollout 起点（val 集太小或全是 done）")
-    starts = rng.choice(cand, size=min(args.n_rollouts, len(cand)), replace=False)
+        elif not args.all_transitions and not external:
+            if not legacy:
+                raise SystemExit("checkpoint 缺 val_idx；不能把训练数据当验证数据")
+            print("[wm-eval] legacy 全数据诊断，不能判 P1", flush=True)
+    if not len(pool) or pool.min() < 0 or pool.max() >= len(S) or len(np.unique(pool)) != len(pool):
+        raise SystemExit("checkpoint 的验证索引为空/重复/越界")
+    lengths = trajectory_lengths(S, S2, eids, D, masks, pool)
+    contacts = None
+    readable = None
+    if all(k in arrays for k in ("contact_flags", "next_contact_flags", "contact_valid", "next_contact_valid")):
+        for key in ("contact_flags", "next_contact_flags", "contact_valid", "next_contact_valid"):
+            if arrays[key].shape != (len(S),) or not np.isin(arrays[key], [0, 1]).all():
+                raise SystemExit(f"{key} 必须是 [N] 布尔值")
+        contacts = arrays["contact_flags"] | arrays["next_contact_flags"]
+        readable = arrays["contact_valid"] & arrays["next_contact_valid"]
 
     out = []
     for h in args.horizons:
-        r = rollout_error(model, S, A, S2, starts, h, dev, episode_ids=eids, masks=masks)
+        # Sample full-H windows separately: a long requested H must not erase valid H=1 data.
+        eligible = pool[lengths[pool] >= h]
+        starts = rng.choice(eligible, size=min(args.n_rollouts, len(eligible)), replace=False)
+        r = rollout_error(model, S, A, S2, starts, h, dev, episode_ids=eids, masks=masks,
+                          dones=D, lengths=lengths, contact_flags=contacts, contact_valid=readable)
+        r.update({"eligible_starts": len(eligible), "pool_transitions": len(pool),
+                  "sampled_starts": len(starts), "eligible_fraction": len(eligible) / len(pool)})
         out.append(r)
         fin = r["open_loop_final"] or {}
         print(f"[wm-eval] H={h:>3}  step: eef {_fmt(r['step'].get('eef_mm'))} "
@@ -565,13 +859,16 @@ def evaluate(args):
         if fin.get("obj_mm") is None:
             print(f"[wm-eval] [!] H={h}: obj 这一列没有有效样本（n/a），"
                   f"不能据此判 P1 的物体误差。", flush=True)
+    sensitivity = action_diagnostics(model, S, A, S2, pool, masks, dev, args.seed, contacts, readable)
+    p1 = p1_assessment(out, sensitivity, contract, ck, args, external)
     Path(args.report).parent.mkdir(parents=True, exist_ok=True)
     Path(args.report).write_text(json.dumps(
         {"data": str(args.data), "ckpt": str(args.ckpt),
          "all_transitions": bool(args.all_transitions),
+          "external_holdout": external, "data_identity": identity, "data_contract": contract,
          "split": ck.get("split"), "n_pool": int(len(pool)),
-         "n_starts": int(len(starts)), "masks": masks is not None,
-         "results": out}, indent=2), encoding="utf-8")
+          "masks": True, "action_diagnostics": sensitivity, "p1": p1,
+          "results": out}, indent=2, allow_nan=False), encoding="utf-8")
     print(f"[wm-eval] report -> {args.report}")
 
 
@@ -596,6 +893,7 @@ def main():
                    help=">0 时把这么多任务整块留作 val（需要数据里有 task_ids）")
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--device", default=None)
+    t.add_argument("--allow-legacy-data", action="store_true", help="仅允许旧/合成数据作技术诊断，不构成 P1 通过证据")
 
     e = sub.add_parser("eval")
     e.add_argument("--data", required=True)
@@ -608,6 +906,8 @@ def main():
     e.add_argument("--report", default="./wm_eval.json")
     e.add_argument("--seed", type=int, default=0)
     e.add_argument("--device", default=None)
+    e.add_argument("--allow-legacy-data", action="store_true")
+    e.add_argument("--external-holdout", action="store_true", help="独立新采集数据；必须与训练初态 UID 不重叠且语义一致")
 
     args = ap.parse_args()
     (train if args.cmd == "train" else evaluate)(args)

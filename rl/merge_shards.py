@@ -1,154 +1,179 @@
 #!/usr/bin/env python3
-"""把多个 collect_transitions.py 的分片合并成一份 npz。
+"""Merge transition shards without dropping masks, semantic contracts or case IDs.
 
-为什么需要它：`collect_transitions.py` 每个分片的 episode_ids 都从 0 开始。
-直接 concatenate 会让不同分片的 episode 重号，而出问题的地方是**逐集字段与 id 的
-一一对应**：`episode_success` / `episode_steps` 这些逐集数组按分片累加后长度是
-分片集数之和，而 episode_ids 的最大值仍只有单个分片的集数 —— 下游按 id 取标签
-会越界或取错。另外 `rollout_error` 用"相邻转移 id 是否相同"判断 episode 边界，
-重号 + 任意重排会让它把两个不同 episode 接成一条轨迹。
-
-本脚本做三件事：
-  1. episode_ids 按分片累加偏移（各分片最大值 +1）；
-  2. task_ids 与 tasks 字符串同样去重编号（不同 suite 的任务名不会撞）；
-  3. 校验所有分片的 scheme 指纹一致、各键形状一致 —— 不一致直接报错，不猜。
-
-用法：
-    python rl/merge_shards.py runs/p1/data/*.npz --out runs/p1/data/merged.npz
+Schema3 is the normal pipeline. Legacy archives require --allow-legacy-data and
+remain diagnostic data; missing episode labels are never silently called real failures.
 """
-
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
-
 import numpy as np
 
-# 逐转移（长度 = 转移数）
+from world_model import STATE_CONTRACT, load_data_contract, read_arrays, validate_data_contract
+
 PER_TRANSITION = ["states", "actions", "next_states", "rewards", "dones", "successes",
                   "state_masks", "next_state_masks", "task_ids", "episode_ids",
-                  "episode_success_of_transition"]
-# 逐集（长度 = 集数）
-PER_EPISODE = ["episode_success", "episode_truncated", "episode_steps", "episode_task"]
+                  "episode_success_of_transition", "contact_flags", "next_contact_flags",
+                  "contact_valid", "next_contact_valid"]
+PER_EPISODE = ["episode_success", "episode_truncated", "episode_steps", "episode_task", "episode_uids"]
+METADATA = {"tasks", "schema_version", "scheme_fp", "state_contract", "data_source", "goal_specs_json",
+            "episode_labels_complete", "shard_provenance_json", "calibration_episode_uids"}
 
 
-def _remap_tasks(v, lut, shard):
-    """把分片内的 task_id 映射到合并后的全局编号（查不到就报错，不猜）。"""
-    v = np.asarray(v, np.int64)
-    if v.size == 0:
-        return v
-    if v.min() < 0 or v.max() >= len(lut):
-        raise SystemExit(f"{shard}: task_ids 越界 [{v.min()}, {v.max()}]，"
-                         f"超出 tasks 列表长度 {len(lut)}")
-    return lut[v]
+def _integer_ids(values, n, name):
+    values = np.asarray(values)
+    if values.shape != (n,) or values.dtype.kind not in "iu" or np.any(values < 0):
+        raise SystemExit(f"{name} must be [N] nonnegative integers")
+    return values.astype(np.int64)
+
+
+def merge(shards, output, allow_legacy_data=False, allow_missing_episode_labels=False):
+    paths = [Path(p).resolve() for p in shards]
+    output = Path(output).resolve()
+    if len(set(paths)) != len(paths) or output in paths:
+        raise SystemExit("Duplicate input path or output is an input shard")
+    records, digests, seen_uids, calibration_uids = [], set(), set(), set()
+    task_names, goals, name_to_id = [], {}, {}
+    common = None
+    for path in paths:
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest in digests:
+            raise SystemExit("Duplicate shard content, even if the file has another name")
+        digests.add(digest)
+        contract = validate_data_contract(path, allow_legacy_data)
+        d = read_arrays(path)
+        if "calibration_episode_uids" in d:
+            values = d["calibration_episode_uids"]
+            if values.ndim != 1 or any(not str(v) for v in values):
+                raise SystemExit(f"{path}: invalid calibration_episode_uids")
+            calibration_uids.update(map(str, values))
+        unknown = set(d) - set(PER_TRANSITION) - set(PER_EPISODE) - METADATA
+        if unknown:
+            raise SystemExit(f"{path}: unrecognized fields {sorted(unknown)}; refuse to silently drop metadata")
+        current = {k: contract[k] for k in ("schema_version", "state_contract", "scheme_fp", "data_source")}
+        if common is None:
+            common = current
+        elif common != current:
+            raise SystemExit(f"{path}: schema/state_contract/scheme_fp/data_source mismatch")
+        n = len(d["states"])
+        if n == 0:
+            raise SystemExit(f"{path}: empty shard")
+        eids = _integer_ids(d["episode_ids"], n, "episode_ids")
+        ne = int(eids.max()) + 1
+        if not np.array_equal(np.unique(eids), np.arange(ne)):
+            raise SystemExit(f"{path}: episode_ids must densely index per-episode arrays")
+        runs = eids[np.r_[True, eids[1:] != eids[:-1]]]
+        if len(runs) != ne:
+            raise SystemExit(f"{path}: interleaved/repeated episode blocks")
+        tids = _integer_ids(d["task_ids"], n, "task_ids")
+        names = contract["tasks"] or [f"task{i}" for i in range(int(tids.max()) + 1)]
+        if len(set(names)) != len(names) or tids.max() >= len(names):
+            raise SystemExit(f"{path}: task_ids/tasks invalid")
+        lut = np.empty(len(names), np.int64)
+        for local, name in enumerate(names):
+            spec = contract["goal_specs"].get(name)
+            if name in goals and goals[name] != spec:
+                raise SystemExit(f"{name}: same task name has different goal_specs")
+            goals[name] = spec
+            if name not in name_to_id:
+                name_to_id[name] = len(task_names)
+                task_names.append(name)
+            lut[local] = name_to_id[name]
+        required = PER_TRANSITION[:10]
+        for key in required:
+            if key not in d or len(d[key]) != n:
+                raise SystemExit(f"{path}: {key} missing or not per-transition")
+        for key in ("states", "next_states", "state_masks", "next_state_masks"):
+            if d[key].shape != (n, 13):
+                raise SystemExit(f"{path}: {key} must be [N,13]")
+        if d["actions"].shape != (n, 7) or d["actions"].dtype.kind not in "iu":
+            raise SystemExit(f"{path}: actions must be [N,7] integers")
+        actual_steps = np.bincount(eids, minlength=ne)
+        actual_tasks = np.asarray([tids[np.flatnonzero(eids == e)[0]] for e in range(ne)])
+        if any(np.unique(tids[eids == e]).size != 1 for e in range(ne)):
+            raise SystemExit(f"{path}: one episode contains multiple tasks")
+        has_labels = all(k in d for k in PER_EPISODE[:4])
+        if not has_labels and not allow_missing_episode_labels:
+            raise SystemExit(f"{path}: missing episode labels; use --allow-missing-episode-labels only for diagnostic legacy data")
+        if has_labels:
+            for key in PER_EPISODE[:4]:
+                if d[key].shape != (ne,):
+                    raise SystemExit(f"{path}: {key} is not aligned to episode_ids")
+            if not np.array_equal(d["episode_steps"], actual_steps) or not np.array_equal(d["episode_task"], actual_tasks):
+                raise SystemExit(f"{path}: episode_steps/episode_task disagree with transition rows")
+        else:
+            d.update(episode_success=np.zeros(ne, bool), episode_truncated=np.zeros(ne, bool),
+                     episode_steps=actual_steps, episode_task=actual_tasks)
+        if "episode_success_of_transition" not in d:
+            d["episode_success_of_transition"] = d["episode_success"][eids]
+        if not np.array_equal(d["episode_success_of_transition"], d["episode_success"][eids]):
+            raise SystemExit(f"{path}: transition and episode success labels disagree")
+        if "episode_uids" not in d:
+            # Legacy fallback is not a physical init identity and cannot validate P1.
+            d["episode_uids"] = np.asarray([f"legacy:{digest}:{e}" for e in range(ne)])
+        uids = [str(u) for u in d["episode_uids"]]
+        if len(uids) != ne or len(set(uids)) != ne or any(not u for u in uids) or seen_uids.intersection(uids):
+            raise SystemExit(f"{path}: duplicate/missing episode UID (reused physical init case)")
+        seen_uids.update(uids)
+        records.append((path, d, eids, tids, lut, ne, digest, has_labels))
+
+    if not records:
+        raise SystemExit("No shards supplied")
+    keys = set(records[0][1]) & set(PER_TRANSITION)
+    for path, d, *_ in records:
+        if set(d) & set(PER_TRANSITION) != keys:
+            raise SystemExit(f"{path}: per-transition fields differ across shards; masks/contact validity cannot be silently filled")
+    result = {key: [] for key in keys | set(PER_EPISODE)}
+    offset, provenance = 0, []
+    for path, d, eid, tid, lut, ne, digest, labels in records:
+        for key in result:
+            v = d[key]
+            if key == "episode_ids":
+                v = eid + offset
+            elif key == "task_ids":
+                v = lut[tid]
+            elif key == "episode_task":
+                v = lut[v.astype(np.int64)]
+            if result[key] and (v.shape[1:] != result[key][0].shape[1:] or v.dtype.kind != result[key][0].dtype.kind):
+                raise SystemExit(f"{path}: {key} shape/dtype mismatch")
+            result[key].append(v)
+        sidecar = path.with_suffix(".meta.json")
+        meta = json.loads(sidecar.read_text(encoding="utf-8")) if sidecar.is_file() else None
+        provenance.append({"path": str(path), "sha256": digest, "episode_offset": offset,
+                           "episodes": ne, "metadata": meta})
+        offset += ne
+    result = {key: np.concatenate(parts, axis=0) for key, parts in result.items()}
+    result.update(tasks=np.asarray(task_names), schema_version=np.int64(common["schema_version"]),
+                  episode_labels_complete=np.bool_(all(r[-1] for r in records)),
+                  shard_provenance_json=np.str_(json.dumps(provenance, sort_keys=True)))
+    if calibration_uids:
+        result["calibration_episode_uids"] = np.asarray(sorted(calibration_uids))
+    for key in ("scheme_fp", "state_contract", "data_source"):
+        if common[key] is not None:
+            result[key] = np.str_(common[key])
+    if common["state_contract"] == STATE_CONTRACT:
+        result["goal_specs_json"] = np.str_(json.dumps(goals, sort_keys=True))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(output, **result)
+    meta = {"shards": provenance, "episodes": offset, "transitions": len(result["states"]),
+            "tasks": task_names, **common,
+            "episode_labels_complete": bool(result["episode_labels_complete"])}
+    output.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[merge] {len(paths)} shards -> {len(result['states'])} transitions / {offset} distinct episodes: {output}")
+    return result
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("shards", nargs="+", help="collect_transitions.py 产出的 npz 分片")
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("shards", nargs="+")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--allow-missing-episode-labels", action="store_true",
-                    help="容忍旧分片缺少逐集字段（会补零，并打警告）")
+    ap.add_argument("--allow-legacy-data", action="store_true")
+    ap.add_argument("--allow-missing-episode-labels", action="store_true")
     args = ap.parse_args()
-
-    if len(args.shards) == 1:
-        print("[merge] 只给了一个分片，仍然会重写一遍（episode/task 偏移为 0）")
-
-    tr_chunks = {k: [] for k in PER_TRANSITION}
-    ep_chunks = {k: [] for k in PER_EPISODE}
-    tasks_out: list[str] = []
-    name_to_gid: dict[str, int] = {}
-    fps: set[str] = set()
-    ep_off = 0
-    missing_ep_labels: list[str] = []
-
-    for shard in args.shards:
-        d = np.load(shard, allow_pickle=True)
-        if "scheme_fp" in d.files:
-            fps.add(str(d["scheme_fp"]))
-
-        n = len(d["states"])
-        eid = d["episode_ids"].astype(np.int64)
-        n_ep = int(eid.max()) + 1 if n else 0
-        tid = d["task_ids"].astype(np.int64)
-        n_task = int(tid.max()) + 1 if n else 0
-
-        names = ([str(t) for t in d["tasks"]] if "tasks" in d.files
-                 else [f"task{i}" for i in range(n_task)])
-        if n_task > len(names):
-            raise SystemExit(f"{shard}: task_ids 最大值 {n_task - 1} 超出 tasks 列表长度 {len(names)}")
-        # 分片内的 task_id 是"该目录内第几个 bddl"，跨 suite 会撞；按**任务名**重新编号。
-        # 必须按名字去重：同一个任务出现在两个 seed 分片里时，如果各给一个全局 id，
-        # world_model --holdout-tasks 会把同一个物理任务的一半留在 train、一半留作 val，
-        # 留出集就白做了。
-        lut = np.empty(len(names), np.int64)
-        for i, nm in enumerate(names):
-            lut[i] = name_to_gid.setdefault(nm, len(name_to_gid))
-        tasks_out = list(name_to_gid)
-
-        for k in PER_TRANSITION:
-            v = d[k]
-            if k == "episode_ids":
-                v = v.astype(np.int64) + ep_off
-            elif k == "task_ids":
-                v = _remap_tasks(v, lut, shard)
-            tr_chunks[k].append(v)
-
-        has_ep = all(k in d.files for k in PER_EPISODE)
-        if has_ep:
-            for k in PER_EPISODE:
-                v = d[k]
-                if k == "episode_task":
-                    v = _remap_tasks(v, lut, shard)
-                ep_chunks[k].append(v)
-        else:
-            missing_ep_labels.append(str(shard))
-            n_labeled = len(d["episode_success"]) if "episode_success" in d.files else n_ep
-            ep_chunks["episode_success"].append(np.zeros(n_labeled, bool))
-            ep_chunks["episode_truncated"].append(np.zeros(n_labeled, bool))
-            ep_chunks["episode_steps"].append(np.zeros(n_labeled, np.int64))
-            ep_chunks["episode_task"].append(np.zeros(n_labeled, np.int64))
-
-        ep_off += n_ep
-        print(f"[merge] {Path(shard).name}: {n} transitions, {n_ep} eps, "
-              f"{len(names)} tasks (累计 {len(name_to_gid)} 个唯一任务) "
-              f"-> episode_ids 从 {ep_off - n_ep} 起")
-
-    if missing_ep_labels and not args.allow_missing_episode_labels:
-        raise SystemExit(
-            f"这些分片没有逐集字段：{missing_ep_labels}。加 --allow-missing-episode-labels "
-            f"会用全 0 补齐（逐集成功率统计会失真，但按 episode 切分仍然正确）。")
-    if missing_ep_labels:
-        print(f"[merge] [!] {len(missing_ep_labels)} 个分片缺逐集字段，已补 0：{missing_ep_labels}")
-
-    if len(fps) > 1:
-        raise SystemExit(f"分片的 scheme 指纹不一致：{sorted(fps)}。这些动作下标含义不同，"
-                         f"不能合并 —— 同一批数据必须用同一份 --scheme 采。")
-    if not fps:
-        print("[merge] [!] 分片里都没有 scheme_fp（旧格式）：无法校验动作语义是否一致", flush=True)
-
-    out = {k: np.concatenate(v, axis=0) for k, v in tr_chunks.items()}
-    out.update({k: np.concatenate(v, axis=0) for k, v in ep_chunks.items()})
-    if len(out["episode_success"]) != ep_off:
-        raise SystemExit(f"逐集字段总数 {len(out['episode_success'])} 与 episode 偏移 {ep_off} 不符")
-    out["tasks"] = np.asarray(tasks_out)
-    out["schema_version"] = np.int64(2)
-    if fps:
-        out["scheme_fp"] = np.str_(sorted(fps)[0])
-
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(args.out, **out)
-
-    meta = {"shards": [str(s) for s in args.shards],
-            "episodes": int(ep_off), "transitions": int(len(out["states"])),
-            "tasks": tasks_out, "scheme_fp": sorted(fps)[0] if fps else None,
-            "schema_version": 2,
-            "success_rate": float(out["episode_success"].mean()) if ep_off else 0.0}
-    Path(args.out).with_suffix(".meta.json").write_text(
-        json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[merge] done -> {args.out}  ({len(out['states'])} transitions, "
-          f"{ep_off} eps, {len(tasks_out)} tasks)")
+    merge(args.shards, args.out, args.allow_legacy_data, args.allow_missing_episode_labels)
 
 
 if __name__ == "__main__":

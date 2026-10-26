@@ -1,5 +1,7 @@
 # train/ — matilda-jev-v1 训练脚手架
 
+2026-10-26：单任务 MBRL/BPTT 的代码、CPU 回归检查和上机命令见 [BPTT 交接单](rl/README_BPTT_ZEYU.md)。该实验训练特权状态 PolicyHead，尚未包含蒸馏回视觉 VLM，也未验证真实 LIBERO 收益。
+
 核心是 `jev_train.py`（另有 `data_prep/` 负责生成训练数据）。
 
 ```bash

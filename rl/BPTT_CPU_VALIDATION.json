@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "scope": "CPU regression and analytic dynamics; no actual LIBERO or VLM weights loaded",
+  "python": "3.13.3",
+  "torch": "2.9.0.dev20250805+cu129",
+  "numpy": "2.5.3",
+  "sources_sha256": {
+    "calibrate_bptt_goal.py": "cab8be865ce19ae41355555dae43ca0d155aebfdffaf180555e0110d3e20aacb",
+    "collect_transitions.py": "786d6ae6db6641d1dd38d4c4e52c06ec449c4943088a5a621998e2f7ed3a1d0e",
+    "env_libero.py": "03f1cbb35520cdb8a015a2828ccc64a70f0cd030e9cc8a36de1223c68f669745",
+    "mbrl_jev.py": "91f5a0ae507c88ad5ff4a1b136e333528d8ef008c92015bfc4929ddde2c355b8",
+    "merge_shards.py": "d84cec6b681444454b2e68c35f12d1e4563e10eeb105ce8ecae192950a6131e5",
+    "policy_loading.py": "1b84c9aa0844eb3bdfaa11904810071d759fcbd9715001f3104456541f76f565",
+    "run_bptt_checks.py": "6d3daf22bdf71abc0219d3781dedf5d3763443c0f37c46584e5cf83029aff520",
+    "test_bptt_policy.py": "95e02bc1a2c8a7d9178029f9b4965c153907c71b79dd175836baf760a0636af0",
+    "test_collection_contract.py": "92c85660de21830ae3519c045c22e137161ee206e4163898f30dd2fbaf05d319",
+    "test_goal_calibration.py": "d155e8b5c9b0ef8ba7cc085ce2984eb85b170d94e32b8ca31de1f8d664c34533",
+    "test_mbrl_smoke.py": "7ef57003e727c4ac120092d5f1cd1e1811e0514dfb5844f1a410cff9f9eb0422",
+    "test_world_model_pipeline.py": "491ff2ce0efd07c4167bc7173400c9e9132ceb99e7f6efe395310443609622d9",
+    "world_model.py": "90b6a44254075687b6a954d95ef111098271d281828c062b8708341298baf7c9",
+    "world_state_contract.py": "ffc57687df20b5f936f76ad3f91e17fc6eead0a7ae89b57bac651910d64530f1"
+  },
+  "date": "2026-10-26",
+  "total_checks": 37,
+  "results": [
+    {
+      "suite": "test_mbrl_smoke.py",
+      "checks": 11,
+      "exit_code": 0
+    },
+    {
+      "suite": "test_bptt_policy.py",
+      "checks": 6,
+      "exit_code": 0
+    },
+    {
+      "suite": "test_collection_contract.py",
+      "checks": 6,
+      "exit_code": 0
+    },
+    {
+      "suite": "test_world_model_pipeline.py",
+      "checks": 10,
+      "exit_code": 0
+    },
+    {
+      "suite": "test_goal_calibration.py",
+      "checks": 4,
+      "exit_code": 0
+    }
+  ],
+  "analytic_greedy_endpoint_distance_m": {
+    "before": 0.1152,
+    "after": 0.0355
+  },
+  "real_libero_tested": false
+}

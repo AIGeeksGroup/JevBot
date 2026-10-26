@@ -305,7 +305,8 @@ class LiberoRLEnv:
                  horizon=None, n_bins=33, max_steps=300, dense_reward=False,
                  dense_scale=1.0, settle_steps=SETTLE_STEPS,
                  init_dir=None, init_settle_steps=INIT_SETTLE_STEPS,
-                 camera_heights=128, camera_widths=128, seed=None, **env_kwargs):
+                 camera_heights=128, camera_widths=128, seed=None,
+                 world_state_goal_offset=(0., 0., 0.), **env_kwargs):
         self.bddl_files_dir = Path(bddl_files_dir or BDDL_FILES_DIR)
         self.task = task
         self.max_steps = int(max_steps)
@@ -320,6 +321,11 @@ class LiberoRLEnv:
         self.camera_heights = int(camera_heights)
         self.camera_widths = int(camera_widths)
         self.seed_value = seed
+        self.world_state_goal_offset = np.asarray(world_state_goal_offset, dtype=float)
+        if (self.world_state_goal_offset.shape != (3,)
+                or not np.isfinite(self.world_state_goal_offset).all()):
+            raise ValueError("world_state_goal_offset must be a finite 3-vector")
+        self._world_goal_binding = None
         self.env_kwargs = dict(env_kwargs)
         # robosuite 在 timestep >= horizon 后 done=True，再 step 直接
         # raise ValueError("executing action in terminated episode")。LIBERO
@@ -538,6 +544,7 @@ class LiberoRLEnv:
         self._step = 0
         self._last_cmd = None
         self._obj_of_interest = list(self._env.obj_of_interest)
+        self._world_goal_binding = None
         return self._obs()
 
     def step(self, joint_action):
@@ -654,47 +661,64 @@ class LiberoRLEnv:
         return out
 
     # ---- 世界模型用：低维动力学状态（不含图像）----
-    # 注意：这不是策略的输入（策略仍然看图像）。它只给 world_model 学"动作 →
-    #   物理后果"。所以这里可以包含物体/目标位姿 —— 不存在"几何泄漏"问题：
-    #   世界模型不参与决策，只做预测。
+    # 这是特权状态 PolicyHead 和世界模型的输入，不是视觉 VLM 的输入。
+    # 单任务 BPTT 结果必须单独报告，不能称为图像策略或 sim-to-real 成绩。
     WORLD_STATE_NAMES = ("eef_pos", "eef_rotvec", "gripper_open", "obj_pos", "goal_pos")
+
+    def world_state_goal_spec(self):
+        from world_state_contract import bind_goal
+        if self._world_goal_binding is None:
+            self._world_goal_binding = bind_goal(self._env, self.world_state_goal_offset)
+        return dict(self._world_goal_binding[0])
+
+    def world_state_contact(self):
+        """Return source/gripper contact and whether that query is available."""
+        from world_state_contract import native_env
+        spec = self.world_state_goal_spec()
+        env = native_env(self._env)
+        try:
+            return bool(env.check_contact(env.robots[0].gripper,
+                                          env.get_object(spec["object"]))), True
+        except (AttributeError, KeyError, TypeError):
+            return False, False
 
     def world_state(self):
         """返回 13 维动力学状态 + 可用性掩码。
 
         [eef_pos(3), eef_rotvec(3), gripper_open(1), obj_pos(3), goal_pos(3)]
-        缺失的字段填 0，并在 mask 里标 0（训练时按 mask 过滤，避免学假信号）。
+        单一 BDDL On/In 绑定 source body 与 target site/body，不按 obj_of_interest 排序。
+        goal 是 reset 后固定的目标 anchor + 显式 offset，只作距离代理，不等于官方成功。
+        不支持的任务明确报错；缺失的机器人字段标 mask=0。
         """
         obs = self._raw_obs()
         v = np.zeros(13, np.float64)
         m = np.zeros(13, np.float64)
 
         def put(i, arr, n):
+            if arr is None:
+                return
             a = np.asarray(arr, float).ravel()[:n]
             if a.size == n and np.all(np.isfinite(a)):
                 v[i:i + n] = a
                 m[i:i + n] = 1.0
 
-        from robosuite.utils.transform_utils import quat2axisangle
         put(0, obs.get("robot0_eef_pos"), 3)
         if "robot0_eef_quat" in obs:
+            from robosuite.utils.transform_utils import quat2axisangle
             put(3, quat2axisangle(np.asarray(obs["robot0_eef_quat"], float)), 3)
         if "robot0_gripper_qpos" in obs:
-            put(6, np.asarray(obs["robot0_gripper_qpos"], float)[:1], 1)
+            put(6, [np.abs(np.asarray(obs["robot0_gripper_qpos"], float)).sum()], 1)
 
-        names = list(self._obj_of_interest)
-        if len(names) >= 1:
-            try:
-                put(7, np.asarray(obs[f"{names[0]}_pos"], float)
-                    + object_center_offset(self._env, names[0]), 3)
-            except Exception:
-                pass
-        if len(names) >= 2:
-            try:
-                put(10, np.asarray(obs[f"{names[1]}_pos"], float)
-                    + object_center_offset(self._env, names[1]), 3)
-            except Exception:
-                pass
+        from world_state_contract import native_env, position
+        spec = self.world_state_goal_spec()
+        env = native_env(self._env)
+        _, anchor, goal = self._world_goal_binding
+        # A 13-D state cannot model moving/actuated targets. Fail explicitly if
+        # that assumption is violated instead of optimizing a stale goal silently.
+        if np.linalg.norm(position(env.object_states_dict[spec["target"]]) - anchor) > 0.02:
+            raise ValueError("BPTT pilot target moved >2cm; use a fixed target task or a richer state")
+        put(7, position(env.object_states_dict[spec["object"]]), 3)
+        put(10, goal, 3)
         return v, m
 
     def success(self):

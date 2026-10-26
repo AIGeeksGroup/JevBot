@@ -110,7 +110,7 @@ def make_args(**kw):
                 bc_coef=0.0, max_grad_norm=1.0, min_ret_std=1e-2, sens_threshold=1e-3,
                 report=None, log_every=100, save_every=0, init=None,
                 data=None, scheme=None, world_model=None, out=None,
-                steps=400, horizon=4)
+                steps=400, horizon=4, allow_legacy_data=True)
     base.update(kw)
     return argparse.Namespace(**base)
 
@@ -351,7 +351,7 @@ def test_merge_shards_renumbers_episodes(td: Path):
 
     out = td / "merged.npz"
     argv = sys.argv
-    sys.argv = ["merge_shards"] + shards + ["--out", str(out)]
+    sys.argv = ["merge_shards"] + shards + ["--out", str(out), "--allow-legacy-data"]
     try:
         merge_shards.main()
     finally:
@@ -403,7 +403,8 @@ def test_world_model_train_eval(td: Path):
     world_model.train(argparse.Namespace(
         data=str(td / "tr.npz"), scheme=str(td / "scheme.json"), out=str(td / "wm.pt"),
         epochs=200, batch_size=128, lr=1e-2, hidden=64, layers=2, n_models=2,
-        val_frac=0.2, split_by="episode", holdout_tasks=0, seed=0, device="cpu"))
+        val_frac=0.2, split_by="episode", holdout_tasks=0, seed=0, device="cpu",
+        allow_legacy_data=True))
 
     ck = torch.load(str(td / "wm.pt"), map_location="cpu")
     assert ck["split"]["by"] == "episode", f"切分方式不是 episode：{ck['split']}"
@@ -412,7 +413,7 @@ def test_world_model_train_eval(td: Path):
     world_model.evaluate(argparse.Namespace(
         data=str(td / "tr.npz"), scheme=str(td / "scheme.json"), ckpt=str(td / "wm.pt"),
         horizons=[1, 8], n_rollouts=64, all_transitions=False,
-        report=str(td / "wm_eval.json"), seed=0, device="cpu"))
+        report=str(td / "wm_eval.json"), seed=0, device="cpu", allow_legacy_data=True))
     rep = json.loads((td / "wm_eval.json").read_text(encoding="utf-8"))["results"]
     assert rep[0]["open_loop_final"].get("k", 0) >= 1, \
         "open_loop_final 缺失 —— P1 判据会退回各步平均，低估误差"
