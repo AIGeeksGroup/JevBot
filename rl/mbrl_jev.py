@@ -65,8 +65,8 @@ import torch.nn.functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from world_model import (ACTION_DIM, GRIPPER_VALUES, STATE_DIM, ResidualEnsemble,  # noqa: E402
-                         load_model, load_scheme_fp, load_state_masks,
-                         scheme_fingerprint)
+                         load_episode_ids, load_model, load_scheme_fp, load_state_masks,
+                         sample_rows, scheme_fingerprint)
 from world_state_contract import STATE_CONTRACT, episode_uid  # noqa: E402
 
 
@@ -341,34 +341,87 @@ def record_case_exposure(meta, data_path, train_rows, val_rows):
     meta["case_uid_tracking"] = bool(meta["train_episode_uids"] and meta["val_episode_uids"])
 
 
+def bc_offline_metrics(head, states, actions, rows, episode_ids, reps, horizon, device, batch_size):
+    """Discrete action errors with both row and episode weighting."""
+    rows = np.asarray(rows, np.int64)
+    if not len(rows):
+        return {"rows": 0, "episodes": 0, "available": False}
+    predicted = []
+    head.eval()
+    with torch.no_grad():
+        for i in range(0, len(rows), batch_size):
+            axis, grip = head(states[rows[i:i + batch_size]].to(device))
+            predicted.append(torch.cat([axis.argmax(-1), grip.argmax(-1)[:, None]], dim=1).cpu().numpy())
+    pred = np.concatenate(predicted)
+    truth = actions[rows].cpu().numpy()
+    row_axis_accuracy = (pred[:, :6] == truth[:, :6]).mean(axis=1)
+    row_axis_bin_mae = np.abs(pred[:, :6] - truth[:, :6]).mean(axis=1)
+    pred_values = np.stack([reps[k, pred[:, k]] for k in range(6)], axis=1) / float(horizon)
+    true_values = np.stack([reps[k, truth[:, k]] for k in range(6)], axis=1) / float(horizon)
+    row_axis_action_mae = np.abs(pred_values - true_values).mean(axis=1)
+    row_grip_accuracy = (pred[:, 6] == truth[:, 6]).astype(float)
+    row_joint_accuracy = (pred == truth).all(axis=1).astype(float)
+    confusion = np.zeros((3, 3), np.int64)
+    np.add.at(confusion, (truth[:, 6], pred[:, 6]), 1)
+    metrics = {"axis_choice_accuracy": row_axis_accuracy,
+               "axis_bin_mae": row_axis_bin_mae,
+               "axis_action_mae": row_axis_action_mae,
+               "gripper_accuracy": row_grip_accuracy,
+               "joint_action_accuracy": row_joint_accuracy}
+    eids = np.asarray(episode_ids)[rows]
+    per_episode = {}
+    for eid in np.unique(eids):
+        take = eids == eid
+        per_episode[str(int(eid))] = {"rows": int(take.sum()),
+                                      **{key: float(values[take].mean()) for key, values in metrics.items()}}
+    return {"available": True, "rows": int(len(rows)), "episodes": len(per_episode),
+            "transition_weighted": {key: float(values.mean()) for key, values in metrics.items()},
+            "episode_equal": {key: float(np.mean([row[key] for row in per_episode.values()]))
+                              for key in metrics},
+            "gripper_confusion_true_rows_pred_columns": confusion.tolist(),
+            "per_episode": per_episode}
+
+
 def bc_pretrain(args):
     d = np.load(args.data, allow_pickle=True)
-    S = torch.from_numpy(d["states"].astype(np.float32))
+    S_all = torch.from_numpy(d["states"].astype(np.float32))
     reps, n_bins, _horizon = load_scheme(args.scheme)
     check_actions(d["actions"], n_bins, "bc")
-    A = torch.from_numpy(d["actions"].astype(np.int64))
+    A_all = torch.from_numpy(d["actions"].astype(np.int64))
     allow_legacy = getattr(args, "allow_legacy_data", False)
     contract = training_contract(d, allow_legacy)
     fp = scheme_fingerprint(reps, _horizon)
     check_data_scheme(args.data, fp, "bc", allow_legacy)
-    if S.ndim != 2 or S.shape[1] != STATE_DIM or len(S) != len(A) or not torch.isfinite(S).all():
-        raise SystemExit(f"states 形状应为 [N,{STATE_DIM}]，得到 {tuple(S.shape)}")
+    if S_all.ndim != 2 or S_all.shape[1] != STATE_DIM or len(S_all) != len(A_all) or not torch.isfinite(S_all).all():
+        raise SystemExit(f"states 形状应为 [N,{STATE_DIM}]，得到 {tuple(S_all.shape)}")
     masks = load_state_masks(args.data)
-    if masks is not None and masks.shape != tuple(S.shape):
+    if masks is not None and masks.shape != tuple(S_all.shape):
         raise SystemExit("state_masks 与 states 形状不一致")
-    keep = valid_reward_rows(masks, np.arange(len(S)), "bc", allow_legacy)
+    valid_rows = valid_reward_rows(masks, np.arange(len(S_all)), "bc", allow_legacy)
+    keep = valid_rows
+    val_keep = np.empty(0, np.int64)
+    eids = load_episode_ids(args.data)
+    if eids is None:
+        if not allow_legacy:
+            raise SystemExit("正式 BC 需要 episode_ids 才能做逐 episode 采样和验证")
+        eids = np.arange(len(S_all), dtype=np.int64)
+    args.sampling_mode = getattr(args, "sampling_mode", "transition")
+    if args.sampling_mode not in ("transition", "episode"):
+        raise SystemExit("sampling-mode 必须是 transition 或 episode")
     if not allow_legacy:
         if not getattr(args, "world_model", None):
             raise SystemExit("正式 BC 需要 --world-model wm.pt，复用 P1 的 train_idx 并保留独立验证轨迹")
         wm_ck = torch.load(args.world_model, map_location="cpu")
         if wm_ck.get("config", {}).get("scheme_fp") != fp:
             raise SystemExit("BC 使用的世界模型 scheme_fp 与当前 scheme 不一致")
-        train_rows = model_training_rows(wm_ck, args.data, len(S))
-        record_case_exposure(contract, args.data, train_rows, np.asarray(wm_ck["val_idx"]))
-        keep = np.intersect1d(keep, train_rows)
+        train_rows = model_training_rows(wm_ck, args.data, len(S_all))
+        val_rows = np.asarray(wm_ck["val_idx"], np.int64)
+        record_case_exposure(contract, args.data, train_rows, val_rows)
+        keep = np.intersect1d(valid_rows, train_rows)
+        val_keep = np.intersect1d(valid_rows, val_rows)
         if not len(keep):
             raise SystemExit("世界模型训练划分里没有有效 BC 样本")
-    S, A = S[keep], A[keep]
+    S, A = S_all[keep], A_all[keep]
     if args.epochs < 1 or args.batch_size < 1 or args.lr <= 0 or not np.isfinite(args.lr):
         raise SystemExit("BC epochs/batch-size/lr 必须为正数，lr 必须有限")
 
@@ -379,7 +432,12 @@ def bc_pretrain(args):
 
     n = len(S)
     for ep in range(args.epochs):
-        idx = torch.randperm(n)
+        if args.sampling_mode == "transition":
+            idx = torch.randperm(n)
+        else:
+            idx = torch.from_numpy(sample_rows(np.arange(n), eids[keep], n,
+                                                np.random.default_rng(args.seed + ep),
+                                                mode="episode"))
         tot, cnt = 0.0, 0
         for i in range(0, n, args.batch_size):
             b = idx[i:i + args.batch_size]
@@ -394,14 +452,25 @@ def bc_pretrain(args):
             tot += float(loss) * len(b); cnt += len(b)
         print(f"[bc] epoch {ep + 1}/{args.epochs} ce {tot / max(cnt, 1):.4f}", flush=True)
 
+    report_path = Path(getattr(args, "report", None) or Path(args.out).with_suffix(".offline.json"))
+    report = {"sampling_mode": args.sampling_mode,
+              "data": str(args.data), "world_model": str(getattr(args, "world_model", None)),
+              "train": bc_offline_metrics(head, S_all, A_all, keep, eids, reps, _horizon,
+                                           dev, args.batch_size),
+              "val": bc_offline_metrics(head, S_all, A_all, val_keep, eids, reps, _horizon,
+                                         dev, args.batch_size)}
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     # 必须带 scheme_fp：evaluate() 只在这个字段存在时才会拒绝错配的 scheme。
     # 不写的话，用 A 训的 head 在 B 下评测会静默按 B 的含义解码下标。
     torch.save({"state_dict": head.state_dict(),
                 "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers},
-                "meta": {"method": "bc_pretrain", "scheme_fp": fp, **contract}},
+                "meta": {"method": "bc_pretrain", "scheme_fp": fp,
+                         "sampling_mode": args.sampling_mode, "offline_report": str(report_path),
+                         **contract}},
                args.out)
-    print(f"[bc] saved -> {args.out}")
+    print(f"[bc] saved -> {args.out}; offline report -> {report_path}")
 
 
 def train(args):
@@ -909,6 +978,9 @@ def main():
                    help="正式BC必须使用P1世界模型的train_idx，避免混入验证轨迹")
     b.add_argument("--out", default="./head_bc.pt")
     b.add_argument("--epochs", type=int, default=20)
+    b.add_argument("--sampling-mode", choices=("transition", "episode"), default="transition")
+    b.add_argument("--report", default=None,
+                   help="离线逐 transition/episode 动作误差（默认 <out>.offline.json）")
 
     t = sub.add_parser("train"); common(t)
     t.add_argument("--data", required=True)

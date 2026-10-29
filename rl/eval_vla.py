@@ -93,6 +93,8 @@ def parse_args():
     ap.add_argument("--fps", type=int, default=30, help="录像帧率（与 LIBERO demo 脚本一致）")
     ap.add_argument("--seed", type=int, default=0,
                     help="base seed：ep_seed = seed + task_idx*1000 + ep_idx")
+    ap.add_argument("--init-offset", type=int, default=0,
+                    help="从每个任务的第几个 init 开始；开发集对照可用 30，默认 0")
     ap.add_argument("--device", default=None, help="cuda / cpu（缺省自动）")
     args = ap.parse_args()
     if args.episodes < 1:
@@ -101,6 +103,8 @@ def parse_args():
         ap.error("--max-steps 必须 ≥ 1")
     if args.save_video_every < 0:
         ap.error("--save-video-every 必须 ≥ 0")
+    if args.init_offset < 0:
+        ap.error("--init-offset 必须 ≥ 0")
     return args
 
 
@@ -284,15 +288,18 @@ def main():
             # 该任务的 init（每集 ep % n；没有就警告并退化为 seed-only）
             init_file, inits = resolve_task_inits(env, task)
             if inits:
-                print(f"[setup] {task}: init {init_file}（{len(inits)} 条初始状态，"
-                      f"逐集 ep % n）", flush=True)
+                if args.init_offset + args.episodes > len(inits):
+                    raise SystemExit(f"{task}: init 只有 {len(inits)} 条，无法从 "
+                                     f"{args.init_offset} 起取 {args.episodes} 条独立初态")
+                print(f"[setup] {task}: init {init_file}（{len(inits)} 条初始状态，从 "
+                      f"{args.init_offset} 起）", flush=True)
             for ep in range(args.episodes):
-                seed = args.seed + ti * 1000 + ep
+                seed = args.seed + ti * 1000 + args.init_offset + ep
                 # LIBERO-Pro 口径：先 set_init_state，reset 后由 env 内部应用
                 #（镜像官方评测 reset -> set_init_state -> 空走几步的顺序）
                 init_idx = None
                 if inits:
-                    init_idx = ep % len(inits)
+                    init_idx = args.init_offset + ep
                     env.set_init_state(inits[init_idx])
                 record = video_ok and ep % args.save_video_every == 0
                 obs = env.reset(task, seed=seed)
@@ -387,12 +394,12 @@ def main():
         "model_mode": mode, "base_checkpoint": base_used,
         "scheme_artifact": args.scheme,
         "episodes_per_task": args.episodes,
-        "seed_formula": "base_seed + task_idx*1000 + ep_idx",
-        "base_seed": args.seed,
+        "seed_formula": "base_seed + task_idx*1000 + init_offset + ep_idx",
+        "base_seed": args.seed, "init_offset": args.init_offset,
         "max_steps": args.max_steps, "camera_size": args.camera_size,
         "bddl_dir": str(args.bddl_dir or BDDL_FILES_DIR),
         "init_dir": str(args.init_dir) if args.init_dir else None,
-        "init_protocol": ("LIBERO-Pro：每集从该任务的 init[ep % n] 起"
+        "init_protocol": ("LIBERO-Pro：每集从该任务的 init[init_offset + ep] 起"
                           "（逐集见 episodes_detail 的 init_idx/init_file）"
                           if used_inits else
                           "seed-only（不是 LIBERO-Pro 口径；每集只换种子）"),

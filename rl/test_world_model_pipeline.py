@@ -93,6 +93,30 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             wm.make_split(len(eid), eid, None, .25, 3, holdout_tasks=1)
 
+    def test_episode_balanced_sampling_does_not_let_long_episode_dominate(self):
+        eids = np.r_[np.zeros(100, np.int64), np.ones(10, np.int64)]
+        pool = np.arange(len(eids))
+        balanced = wm.sample_rows(pool, eids, 20000, np.random.default_rng(4), mode="episode")
+        transition = wm.sample_rows(pool, eids, 20000, np.random.default_rng(4),
+                                    mode="transition", replace=True)
+        self.assertAlmostEqual(float((eids[balanced] == 0).mean()), .5, delta=.02)
+        self.assertAlmostEqual(float((eids[transition] == 0).mean()), 100 / 110, delta=.02)
+
+    def test_endpoint_report_keeps_window_and_episode_weighting_separate(self):
+        # Episode 0 contributes 100 poor windows; episode 1 one good window.
+        eids = np.r_[np.zeros(100, np.int64), np.ones(1, np.int64)]
+        errors = np.zeros((101, 13), np.float32)
+        errors[:100, 0] = .100
+        errors[100, 0] = .001
+        masks = np.ones_like(errors)
+        report = wm.endpoint_diagnostics(errors, masks, np.arange(101), eids,
+                                         np.zeros(101, bool), np.zeros(101, bool),
+                                         eids == 1)
+        self.assertGreater(report["all"]["window_weighted"]["eef_mm"], 99)
+        self.assertAlmostEqual(report["all"]["episode_equal"]["eef_mm"], 50.5, places=4)
+        self.assertEqual(report["success"]["windows"], 1)
+        self.assertEqual(report["failure"]["windows"], 100)
+
     def test_last_terminal_transition_and_exact_h_endpoint(self):
         s, ai, s2, _, done, _ = wm.load_npz(self.path)
         a = wm.normalize_action(ai, reps(), 1)
@@ -210,7 +234,8 @@ class PipelineTests(unittest.TestCase):
                                   epochs=2, batch_size=16, lr=.001, hidden=16, layers=1,
                                   n_models=2, val_frac=.25, split_by="episode", holdout_tasks=0,
                                   seed=0, device="cpu", allow_legacy_data=False,
-                                  rollout_horizon=4, rollout_coef=.5, position_weight=3.0)
+                                  rollout_horizon=4, rollout_coef=.5, position_weight=3.0,
+                                  sampling_mode="episode")
         with contextlib.redirect_stdout(io.StringIO()):
             wm.train(args)
         ck = torch.load(ckpt, map_location="cpu")
@@ -218,6 +243,7 @@ class PipelineTests(unittest.TestCase):
         self.assertEqual(ck["config"]["rollout_horizon"], 4)
         self.assertEqual(ck["config"]["rollout_coef"], .5)
         self.assertEqual(ck["config"]["position_weight"], 3.0)
+        self.assertEqual(ck["config"]["sampling_mode"], "episode")
         self.assertTrue(np.isfinite(ck["best_open_loop_val"]))
         self.assertEqual(ck["data_identity"], wm.data_fingerprint(self.path))
         self.assertTrue(np.array_equal(ck["val_idx"], val))

@@ -298,6 +298,35 @@ def load_episode_ids(path):
     return d["episode_ids"].astype(np.int64)
 
 
+def sample_rows(pool, episode_ids, size, rng, mode="transition", replace=False):
+    """Sample legal rows without changing the pool itself.
+
+    ``transition`` preserves the historical row/window-uniform behavior. In
+    ``episode`` mode an eligible episode is selected uniformly first and a row
+    from that episode is selected uniformly second. Sampling with replacement
+    is intentional there: it keeps the optimizer-update budget fixed while
+    preventing long timeout episodes from dominating an epoch.
+    """
+    pool = np.asarray(pool, np.int64)
+    if size < 0 or (size and not len(pool)):
+        raise ValueError("sample size must be non-negative and the pool non-empty")
+    if mode not in ("transition", "episode"):
+        raise ValueError(f"unknown sampling mode: {mode}")
+    if size == 0:
+        return np.empty(0, np.int64)
+    if mode == "transition":
+        if not replace and size > len(pool):
+            raise ValueError("cannot sample more transitions than the pool without replacement")
+        return np.asarray(rng.choice(pool, size=size, replace=replace), np.int64)
+    eids = np.asarray(episode_ids)
+    if eids.ndim != 1 or pool.max() >= len(eids):
+        raise ValueError("episode_ids do not cover the sampling pool")
+    eligible = np.unique(eids[pool])
+    rows_by_episode = {eid: pool[eids[pool] == eid] for eid in eligible}
+    chosen_episodes = rng.choice(eligible, size=size, replace=True)
+    return np.asarray([rng.choice(rows_by_episode[eid]) for eid in chosen_episodes], np.int64)
+
+
 def load_masks(path):
     """采集时存的逐样本可用性掩码（可选）。
 
@@ -420,6 +449,7 @@ def train(args):
     args.rollout_horizon = getattr(args, "rollout_horizon", 1)
     args.rollout_coef = getattr(args, "rollout_coef", 1.0)
     args.position_weight = getattr(args, "position_weight", 1.0)
+    args.sampling_mode = getattr(args, "sampling_mode", "transition")
     for name in ("epochs", "batch_size", "hidden", "layers", "n_models"):
         if getattr(args, name) < 1:
             raise SystemExit(f"{name} 必须为正")
@@ -429,6 +459,8 @@ def train(args):
         raise SystemExit("rollout-horizon 必须 >=1，rollout-coef 必须为有限非负数")
     if args.position_weight <= 0 or not np.isfinite(args.position_weight):
         raise SystemExit("position-weight 必须为有限正数")
+    if args.sampling_mode not in ("transition", "episode"):
+        raise SystemExit("sampling-mode 必须是 transition 或 episode")
     contract = validate_data_contract(args.data, getattr(args, "allow_legacy_data", False))
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
     S, S2, mask = clean_states(args.data, S, S2, getattr(args, "allow_legacy_data", False))
@@ -453,6 +485,7 @@ def train(args):
         raise SystemExit("用于校准 goal_offset 的 episode UID 不能进入验证集；请独立保留校准初态")
     exposed_uids = sorted(set(episode_uids_for_rows(args.data, tr)) | set(calibration_uids))
     print(f"[wm] split={split['by']} train={len(tr)} val={len(val)}", flush=True)
+    print(f"[wm] sampling={args.sampling_mode}", flush=True)
 
     torch.manual_seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -517,10 +550,14 @@ def train(args):
     wrote = False
     for ep in range(args.epochs):
         model.train()
-        order = np.random.default_rng(args.seed + ep).permutation(len(tr))
+        epoch_rng = np.random.default_rng(args.seed + ep)
+        if args.sampling_mode == "transition":
+            order_rows = tr[epoch_rng.permutation(len(tr))]
+        else:
+            order_rows = sample_rows(tr, eids, len(tr), epoch_rng, mode="episode")
         tot = 0.0
-        for i in range(0, len(order), args.batch_size):
-            idx = tr[order[i:i + args.batch_size]]
+        for i in range(0, len(order_rows), args.batch_size):
+            idx = order_rows[i:i + args.batch_size]
             s, a, y, m = batch(idx)
             pred = model(s, a)                         # [B,N,S]
             # 除以 n_models：报告的 loss 才是"每个成员的 MSE"，能直接对 P1 的
@@ -529,8 +566,10 @@ def train(args):
             one_loss = (((pred - y[:, None, :]) ** 2) * weighted_mask).sum() \
                 / (weighted_mask.sum().clamp_min(1) * model.n_models)
             if args.rollout_horizon > 1 and args.rollout_coef > 0:
-                starts = np.random.default_rng(args.seed * 100000 + ep * 1000 + i).choice(
-                    tr_windows, size=min(args.batch_size, len(tr_windows)), replace=False)
+                starts = sample_rows(
+                    tr_windows, eids, min(args.batch_size, len(tr_windows)),
+                    np.random.default_rng(args.seed * 100000 + ep * 1000 + i),
+                    mode=args.sampling_mode, replace=False)
                 rollout_loss = open_loop_loss(starts)
             else:
                 rollout_loss = torch.zeros((), device=dev)
@@ -569,7 +608,11 @@ def train(args):
                                    "scheme_fp": fp,
                                    "rollout_horizon": args.rollout_horizon,
                                    "rollout_coef": args.rollout_coef,
-                                   "position_weight": args.position_weight},
+                                   "position_weight": args.position_weight,
+                                   "sampling_mode": args.sampling_mode,
+                                   "one_step_train_pool": int(len(tr)),
+                                   "rollout_train_pool": int(len(tr_windows)),
+                                   "updates_per_epoch": int(np.ceil(len(tr) / args.batch_size))},
                         "split": split,
                         "data_identity": identity,
                         "data_contract": contract,
@@ -659,7 +702,8 @@ def trajectory_lengths(S, S2, episode_ids, dones=None, masks=None, pool=None):
 
 
 def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode_ids=None,
-                  masks=None, dones=None, lengths=None, contact_flags=None, contact_valid=None):
+                  masks=None, dones=None, lengths=None, contact_flags=None, contact_valid=None,
+                  episode_success=None):
     """Recorded-action open loop. The H endpoint is absent unless H was reached.
 
     Errors may rise or fall along a trajectory; the 1..H average does not bound the
@@ -718,7 +762,13 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
     reached = len(final_error) > 0
     final = {"k": horizon, "n": len(final_error), **_pose_err(final_error, final_masks)}
     contact_sel = (touched[active] & observed_contact[active]) if reached else np.zeros(0, bool)
+    no_contact_sel = ((~touched[active]) & observed_contact[active]) if reached else np.zeros(0, bool)
+    unknown_contact_sel = (~observed_contact[active]) if reached else np.zeros(0, bool)
     moving_sel = moving[active] if reached else np.zeros(0, bool)
+    diagnostics = endpoint_diagnostics(
+        final_error, final_masks, starts[active] if reached else np.empty(0, np.int64),
+        np.asarray(episode_ids), contact_sel, moving_sel, episode_success,
+        no_contact=no_contact_sel, contact_unknown=unknown_contact_sel)
     return {"horizon": horizon, "step": agg(step_parts), "open_loop": agg(open_parts),
             "open_loop_final": final, "open_loop_final_is_horizon": reached,
             "open_loop_curve": curve, "n_full": int((allowed >= horizon).sum()),
@@ -729,7 +779,45 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
             "moving_object_final": {"n": int(moving_sel.sum()),
                                     "n_episodes": int(len(np.unique(np.asarray(episode_ids)[starts[active][moving_sel]]))) if reached else 0,
                                     **_pose_err(final_error[moving_sel], final_masks[moving_sel])},
+            "endpoint_diagnostics": diagnostics,
             "finite": all(np.isfinite(p[0]).all() for p in open_parts)}
+
+
+def endpoint_diagnostics(errors, masks, starts, episode_ids, contact, moving, episode_success=None,
+                         no_contact=None, contact_unknown=None):
+    """Return both legacy window weighting and episode-equal endpoint metrics."""
+    errors = np.asarray(errors)
+    masks = np.asarray(masks)
+    starts = np.asarray(starts, np.int64)
+    eids = np.asarray(episode_ids)[starts] if len(starts) else np.empty(0, np.int64)
+    contact = np.asarray(contact, bool)
+    no_contact = (~contact if no_contact is None else np.asarray(no_contact, bool))
+    contact_unknown = (np.zeros(len(starts), bool) if contact_unknown is None
+                       else np.asarray(contact_unknown, bool))
+    moving = np.asarray(moving, bool)
+    success = (np.zeros(len(starts), bool) if episode_success is None
+               else np.asarray(episode_success, bool)[starts])
+
+    def group(sel):
+        sel = np.asarray(sel, bool)
+        per_episode = {}
+        for eid in np.unique(eids[sel]):
+            take = sel & (eids == eid)
+            per_episode[str(int(eid))] = {"windows": int(take.sum()),
+                                          **_pose_err(errors[take], masks[take])}
+        eq = {"episodes": len(per_episode)}
+        for key in ("eef_mm", "obj_mm"):
+            values = [row[key] for row in per_episode.values() if row[key] is not None]
+            eq[key] = float(np.mean(values)) if values else None
+        return {"windows": int(sel.sum()), "window_weighted": _pose_err(errors[sel], masks[sel]),
+                "episode_equal": eq, "per_episode": per_episode}
+
+    all_rows = np.ones(len(starts), bool)
+    return {"all": group(all_rows),
+            "success": group(success), "failure": group(~success),
+            "contact": group(contact), "non_contact": group(no_contact),
+            "contact_unknown": group(contact_unknown),
+            "moving": group(moving), "stationary": group(~moving)}
 
 
 def action_diagnostics(model, S, A, S2, pool, masks, device, seed, contacts=None, readable=None):
@@ -825,6 +913,12 @@ def evaluate(args):
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
     S, S2, masks = clean_states(args.data, S, S2, legacy)
     arrays = read_arrays(args.data)
+    if "episode_success_of_transition" in arrays:
+        episode_success = np.asarray(arrays["episode_success_of_transition"], bool)
+    elif "episode_success" in arrays and "episode_ids" in arrays:
+        episode_success = np.asarray(arrays["episode_success"], bool)[np.asarray(arrays["episode_ids"], np.int64)]
+    else:
+        episode_success = np.zeros(len(S), bool)
     reps, _n_bins, horizon = load_scheme(args.scheme)
     A = normalize_action(A_idx, reps, horizon)
 
@@ -904,9 +998,11 @@ def evaluate(args):
     for h in args.horizons:
         # Sample full-H windows separately: a long requested H must not erase valid H=1 data.
         eligible = pool[lengths[pool] >= h]
-        starts = rng.choice(eligible, size=min(args.n_rollouts, len(eligible)), replace=False)
+        starts = (eligible if getattr(args, "all_windows", False) else
+                  rng.choice(eligible, size=min(args.n_rollouts, len(eligible)), replace=False))
         r = rollout_error(model, S, A, S2, starts, h, dev, episode_ids=eids, masks=masks,
-                          dones=D, lengths=lengths, contact_flags=contacts, contact_valid=readable)
+                          dones=D, lengths=lengths, contact_flags=contacts, contact_valid=readable,
+                          episode_success=episode_success)
         r.update({"eligible_starts": len(eligible), "pool_transitions": len(pool),
                   "sampled_starts": len(starts), "eligible_fraction": len(eligible) / len(pool)})
         out.append(r)
@@ -930,6 +1026,7 @@ def evaluate(args):
     Path(args.report).write_text(json.dumps(
         {"data": str(args.data), "ckpt": str(args.ckpt),
          "all_transitions": bool(args.all_transitions),
+         "all_windows": bool(getattr(args, "all_windows", False)),
           "external_holdout": external, "data_identity": identity, "data_contract": contract,
          "split": ck.get("split"), "n_pool": int(len(pool)),
           "masks": True, "action_diagnostics": sensitivity, "p1": p1,
@@ -964,6 +1061,8 @@ def main():
                    help="开环损失权重（rollout-horizon>1 时生效）")
     t.add_argument("--position-weight", type=float, default=1.0,
                    help="eef/object 三维位置相对旋转与夹爪的训练权重")
+    t.add_argument("--sampling-mode", choices=("transition", "episode"), default="transition",
+                   help="训练抽样：逐转移/窗口等权，或先逐 episode 等权再抽其中一步")
     t.add_argument("--allow-legacy-data", action="store_true", help="仅允许旧/合成数据作技术诊断，不构成 P1 通过证据")
 
     e = sub.add_parser("eval")
@@ -972,6 +1071,8 @@ def main():
     e.add_argument("--ckpt", required=True)
     e.add_argument("--horizons", type=int, nargs="+", default=[1, 32, 64])
     e.add_argument("--n-rollouts", type=int, default=64)
+    e.add_argument("--all-windows", action="store_true",
+                   help="评估验证池里全部合法窗口；用于 H8 sampling diagnostic")
     e.add_argument("--all-transitions", action="store_true",
                    help="不用 checkpoint 里的 val 切分，改用全部转移（报告会标偏乐观）")
     e.add_argument("--report", default="./wm_eval.json")
