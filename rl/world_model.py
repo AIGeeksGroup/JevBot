@@ -808,7 +808,11 @@ def endpoint_diagnostics(errors, masks, starts, episode_ids, contact, moving, ep
         eq = {"episodes": len(per_episode)}
         for key in ("eef_mm", "obj_mm"):
             values = [row[key] for row in per_episode.values() if row[key] is not None]
-            eq[key] = float(np.mean(values)) if values else None
+            # Equal episode weight while retaining the metric's RMS semantics:
+            # average each episode's mean-squared 3D error, then take one root.
+            # An arithmetic mean of per-episode RMS values would understate a
+            # single long failure and would not reproduce the handoff's 70/72mm.
+            eq[key] = float(np.sqrt(np.mean(np.square(values)))) if values else None
         return {"windows": int(sel.sum()), "window_weighted": _pose_err(errors[sel], masks[sel]),
                 "episode_equal": eq, "per_episode": per_episode}
 

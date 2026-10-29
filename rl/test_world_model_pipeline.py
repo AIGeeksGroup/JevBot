@@ -113,7 +113,8 @@ class PipelineTests(unittest.TestCase):
                                          np.zeros(101, bool), np.zeros(101, bool),
                                          eids == 1)
         self.assertGreater(report["all"]["window_weighted"]["eef_mm"], 99)
-        self.assertAlmostEqual(report["all"]["episode_equal"]["eef_mm"], 50.5, places=4)
+        self.assertAlmostEqual(report["all"]["episode_equal"]["eef_mm"],
+                               float(np.sqrt((100 ** 2 + 1 ** 2) / 2)), places=4)
         self.assertEqual(report["success"]["windows"], 1)
         self.assertEqual(report["failure"]["windows"], 100)
 
