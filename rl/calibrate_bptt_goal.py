@@ -33,6 +33,8 @@ def calibrate(data_path, max_p95_m=0.03, representation="point"):
         if missing:
             raise ValueError(f"Calibration data is missing schema3 fields: {sorted(missing)}")
         data = {key: archive[key] for key in required}
+        if "case_uids" in archive.files:
+            data["case_uids"] = archive["case_uids"]
     if int(data["schema_version"]) != 3 or str(data["state_contract"]) != STATE_CONTRACT:
         raise ValueError("Calibration requires the supported schema3 state_contract")
     if str(data["data_source"]) != "libero":
@@ -79,6 +81,11 @@ def calibrate(data_path, max_p95_m=0.03, representation="point"):
             or not len(uids) or len(set(uids)) != len(uids) or any(not uid for uid in uids)
             or not np.array_equal(np.unique(eids), np.arange(len(uids)))):
         raise ValueError("Calibration requires distinct episode_uids and dense integer episode_ids")
+    rollout_uids = uids.copy()
+    from case_identity import episode_case_uids
+    uids = episode_case_uids(data)
+    if len(uids) != len(rollout_uids) or len(set(uids)) != len(uids):
+        raise ValueError("Goal calibration requires independent physical cases, not repeated recovery rollouts")
     offsets, success_uids = [], []
     for eid, uid in enumerate(uids):
         rows = np.flatnonzero(eids == eid)
@@ -122,6 +129,7 @@ def calibrate(data_path, max_p95_m=0.03, representation="point"):
     return {"calibration_schema_version": 2 if representation == "prototypes" else 1,
             "state_contract": STATE_CONTRACT, "task": task,
             "goal_spec": updated_spec, "calibration_episode_uids": sorted(uids.tolist()),
+            "calibration_rollout_uids": sorted(rollout_uids.tolist()),
             "successful_episode_uids": success_uids, "successful_samples": len(offsets),
             "successful_episodes": len(success_uids), "calibration_episodes": len(uids),
             "dispersion": {"median_m": float(np.median(deviations)), "p95_m": p95,

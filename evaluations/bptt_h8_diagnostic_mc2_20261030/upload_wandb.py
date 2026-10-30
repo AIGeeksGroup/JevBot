@@ -2,11 +2,13 @@
 """Upload the audited mc2 H8 diagnostic to Weights & Biases."""
 from __future__ import annotations
 
+import argparse
 import json
-import os
 from pathlib import Path
+import sys
 
-import wandb
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from wandb_credentials import configure_wandb
 
 
 ENTITY = "zhy1780-university-of-electronic-science-and-technology-"
@@ -19,8 +21,14 @@ def read(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def main():
-    os.environ.setdefault("WANDB_BASE_URL", "https://api.wandb.ai")
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--api-key-file", default=None,
+                        help="New W&B key file; otherwise JEVBOT_WANDB_KEY_FILE or key/wandb2.txt")
+    args = parser.parse_args(argv)
+    configure_wandb(args.api_key_file)
+    import wandb
+
     summary = read(REMOTE_RUN / "final_report/summary.json")
     run = wandb.init(
         entity=ENTITY,

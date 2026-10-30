@@ -78,13 +78,42 @@ from typing import Any, Sequence
 import torch
 import torch.nn.functional as F
 
-# Wandb (optional via env var)
-try:
-    import wandb
-    WANDB_AVAILABLE = True
-except ImportError:
-    WANDB_AVAILABLE = False
-    wandb = None
+# W&B is imported only when a project is explicitly enabled on the main rank.
+wandb = None
+
+
+def initialize_wandb(args, is_main):
+    """Start optional tracking using only the selected new credential file."""
+    if not is_main or not args.wandb_project:
+        return False
+    from wandb_credentials import configure_wandb
+    configure_wandb(args.wandb_api_key_file)
+    global wandb
+    try:
+        import wandb as sdk
+    except ImportError:
+        raise RuntimeError("--wandb-project requires the wandb package") from None
+    wandb = sdk
+    wandb.init(
+        entity=os.getenv("WANDB_ENTITY", "zhy1780"),
+        project=args.wandb_project,
+        config={
+            "lr": args.lr,
+            "batch_size": args.batch_size,
+            "epochs": args.epochs,
+            "grad_ckpt": args.grad_ckpt,
+            "soft_weight": args.soft_weight,
+            "deepspeed": args.deepspeed_config is not None,
+            "scheduler": args.scheduler,
+            "warmup_ratio": args.warmup_ratio,
+            "weight_decay": args.weight_decay,
+            "early_stop_patience": args.early_stop_patience,
+            "lora": args.lora,
+            "lora_r": args.lora_r,
+            "lora_alpha": args.lora_alpha,
+        },
+    )
+    return True
 
 
 # ==========================================================================
@@ -395,6 +424,10 @@ if __name__ == "__main__":
                     help="DeepSpeed ZeRO 配置 JSON 路径（如 ds_config.json）。给则启用分布式训练。")
     ap.add_argument("--local_rank", type=int, default=-1,
                     help="DeepSpeed launcher 自动注入，不要手动传")
+    ap.add_argument("--wandb-project", default=os.getenv("WANDB_PROJECT") or None,
+                    help="显式启用 W&B 项目（也可设置 WANDB_PROJECT）；未设置则不读凭据")
+    ap.add_argument("--wandb-api-key-file", default=None,
+                    help="新 W&B key 文件；否则 JEVBOT_WANDB_KEY_FILE 或 key/wandb2.txt")
     args = ap.parse_args()
 
     if args.selftest or not args.checkpoint:
@@ -416,28 +449,7 @@ if __name__ == "__main__":
         is_main = True
 
     # ---- Wandb init (optional，只在主进程避免多写) ----
-    use_wandb = WANDB_AVAILABLE and os.getenv("WANDB_API_KEY") and is_main
-    if use_wandb:
-        wandb.login(host=os.getenv("WANDB_BASE_URL"), key=os.getenv("WANDB_API_KEY"))
-        wandb.init(
-            entity=os.getenv("WANDB_ENTITY", "zhy1780"),
-            project=os.getenv("WANDB_PROJECT", "jevbot-training"),
-            config={
-                "lr": args.lr,
-                "batch_size": args.batch_size,
-                "epochs": args.epochs,
-                "grad_ckpt": args.grad_ckpt,
-                "soft_weight": args.soft_weight,
-                "deepspeed": use_deepspeed,
-                "scheduler": args.scheduler,
-                "warmup_ratio": args.warmup_ratio,
-                "weight_decay": args.weight_decay,
-                "early_stop_patience": args.early_stop_patience,
-                "lora": args.lora,
-                "lora_r": args.lora_r,
-                "lora_alpha": args.lora_alpha,
-            }
-        )
+    use_wandb = initialize_wandb(args, is_main)
 
     # ---- 加载模型 ----
     from maincode_jev_serve.model import DecisionModel  # 需要 runtime 在 PYTHONPATH

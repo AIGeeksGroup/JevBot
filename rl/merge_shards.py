@@ -13,14 +13,16 @@ from pathlib import Path
 import numpy as np
 
 from world_model import STATE_CONTRACT, load_data_contract, read_arrays, validate_data_contract
+from case_identity import episode_case_uids
 
 PER_TRANSITION = ["states", "actions", "next_states", "rewards", "dones", "successes",
                   "state_masks", "next_state_masks", "task_ids", "episode_ids",
                   "episode_success_of_transition", "contact_flags", "next_contact_flags",
-                  "contact_valid", "next_contact_valid"]
-PER_EPISODE = ["episode_success", "episode_truncated", "episode_steps", "episode_task", "episode_uids"]
+                  "contact_valid", "next_contact_valid", "collection_phase"]
+PER_EPISODE = ["episode_success", "episode_truncated", "episode_steps", "episode_task", "episode_uids", "case_uids"]
 METADATA = {"tasks", "schema_version", "scheme_fp", "state_contract", "data_source", "goal_specs_json",
-            "episode_labels_complete", "shard_provenance_json", "calibration_episode_uids"}
+            "episode_labels_complete", "shard_provenance_json", "calibration_episode_uids",
+            "recovery_spec_json", "collection_run_id", "policy_source_fp"}
 
 
 def _integer_ids(values, n, name):
@@ -38,6 +40,7 @@ def merge(shards, output, allow_legacy_data=False, allow_missing_episode_labels=
     records, digests, seen_uids, calibration_uids = [], set(), set(), set()
     task_names, goals, name_to_id = [], {}, {}
     common = None
+    legacy_phase_paths = set()
     for path in paths:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         if digest in digests:
@@ -61,6 +64,23 @@ def merge(shards, output, allow_legacy_data=False, allow_missing_episode_labels=
         n = len(d["states"])
         if n == 0:
             raise SystemExit(f"{path}: empty shard")
+        if "collection_phase" not in d:
+            legacy_phase_paths.add(path)
+            legacy_sidecar = path.with_suffix(".meta.json")
+            legacy_meta = json.loads(legacy_sidecar.read_text(encoding="utf-8")) if legacy_sidecar.is_file() else {}
+            try:
+                epsilon = float(legacy_meta.get("epsilon", 0))
+            except (TypeError, ValueError) as exc:
+                raise SystemExit(f"{path}: invalid legacy epsilon metadata") from exc
+            policy = legacy_meta.get("policy") or {}
+            loader = str(policy.get("loader", "")) if isinstance(policy, dict) else ""
+            if not np.isfinite(epsilon) or epsilon < 0:
+                raise SystemExit(f"{path}: invalid legacy epsilon metadata")
+            if epsilon > 0 or loader == "uniform_random":
+                raise SystemExit(f"{path}: legacy random/epsilon data lack collection_phase; cannot label them as BC policy")
+            # Preserve the old, verified epsilon=0 BC source; assumptions remain
+            # visible in per-shard provenance if no explicit sidecar was supplied.
+            d["collection_phase"] = np.zeros(n, np.uint8)
         eids = _integer_ids(d["episode_ids"], n, "episode_ids")
         ne = int(eids.max()) + 1
         if not np.array_equal(np.unique(eids), np.arange(ne)):
@@ -114,9 +134,10 @@ def merge(shards, output, allow_legacy_data=False, allow_missing_episode_labels=
         if "episode_uids" not in d:
             # Legacy fallback is not a physical init identity and cannot validate P1.
             d["episode_uids"] = np.asarray([f"legacy:{digest}:{e}" for e in range(ne)])
+        d["case_uids"] = episode_case_uids(d)
         uids = [str(u) for u in d["episode_uids"]]
         if len(uids) != ne or len(set(uids)) != ne or any(not u for u in uids) or seen_uids.intersection(uids):
-            raise SystemExit(f"{path}: duplicate/missing episode UID (reused physical init case)")
+            raise SystemExit(f"{path}: duplicate/missing rollout UID (same rollout cannot be counted twice)")
         seen_uids.update(uids)
         records.append((path, d, eids, tids, lut, ne, digest, has_labels))
 
@@ -142,13 +163,23 @@ def merge(shards, output, allow_legacy_data=False, allow_missing_episode_labels=
             result[key].append(v)
         sidecar = path.with_suffix(".meta.json")
         meta = json.loads(sidecar.read_text(encoding="utf-8")) if sidecar.is_file() else None
+        scalar_meta = {}
+        for name in ("collection_run_id", "policy_source_fp"):
+            if name in d:
+                if d[name].ndim != 0 or d[name].dtype.kind not in "US":
+                    raise SystemExit(f"{path}: {name} must be a scalar string")
+                scalar_meta[name] = str(d[name])
+        scalar_meta["recovery_spec"] = json.loads(str(d.get("recovery_spec_json", '{"mode":"none"}')))
         provenance.append({"path": str(path), "sha256": digest, "episode_offset": offset,
-                           "episodes": ne, "metadata": meta})
+                           "episodes": ne, "metadata": meta,
+                           "phase_source": "legacy_assumed_policy" if path in legacy_phase_paths else "recorded",
+                           **scalar_meta})
         offset += ne
     result = {key: np.concatenate(parts, axis=0) for key, parts in result.items()}
     result.update(tasks=np.asarray(task_names), schema_version=np.int64(common["schema_version"]),
                   episode_labels_complete=np.bool_(all(r[-1] for r in records)),
                   shard_provenance_json=np.str_(json.dumps(provenance, sort_keys=True)))
+    result["recovery_spec_json"] = np.str_(json.dumps({"shards": [p["recovery_spec"] for p in provenance]}, sort_keys=True))
     if calibration_uids:
         result["calibration_episode_uids"] = np.asarray(sorted(calibration_uids))
     for key in ("scheme_fp", "state_contract", "data_source"):
@@ -158,7 +189,8 @@ def merge(shards, output, allow_legacy_data=False, allow_missing_episode_labels=
         result["goal_specs_json"] = np.str_(json.dumps(goals, sort_keys=True))
     output.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(output, **result)
-    meta = {"shards": provenance, "episodes": offset, "transitions": len(result["states"]),
+    meta = {"shards": provenance, "episodes": offset, "cases": len(set(result["case_uids"])),
+            "transitions": len(result["states"]),
             "tasks": task_names, **common,
             "episode_labels_complete": bool(result["episode_labels_complete"])}
     output.with_suffix(".meta.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")

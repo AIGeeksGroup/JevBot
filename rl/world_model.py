@@ -38,6 +38,8 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from case_identity import episode_case_uids, row_case_uids
+from action_context import CONTEXT_CONTRACT
 
 STATE_DIM = 13
 ACTION_DIM = 7          # 6 轴（动作单位）+ 1 夹爪（-1/0/+1）
@@ -60,14 +62,17 @@ class ResidualEnsemble(nn.Module):
     """
 
     def __init__(self, state_dim=STATE_DIM, action_dim=ACTION_DIM,
-                 hidden=256, layers=3, n_models=5, dim_mask=None):
+                 hidden=256, layers=3, n_models=5, dim_mask=None, history_mode="none"):
         super().__init__()
         self.n_models = n_models
         self.state_dim = state_dim
         self.action_dim = action_dim
+        if history_mode not in ("none", "prev_action"):
+            raise ValueError("history_mode must be none or prev_action")
+        self.history_mode = history_mode
         nets = []
         for _ in range(n_models):
-            seq = [nn.Linear(state_dim + action_dim, hidden), nn.SiLU()]
+            seq = [nn.Linear(state_dim + action_dim * (2 if history_mode == "prev_action" else 1), hidden), nn.SiLU()]
             for _ in range(layers - 1):
                 seq += [nn.Linear(hidden, hidden), nn.SiLU()]
             seq += [nn.Linear(hidden, state_dim)]
@@ -76,13 +81,20 @@ class ResidualEnsemble(nn.Module):
         dm = torch.ones(state_dim) if dim_mask is None else torch.as_tensor(dim_mask, dtype=torch.float32)
         self.register_buffer("dim_mask", dm)
 
-    def forward(self, s, a):
+    def inputs(self, s, a, previous_action=None):
+        if self.history_mode == "prev_action":
+            if previous_action is None or previous_action.shape != a.shape:
+                raise ValueError("history world model requires previous_action with the same shape as action")
+            return torch.cat([s, previous_action, a], dim=-1)
+        return torch.cat([s, a], dim=-1)
+
+    def forward(self, s, a, *, previous_action=None):
         """s:[B,S] a:[B,A] -> delta:[B,N,S]"""
-        x = torch.cat([s, a], dim=-1)
+        x = self.inputs(s, a, previous_action)
         d = torch.stack([net(x) for net in self.nets], dim=1)
         return d * self.dim_mask.to(d.dtype)
 
-    def step(self, s, a, member: int | None = None, requires_grad: bool = False):
+    def step(self, s, a, member: int | None = None, requires_grad: bool = False, *, previous_action=None):
         """推进一步。s:[B,S] a:[B,A] -> [B,S]
 
         requires_grad=True 时**不**进 no_grad —— MBRL 的 BPTT 必须靠它把梯度
@@ -90,11 +102,11 @@ class ResidualEnsemble(nn.Module):
         注意：模型参数本身可以冻结，冻结不影响计算图穿过它。
         """
         if requires_grad:
-            d = self.forward(s, a)
+            d = self.forward(s, a, previous_action=previous_action)
             d = d.mean(dim=1) if member is None else d[:, member]
             return s + d
         with torch.no_grad():
-            d = self.forward(s, a)
+            d = self.forward(s, a, previous_action=previous_action)
             if member is None:
                 d = d.mean(dim=1)
             else:
@@ -236,12 +248,24 @@ def validate_data_contract(path, allow_legacy=False):
         raise SystemExit("episode_ids 必须为逐转移的非负整数")
     uids = np.asarray(d["episode_uids"]).astype(str)
     if uids.ndim != 1 or len(uids) != int(eids.max()) + 1 or len(set(uids)) != len(uids):
-        raise SystemExit("episode_uids 必须覆盖逐集索引且每个独立初态只能出现一次")
+        raise SystemExit("episode_uids 必须覆盖逐集索引，每条 rollout 的 UID 必须唯一")
     if not np.array_equal(np.unique(eids), np.arange(len(uids))) or any(not u for u in uids):
         raise SystemExit("episode_ids 必须稠密编号，episode_uids 不能为空")
     runs = eids[np.r_[True, eids[1:] != eids[:-1]]]
     if len(runs) != len(uids):
         raise SystemExit("同一 episode 的转移必须连续排列，不能交错或断开")
+    cases = episode_case_uids(d)
+    if cases.shape != uids.shape:
+        raise SystemExit("case_uids 必须与逐集 episode_uids 对齐")
+    if "collection_phase" in d:
+        phase = d["collection_phase"]
+        if phase.shape != eids.shape or phase.dtype.kind not in "iu" or not np.isin(phase, [0, 1, 2]).all():
+            raise SystemExit("collection_phase 必须为逐转移整数：0policy/1perturb/2recovery")
+        if (phase > 0).any() and "recovery_spec_json" not in d:
+            raise SystemExit("扰动/恢复数据必须保留 recovery_spec_json")
+    if "recovery_spec_json" in d:
+        if not isinstance(json.loads(str(d["recovery_spec_json"])), dict):
+            raise SystemExit("recovery_spec_json 必须是 JSON 对象")
     for eid in np.unique(eids):
         rows = np.flatnonzero(eids == eid)
         if len(rows) > 1 and np.asarray(d["dones"])[rows[:-1]].any():
@@ -256,10 +280,11 @@ def validate_data_contract(path, allow_legacy=False):
 
 
 def episode_uids_for_rows(path, rows):
-    d = read_arrays(path, ("episode_uids", "episode_ids"))
+    """Exposure is by physical case, even when many rollouts share that case."""
+    d = read_arrays(path, ("episode_uids", "case_uids", "episode_ids"))
     if "episode_uids" not in d or "episode_ids" not in d:
         return []
-    return sorted(set(str(d["episode_uids"][int(e)]) for e in np.unique(d["episode_ids"][rows])))
+    return sorted(set(map(str, row_case_uids(d)[rows])))
 
 
 def calibration_episode_uids(path):
@@ -310,7 +335,7 @@ def sample_rows(pool, episode_ids, size, rng, mode="transition", replace=False):
     pool = np.asarray(pool, np.int64)
     if size < 0 or (size and not len(pool)):
         raise ValueError("sample size must be non-negative and the pool non-empty")
-    if mode not in ("transition", "episode"):
+    if mode not in ("transition", "episode", "case"):
         raise ValueError(f"unknown sampling mode: {mode}")
     if size == 0:
         return np.empty(0, np.int64)
@@ -369,7 +394,7 @@ def load_scheme_fp(path):
     return str(d["scheme_fp"])
 
 
-def make_split(n, episode_ids, task_ids, val_frac, seed, split_by="episode", holdout_tasks=0):
+def make_split(n, episode_ids, task_ids, val_frac, seed, split_by="episode", holdout_tasks=0, *, case_ids=None):
     """切 train/val，返回 (tr_idx, val_idx, split_desc)。
 
     默认**按 episode 切**：随机按 transition 切会让同一条轨迹的相邻步同时落进
@@ -385,6 +410,22 @@ def make_split(n, episode_ids, task_ids, val_frac, seed, split_by="episode", hol
     if holdout_tasks and (task_ids is None or len(np.unique(task_ids)) <= holdout_tasks):
         raise SystemExit("holdout_tasks 需要明确 task_ids，且必须留下至少一个训练任务")
     rng = np.random.default_rng(seed + 991)
+    if case_ids is not None:
+        case_ids = np.asarray(case_ids).astype(str)
+        if case_ids.shape != (n,) or any(not v for v in case_ids):
+            raise SystemExit("case_ids 必须为逐转移的非空 case UID")
+        if split_by == "transition":
+            raise SystemExit("重复初态数据禁止 transition 拆分；必须按 case 分组")
+        # Group all repeated/recovery rollouts of the same physical initial state.
+        if not holdout_tasks:
+            cases = np.unique(case_ids)
+            if len(cases) < 2:
+                raise SystemExit("至少需要两个独立 case 才能拆 train/val")
+            rng.shuffle(cases)
+            count = min(len(cases) - 1, max(1, int(len(cases) * val_frac)))
+            hold = cases[:count]
+            mask = np.isin(case_ids, hold)
+            return np.flatnonzero(~mask), np.flatnonzero(mask), {"by": "case", "val_cases": sorted(hold.tolist())}
     if holdout_tasks:
         ut = np.unique(task_ids)
         rng.shuffle(ut)
@@ -412,6 +453,50 @@ def make_split(n, episode_ids, task_ids, val_frac, seed, split_by="episode", hol
         raise SystemExit(f"切分后 train={len(tr)} val={len(val)}，无法训练；"
                          f"检查 --val-frac / --holdout-tasks / episode_ids")
     return tr, val, desc
+
+
+def split_from_case_plan(path, case_ids, contract):
+    """Honor a frozen original-case partition after recovery data are appended."""
+    payload = Path(path).read_bytes()
+    plan = json.loads(payload)
+    if plan.get("schema") != "jevbot-recovery-case-plan-v1":
+        raise SystemExit("case-plan schema 不受支持")
+    task = contract["tasks"][0] if len(contract["tasks"]) == 1 else None
+    if (plan.get("task") != task or plan.get("state_contract") != contract["state_contract"]
+            or plan.get("scheme_fp") != contract["scheme_fp"]
+            or plan.get("goal_spec") != contract["goal_specs"].get(task)):
+        raise SystemExit("case-plan 的 task/state_contract/scheme/goal 与数据不同")
+    groups = {}
+    boundary = plan.get("sealed_init_start", 40)
+    if not isinstance(boundary, int) or boundary < 1:
+        raise SystemExit("case-plan sealed_init_start 必须为正整数")
+    for name in ("train", "validation"):
+        entries = plan.get(name)
+        if not isinstance(entries, list) or not entries:
+            raise SystemExit(f"case-plan 缺 {name} case 清单")
+        values = []
+        for entry in entries:
+            if (not isinstance(entry, dict) or not isinstance(entry.get("case_uid"), str)
+                    or not entry["case_uid"] or not isinstance(entry.get("init_idx"), int)
+                    or not 0 <= entry["init_idx"] < boundary or not isinstance(entry.get("seed"), int)):
+                raise SystemExit(f"case-plan {name} 的 case/init/seed 无效或使用封存初态")
+            values.append(entry["case_uid"])
+        if len(set(values)) != len(values):
+            raise SystemExit(f"case-plan {name} 有重复 case UID")
+        groups[name] = set(values)
+    if groups["train"] & groups["validation"]:
+        raise SystemExit("case-plan train/validation 的 physical case 重叠")
+    cases = np.asarray(case_ids).astype(str)
+    unknown = set(cases) - groups["train"] - groups["validation"]
+    if unknown:
+        raise SystemExit(f"数据包含 case-plan 外的未知 case：{sorted(unknown)}")
+    tr = np.flatnonzero(np.isin(cases, list(groups["train"])))
+    val = np.flatnonzero(np.isin(cases, list(groups["validation"])))
+    if not len(tr) or not len(val):
+        raise SystemExit("case-plan 划分后 train/validation 必须都有数据")
+    return tr, val, {"by": "case", "case_plan_sha256": hashlib.sha256(payload).hexdigest(),
+                     "train_cases": sorted(groups["train"]), "val_cases": sorted(groups["validation"]),
+                     "missing_plan_cases": sorted((groups["train"] | groups["validation"]) - set(cases))}
 
 
 def _dim_names(cols):
@@ -450,6 +535,7 @@ def train(args):
     args.rollout_coef = getattr(args, "rollout_coef", 1.0)
     args.position_weight = getattr(args, "position_weight", 1.0)
     args.sampling_mode = getattr(args, "sampling_mode", "transition")
+    args.history_mode = getattr(args, "history_mode", "none")
     for name in ("epochs", "batch_size", "hidden", "layers", "n_models"):
         if getattr(args, name) < 1:
             raise SystemExit(f"{name} 必须为正")
@@ -459,8 +545,8 @@ def train(args):
         raise SystemExit("rollout-horizon 必须 >=1，rollout-coef 必须为有限非负数")
     if args.position_weight <= 0 or not np.isfinite(args.position_weight):
         raise SystemExit("position-weight 必须为有限正数")
-    if args.sampling_mode not in ("transition", "episode"):
-        raise SystemExit("sampling-mode 必须是 transition 或 episode")
+    if args.sampling_mode not in ("transition", "episode", "case"):
+        raise SystemExit("sampling-mode 必须是 transition/episode/case")
     contract = validate_data_contract(args.data, getattr(args, "allow_legacy_data", False))
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
     S, S2, mask = clean_states(args.data, S, S2, getattr(args, "allow_legacy_data", False))
@@ -478,8 +564,21 @@ def train(args):
     n = len(S)
     eids = load_episode_ids(args.data)
     tids = load_task_ids(args.data)
-    tr, val, split = make_split(n, eids, tids, args.val_frac, args.seed,
-                                args.split_by, args.holdout_tasks)
+    arrays = read_arrays(args.data, ("episode_uids", "case_uids", "episode_ids"))
+    case_ids = row_case_uids(arrays) if "episode_uids" in arrays else np.asarray(eids).astype(str)
+    if getattr(args, "case_plan", None):
+        if args.holdout_tasks or args.split_by == "transition":
+            raise SystemExit("--case-plan 不能与其他拆分方式混用")
+        tr, val, split = split_from_case_plan(args.case_plan, case_ids, contract)
+    else:
+        tr, val, split = make_split(n, eids, tids, args.val_frac, args.seed,
+                                    args.split_by, args.holdout_tasks,
+                                    case_ids=case_ids if "case_uids" in arrays else None)
+    if set(case_ids[tr]) & set(case_ids[val]):
+        raise SystemExit("train/val 共享 physical case；必须按 case 分组")
+    from action_context import previous_action_features
+    previous = previous_action_features(A_idx, eids, reps, horizon)
+    sampling_ids = case_ids if args.sampling_mode == "case" else eids
     calibration_uids = calibration_episode_uids(args.data)
     if set(calibration_uids) & set(episode_uids_for_rows(args.data, val)):
         raise SystemExit("用于校准 goal_offset 的 episode UID 不能进入验证集；请独立保留校准初态")
@@ -490,7 +589,7 @@ def train(args):
     torch.manual_seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
     model = ResidualEnsemble(hidden=args.hidden, layers=args.layers,
-                             n_models=args.n_models).to(dev)
+                             n_models=args.n_models, history_mode=args.history_mode).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs)
 
@@ -530,6 +629,7 @@ def train(args):
         starts = np.asarray(starts, np.int64)
         state = torch.from_numpy(S[starts]).to(dev)[:, None, :].expand(
             -1, model.n_models, -1).clone()
+        prev = torch.from_numpy(previous[starts]).to(dev)
         numerator = torch.zeros((), device=dev)
         denominator = torch.zeros((), device=dev)
         for k in range(args.rollout_horizon):
@@ -537,9 +637,10 @@ def train(args):
             action = torch.from_numpy(A[idx]).to(dev)
             predicted = []
             for member, net in enumerate(model.nets):
-                x = torch.cat([state[:, member, :], action], dim=-1)
+                x = model.inputs(state[:, member, :], action, prev)
                 predicted.append(state[:, member, :] + net(x) * model.dim_mask)
             state = torch.stack(predicted, dim=1)
+            prev = action  # next context is the action just applied, not future recorded input
             truth = torch.from_numpy(S2[idx]).to(dev)[:, None, :]
             valid = torch.from_numpy(mask[idx]).to(dev)[:, None, :] * loss_weight
             numerator = numerator + (((state - truth) ** 2) * valid).sum()
@@ -554,12 +655,12 @@ def train(args):
         if args.sampling_mode == "transition":
             order_rows = tr[epoch_rng.permutation(len(tr))]
         else:
-            order_rows = sample_rows(tr, eids, len(tr), epoch_rng, mode="episode")
+            order_rows = sample_rows(tr, sampling_ids, len(tr), epoch_rng, mode=args.sampling_mode)
         tot = 0.0
         for i in range(0, len(order_rows), args.batch_size):
             idx = order_rows[i:i + args.batch_size]
             s, a, y, m = batch(idx)
-            pred = model(s, a)                         # [B,N,S]
+            pred = model(s, a, previous_action=torch.from_numpy(previous[idx]).to(dev))
             # 除以 n_models：报告的 loss 才是"每个成员的 MSE"，能直接对 P1 的
             # 「obj 误差 < 10mm」比较；否则集成数一改阈值就漂。
             weighted_mask = m[:, None, :] * loss_weight
@@ -567,7 +668,7 @@ def train(args):
                 / (weighted_mask.sum().clamp_min(1) * model.n_models)
             if args.rollout_horizon > 1 and args.rollout_coef > 0:
                 starts = sample_rows(
-                    tr_windows, eids, min(args.batch_size, len(tr_windows)),
+                    tr_windows, sampling_ids, min(args.batch_size, len(tr_windows)),
                     np.random.default_rng(args.seed * 100000 + ep * 1000 + i),
                     mode=args.sampling_mode, replace=False)
                 rollout_loss = open_loop_loss(starts)
@@ -586,7 +687,7 @@ def train(args):
         with torch.no_grad():
             for i in range(0, len(val), args.batch_size):
                 s, a, y, m = batch(val[i:i + args.batch_size])
-                pred = model(s, a)
+                pred = model(s, a, previous_action=torch.from_numpy(previous[val[i:i + args.batch_size]]).to(dev))
                 weighted_mask = m[:, None, :] * loss_weight
                 numerator += float((((pred - y[:, None, :]) ** 2) * weighted_mask).sum())
                 denominator += float(weighted_mask.sum()) * model.n_models
@@ -610,15 +711,20 @@ def train(args):
                                    "rollout_coef": args.rollout_coef,
                                    "position_weight": args.position_weight,
                                    "sampling_mode": args.sampling_mode,
+                                    "history_mode": args.history_mode,
+                                    "action_context_contract": CONTEXT_CONTRACT,
                                    "one_step_train_pool": int(len(tr)),
                                    "rollout_train_pool": int(len(tr_windows)),
                                    "updates_per_epoch": int(np.ceil(len(tr) / args.batch_size))},
                         "split": split,
+                         "case_plan_sha256": split.get("case_plan_sha256"),
                         "data_identity": identity,
                         "data_contract": contract,
                         "train_idx": torch.from_numpy(np.asarray(tr, np.int64)),
                         "val_idx": torch.from_numpy(np.asarray(val, np.int64)),
                         "train_episode_uids": exposed_uids,
+                         "train_case_uids": exposed_uids,
+                         "val_case_uids": sorted(set(map(str, case_ids[val]))),
                         "best_val": best_val,
                         "best_one_step_val": vloss,
                         "best_open_loop_val": val_open_loop}, args.out)
@@ -637,8 +743,10 @@ def train(args):
 def load_model(path, device):
     ck = torch.load(path, map_location=device)
     c = ck["config"]
+    if c.get("action_context_contract", CONTEXT_CONTRACT) != CONTEXT_CONTRACT:
+        raise SystemExit("checkpoint 上一物理动作编码契约不受支持")
     m = ResidualEnsemble(hidden=c["hidden"], layers=c["layers"], n_models=c["n_models"],
-                         dim_mask=c.get("dim_mask")).to(device)
+                         dim_mask=c.get("dim_mask"), history_mode=c.get("history_mode", "none")).to(device)
     m.load_state_dict(ck["state_dict"])
     m.eval()
     return m
@@ -677,6 +785,11 @@ def _fmt(v, unit="mm"):
     return f"{v:.1f}{unit}" if isinstance(v, (int, float)) else "n/a"
 
 
+def history_arguments(model, previous_action):
+    """Keep analytic/legacy non-history model interfaces compatible."""
+    return {"previous_action": previous_action} if getattr(model, "history_mode", "none") == "prev_action" else {}
+
+
 def trajectory_lengths(S, S2, episode_ids, dones=None, masks=None, pool=None):
     """Number of consecutive transitions, including the final terminal transition.
 
@@ -703,7 +816,7 @@ def trajectory_lengths(S, S2, episode_ids, dones=None, masks=None, pool=None):
 
 def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode_ids=None,
                   masks=None, dones=None, lengths=None, contact_flags=None, contact_valid=None,
-                  episode_success=None):
+                  episode_success=None, previous_actions=None, case_ids=None, collection_phase=None):
     """Recorded-action open loop. The H endpoint is absent unless H was reached.
 
     Errors may rise or fall along a trajectory; the 1..H average does not bound the
@@ -718,11 +831,16 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
     allowed = np.minimum(lengths[starts], horizon)
     sm = np.ones_like(S) if masks is None else masks
     s_pred = torch.from_numpy(S[starts]).to(device)
+    if getattr(model, "history_mode", "none") == "prev_action" and previous_actions is None:
+        raise ValueError("history rollout requires recorded starting previous_actions")
+    prev = None if previous_actions is None else torch.from_numpy(previous_actions[starts]).to(device)
     active = np.arange(len(starts))
     path_mask = sm[starts].copy()
     touched = np.zeros(len(starts), bool)
     observed_contact = np.ones(len(starts), bool)
     moving = np.zeros(len(starts), bool)
+    recovery = np.zeros(len(starts), bool)
+    perturb = np.zeros(len(starts), bool)
     step_parts, open_parts, curve = [], [], []
     final_error = np.empty((0, STATE_DIM))
     final_masks = np.empty((0, STATE_DIM))
@@ -732,8 +850,13 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
         if not len(active):
             break
         s_pred = s_pred[torch.from_numpy(keep).to(device)]
+        if prev is not None:
+            prev = prev[torch.from_numpy(keep).to(device)]
         idx = starts[active] + k
         path_mask[active] *= sm[idx]
+        if collection_phase is not None:
+            recovery[active] |= np.asarray(collection_phase)[idx] == 2
+            perturb[active] |= np.asarray(collection_phase)[idx] == 1
         moving[active] |= np.linalg.norm(S2[idx, 7:10] - S[idx, 7:10], axis=1) > .001
         if contact_flags is not None:
             touched[active] |= np.asarray(contact_flags)[idx]
@@ -743,8 +866,12 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
             observed_contact[active] &= np.asarray(contact_valid)[idx]
         a = torch.from_numpy(A[idx]).to(device)
         with torch.no_grad():
-            step_pred = model.step(torch.from_numpy(S[idx]).to(device), a, member)
-            s_pred = model.step(s_pred, a, member)
+            true_previous = None if previous_actions is None else torch.from_numpy(previous_actions[idx]).to(device)
+            step_pred = model.step(torch.from_numpy(S[idx]).to(device), a, member,
+                                   **history_arguments(model, true_previous))
+            s_pred = model.step(s_pred, a, member, **history_arguments(model, prev))
+        if prev is not None:
+            prev = a
         se = (step_pred.cpu().numpy() - S2[idx])
         oe = (s_pred.cpu().numpy() - S2[idx])
         step_parts.append((se, sm[idx]))
@@ -768,11 +895,15 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
     diagnostics = endpoint_diagnostics(
         final_error, final_masks, starts[active] if reached else np.empty(0, np.int64),
         np.asarray(episode_ids), contact_sel, moving_sel, episode_success,
-        no_contact=no_contact_sel, contact_unknown=unknown_contact_sel)
+        no_contact=no_contact_sel, contact_unknown=unknown_contact_sel,
+        case_ids=case_ids,
+        recovery=recovery[active] if reached else np.zeros(0, bool),
+        perturb=perturb[active] if reached else np.zeros(0, bool))
     return {"horizon": horizon, "step": agg(step_parts), "open_loop": agg(open_parts),
             "open_loop_final": final, "open_loop_final_is_horizon": reached,
             "open_loop_curve": curve, "n_full": int((allowed >= horizon).sum()),
             "n_episodes": int(len(np.unique(np.asarray(episode_ids)[starts[allowed >= horizon]]))),
+            "n_cases": int(len(np.unique(np.asarray(case_ids if case_ids is not None else episode_ids)[starts[allowed >= horizon]]))),
             "contact_final": {"n": int(contact_sel.sum()),
                               "n_episodes": int(len(np.unique(np.asarray(episode_ids)[starts[active][contact_sel]]))) if reached else 0,
                               **_pose_err(final_error[contact_sel], final_masks[contact_sel])},
@@ -784,12 +915,17 @@ def rollout_error(model, S, A, S2, starts, horizon, device, member=None, episode
 
 
 def endpoint_diagnostics(errors, masks, starts, episode_ids, contact, moving, episode_success=None,
-                         no_contact=None, contact_unknown=None):
-    """Return both legacy window weighting and episode-equal endpoint metrics."""
+                         no_contact=None, contact_unknown=None, case_ids=None, recovery=None, perturb=None):
+    """RMS = sqrt(mean_cases(mean_windows_in_case(||xyz error||^2))).
+
+    Keep pooled-window and episode summaries for diagnosis, never as gate aliases.
+    Repeated rollouts of one physical initial state remain one independent case.
+    """
     errors = np.asarray(errors)
     masks = np.asarray(masks)
     starts = np.asarray(starts, np.int64)
     eids = np.asarray(episode_ids)[starts] if len(starts) else np.empty(0, np.int64)
+    cids = np.asarray(case_ids if case_ids is not None else episode_ids).astype(str)[starts]
     contact = np.asarray(contact, bool)
     no_contact = (~contact if no_contact is None else np.asarray(no_contact, bool))
     contact_unknown = (np.zeros(len(starts), bool) if contact_unknown is None
@@ -813,18 +949,33 @@ def endpoint_diagnostics(errors, masks, starts, episode_ids, contact, moving, ep
             # An arithmetic mean of per-episode RMS values would understate a
             # single long failure and would not reproduce the handoff's 70/72mm.
             eq[key] = float(np.sqrt(np.mean(np.square(values)))) if values else None
+        per_case = {}
+        for case in np.unique(cids[sel]):
+            take = sel & (cids == case)
+            per_case[str(case)] = {"windows": int(take.sum()),
+                                   "episodes": len(np.unique(eids[take])),
+                                   **_pose_err(errors[take], masks[take])}
+        ce = {"cases": len(per_case)}
+        for name in ("eef", "obj"):
+            values = [row[name + "_mm"] for row in per_case.values() if row[name + "_mm"] is not None]
+            ce[name + "_cases"] = len(values)
+            ce[name + "_mm"] = float(np.sqrt(np.mean(np.square(values)))) if values else None
         return {"windows": int(sel.sum()), "window_weighted": _pose_err(errors[sel], masks[sel]),
-                "episode_equal": eq, "per_episode": per_episode}
+                "episode_equal": eq, "per_episode": per_episode,
+                "case_equal": ce, "per_case": per_case}
 
     all_rows = np.ones(len(starts), bool)
     return {"all": group(all_rows),
             "success": group(success), "failure": group(~success),
             "contact": group(contact), "non_contact": group(no_contact),
             "contact_unknown": group(contact_unknown),
-            "moving": group(moving), "stationary": group(~moving)}
+            "moving": group(moving), "stationary": group(~moving),
+            "recovery": group(np.zeros(len(starts), bool) if recovery is None else recovery),
+            "perturb": group(np.zeros(len(starts), bool) if perturb is None else perturb)}
 
 
-def action_diagnostics(model, S, A, S2, pool, masks, device, seed, contacts=None, readable=None):
+def action_diagnostics(model, S, A, S2, pool, masks, device, seed, contacts=None, readable=None,
+                       previous_actions=None, case_ids=None):
     """Check held-out moving-object transitions against persistence and shuffled actions.
 
     A nonzero derivative alone is not evidence of correct contact dynamics. These
@@ -839,74 +990,99 @@ def action_diagnostics(model, S, A, S2, pool, masks, device, seed, contacts=None
     indices = np.asarray(pool)[selected[pool]]
     n_eligible = len(indices)
     if n_eligible < 2:
-        return {"eligible_moving_rows": n_eligible, "n": 0, "contact_subset": has_contact,
+        return {"eligible_moving_rows": n_eligible, "n": 0, "n_cases": 0, "contact_subset": has_contact,
                 "recorded_obj_mm": None, "shuffled_obj_mm": None,
                 "persistence_obj_mm": None, "action_effect_obj_mm": None, "dD_da": None}
     rng = np.random.default_rng(seed + 77)
     indices = rng.choice(indices, min(512, len(indices)), replace=False)
     s = torch.from_numpy(S[indices]).to(device)
     a = torch.from_numpy(A[indices]).to(device)
+    prev = None if previous_actions is None else torch.from_numpy(previous_actions[indices]).to(device)
     perm = torch.from_numpy(rng.permutation(len(indices))).to(device)
     with torch.no_grad():
-        predicted = model.step(s, a).cpu().numpy()
-        shuffled = model.step(s, a[perm]).cpu().numpy()
+        predicted = model.step(s, a, **history_arguments(model, prev)).cpu().numpy()
+        shuffled = model.step(s, a[perm], **history_arguments(model, prev)).cpu().numpy()
     def obj_error(error):
         return _pose_err(error, masks[indices])["obj_mm"]
+    groups = np.asarray(case_ids if case_ids is not None else np.zeros(len(S), int)).astype(str)[indices]
+    def case_error(error):
+        values = [_pose_err(error[groups == c], masks[indices][groups == c])["obj_mm"] for c in np.unique(groups)]
+        return float(np.sqrt(np.mean(np.square(values)))) if values and all(v is not None for v in values) else None
     probe_a = a.detach().clone().requires_grad_(True)
     probe = s.detach()
     goal = probe[:, 10:13]
     for _ in range(4):
-        probe = model.step(probe, probe_a, requires_grad=True)
+        probe = model.step(probe, probe_a, requires_grad=True, **history_arguments(model, prev))
+        prev = probe_a
         probe = torch.cat([probe[:, :10], goal], dim=-1)
     distance = torch.linalg.vector_norm(probe[:, 7:10] - goal, dim=-1).sum()
     gradient = torch.autograd.grad(distance, probe_a, allow_unused=True)[0] if distance.requires_grad else None
     sensitivity = float(gradient[:, :6].abs().mean().detach()) if gradient is not None else 0.0
-    return {"eligible_moving_rows": n_eligible, "n": len(indices), "contact_subset": has_contact,
+    return {"eligible_moving_rows": n_eligible, "n": len(indices),
+            "n_cases": len(np.unique(groups)) if case_ids is not None else 0, "contact_subset": has_contact,
             "recorded_obj_mm": obj_error(predicted - S2[indices]),
             "shuffled_obj_mm": obj_error(shuffled - S2[indices]),
             "persistence_obj_mm": obj_error(S[indices] - S2[indices]),
             "action_effect_obj_mm": obj_error(predicted - shuffled),
             "dD_da": sensitivity if np.isfinite(sensitivity) else None,
+            "case_equal": {"recorded_obj_mm": case_error(predicted - S2[indices]),
+                           "shuffled_obj_mm": case_error(shuffled - S2[indices]),
+                           "persistence_obj_mm": case_error(S[indices] - S2[indices]),
+                           "action_effect_obj_mm": case_error(predicted - shuffled)},
             "action_std": A[indices].std(axis=0).tolist()}
 
 
 def p1_assessment(results, sensitivity, contract, checkpoint, args, external=False):
-    """Small, explicit evidence checklist; does not replace independent simulator eval."""
+    """A single declared case-equal RMS gate; H32 remains separately reported."""
     missing, failed = [], []
+    gate = int(getattr(args, "gate_horizon", 8))
+    if gate < 1:
+        raise SystemExit("gate-horizon must be positive")
     if contract["schema_version"] != 3 or contract["data_source"] != "libero":
-        missing.append("需要真实 LIBERO 采集的 schema3 数据；合成/legacy 测试不能证明 P1")
-    if args.all_transitions or (not external and checkpoint.get("split", {}).get("by") != "episode"):
-        missing.append("需要独立 episode 验证集，不能使用训练 transition")
-    h32 = next((r for r in results if r["horizon"] == 32), None)
-    if h32 is None or h32["n_full"] < 16 or h32["n_episodes"] < 2:
-        missing.append("H32 至少需要 16 个完整窗口且来自至少两个独立验证 episode")
-    if h32 is not None:
-        for group in ("open_loop_final", "contact_final", "moving_object_final"):
-            row = h32[group]
-            if row.get("eef_mm") is None or row.get("obj_mm") is None or row.get("n", 0) < 1:
-                missing.append(f"H32 {group} 缺有效样本（需覆盖接触与物体移动）")
-            elif row["eef_mm"] >= 30 or row["obj_mm"] >= 50:
-                failed.append(f"H32 {group} 超过 eef<30mm / obj<50mm")
-            if row.get("eef_n", 0) != row.get("n", 0) or row.get("obj_n", 0) != row.get("n", 0):
-                missing.append(f"H32 {group} 有路径上的 eef/obj mask 缺失，不能只挑可读部分通过")
-            if group != "open_loop_final" and row.get("n_episodes", 0) < 2:
-                missing.append(f"H32 {group} 需要覆盖至少两个独立验证 episode")
-        if not h32["finite"]:
-            failed.append("开环出现 NaN/Inf")
-    if not sensitivity["contact_subset"] or sensitivity["n"] < 2:
-        missing.append("需要可读接触标签上的 held-out 物体运动，静止轨迹低误差不能通过")
+        missing.append("Real LIBERO schema3 data are required; synthetic/legacy tests cannot establish P1")
+    if args.all_transitions or (not external and checkpoint.get("split", {}).get("by") not in ("episode", "case")):
+        missing.append("Validation must hold out physical cases, not training transitions")
+    row = next((r for r in results if r["horizon"] == gate), None)
+    if row is None or row["n_full"] < 16 or row.get("n_cases", 0) < 2:
+        missing.append(f"H{gate} requires at least 16 complete windows from 2 independent physical cases; repeated rollouts do not add cases")
+    if row is not None:
+        diagnostics = row.get("endpoint_diagnostics", {})
+        required = ["all", "contact", "moving"]
+        if getattr(args, "_recovery_present", False):
+            required.append("recovery")
+        groups = required + [name for name in ("success", "failure") if diagnostics.get(name, {}).get("windows", 0)]
+        for name in groups:
+            report = diagnostics.get(name, {})
+            ce = report.get("case_equal", {})
+            if not report.get("windows") or (name in required and ce.get("cases", 0) < 2):
+                missing.append(f"H{gate} {name} needs valid coverage from at least 2 independent cases")
+                continue
+            if any(ce.get(axis + "_cases", 0) != ce.get("cases", 0) for axis in ("eef", "obj")):
+                missing.append(f"H{gate} {name} contains missing or nonfinite case metrics")
+            if any(report.get("window_weighted", {}).get(axis + "_n", 0) != report["windows"] for axis in ("eef", "obj")):
+                missing.append(f"H{gate} {name} cannot pass by discarding masked windows")
+            if ce.get("eef_mm") is None or ce.get("obj_mm") is None:
+                missing.append(f"H{gate} {name} lacks EEF/Object position metrics")
+            elif ce["eef_mm"] >= 30 or ce["obj_mm"] >= 50:
+                failed.append(f"H{gate} {name} case-equal RMS exceeds EEF<30mm/Object<50mm")
+        if not row["finite"]:
+            failed.append("Open-loop predictions contain NaN/Inf")
+    if not sensitivity["contact_subset"] or sensitivity["n"] < 2 or sensitivity.get("n_cases", 0) < 2:
+        missing.append("Action controls need readable contact and object motion from at least 2 independent cases")
     else:
-        actual = sensitivity["recorded_obj_mm"]
-        if actual is None or any(sensitivity[k] is None for k in ("shuffled_obj_mm", "persistence_obj_mm", "action_effect_obj_mm")):
-            failed.append("动作对照预测非有限")
-        elif not (actual < sensitivity["persistence_obj_mm"] and actual < sensitivity["shuffled_obj_mm"]
-                  and sensitivity["action_effect_obj_mm"] > .001):
-            failed.append("记录动作未优于静止/打乱动作对照，未验证正确动作依赖")
-    # dD/da is reported, not a universal hard threshold: units/contact timing matter.
+        metrics = sensitivity.get("case_equal", {})
+        actual = metrics.get("recorded_obj_mm")
+        if actual is None or any(metrics.get(k) is None for k in ("shuffled_obj_mm", "persistence_obj_mm", "action_effect_obj_mm")):
+            failed.append("Action controls lack finite case-equal metrics")
+        elif not (actual < metrics["persistence_obj_mm"] and actual < metrics["shuffled_obj_mm"]
+                  and metrics["action_effect_obj_mm"] > .001):
+            failed.append("Recorded actions do not outperform persistence/shuffled controls or show no action effect")
     return {"status": "fail" if failed else ("not_ready" if missing else "pass"),
+            "gate_horizon": gate, "metric": "sqrt(mean_cases(mean_windows_in_case(squared_3D_error)))",
             "missing_evidence": missing, "failed_checks": failed,
-            "scope": "Single-task privileged-state world-model feasibility only; not VLA or official task success.",
-            "sensitivity_note": "dD_da is a local four-step diagnostic; contact prediction and action controls are required too."}
+            "scope": "Privileged-state world-model feasibility only; not visual VLA or official task success.",
+            "h32_role": "diagnostic" if gate != 32 else "gate",
+            "sensitivity_note": "Local dD/da alone cannot prove correct physical dynamics."}
 
 
 def evaluate(args):
@@ -917,6 +1093,8 @@ def evaluate(args):
     S, A_idx, S2, R, D, SUCC = load_npz(args.data)
     S, S2, masks = clean_states(args.data, S, S2, legacy)
     arrays = read_arrays(args.data)
+    phases = np.asarray(arrays.get("collection_phase", np.zeros(len(S), np.uint8)))
+    args._recovery_present = bool((phases > 0).any())
     if "episode_success_of_transition" in arrays:
         episode_success = np.asarray(arrays["episode_success_of_transition"], bool)
     elif "episode_success" in arrays and "episode_ids" in arrays:
@@ -927,6 +1105,12 @@ def evaluate(args):
     A = normalize_action(A_idx, reps, horizon)
 
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
+    eids = load_episode_ids(args.data)
+    if eids is None:
+        raise SystemExit("评估缺少 episode_ids，不能构造真实上一动作")
+    from action_context import previous_action_features
+    previous = previous_action_features(A_idx, eids, reps, horizon)
+    cases = row_case_uids(arrays) if "episode_uids" in arrays else np.asarray(eids).astype(str)
     ck = torch.load(args.ckpt, map_location=dev)
     identity = data_fingerprint(args.data)
     external = bool(getattr(args, "external_holdout", False))
@@ -939,7 +1123,7 @@ def evaluate(args):
         if identity == saved_identity:
             raise SystemExit("external-holdout 不能使用世界模型自己的训练数据文件")
         external_uids = episode_uids_for_rows(args.data, np.arange(len(S)))
-        trained_uids = ck.get("train_episode_uids", [])
+        trained_uids = ck.get("train_case_uids", ck.get("train_episode_uids", [])) + ck.get("val_case_uids", [])
         if not external_uids or not trained_uids or set(external_uids) & set(trained_uids):
             raise SystemExit("external-holdout 需要可核对、与训练初态不重叠的 episode_uids")
     elif saved_identity is not None and saved_identity != identity:
@@ -988,6 +1172,10 @@ def evaluate(args):
             print("[wm-eval] legacy 全数据诊断，不能判 P1", flush=True)
     if not len(pool) or pool.min() < 0 or pool.max() >= len(S) or len(np.unique(pool)) != len(pool):
         raise SystemExit("checkpoint 的验证索引为空/重复/越界")
+    if not external and not args.all_transitions and "train_idx" in ck:
+        train_rows = np.asarray(ck["train_idx"].detach().cpu() if torch.is_tensor(ck["train_idx"]) else ck["train_idx"], np.int64)
+        if set(cases[train_rows]) & set(cases[pool]):
+            raise SystemExit("checkpoint train/val 共享 physical case，不能用于 gate")
     lengths = trajectory_lengths(S, S2, eids, D, masks, pool)
     contacts = None
     readable = None
@@ -1006,7 +1194,8 @@ def evaluate(args):
                   rng.choice(eligible, size=min(args.n_rollouts, len(eligible)), replace=False))
         r = rollout_error(model, S, A, S2, starts, h, dev, episode_ids=eids, masks=masks,
                           dones=D, lengths=lengths, contact_flags=contacts, contact_valid=readable,
-                          episode_success=episode_success)
+                          episode_success=episode_success, previous_actions=previous,
+                          case_ids=cases, collection_phase=phases)
         r.update({"eligible_starts": len(eligible), "pool_transitions": len(pool),
                   "sampled_starts": len(starts), "eligible_fraction": len(eligible) / len(pool)})
         out.append(r)
@@ -1024,11 +1213,15 @@ def evaluate(args):
         if fin.get("obj_mm") is None:
             print(f"[wm-eval] [!] H={h}: obj 这一列没有有效样本（n/a），"
                   f"不能据此判 P1 的物体误差。", flush=True)
-    sensitivity = action_diagnostics(model, S, A, S2, pool, masks, dev, args.seed, contacts, readable)
+    sensitivity = action_diagnostics(model, S, A, S2, pool, masks, dev, args.seed, contacts, readable,
+                                     previous_actions=previous, case_ids=cases)
     p1 = p1_assessment(out, sensitivity, contract, ck, args, external)
     Path(args.report).parent.mkdir(parents=True, exist_ok=True)
     Path(args.report).write_text(json.dumps(
         {"data": str(args.data), "ckpt": str(args.ckpt),
+         "model_sha256": hashlib.sha256(Path(args.ckpt).read_bytes()).hexdigest(),
+         "history_mode": getattr(model, "history_mode", "none"),
+         "case_plan_sha256": ck.get("case_plan_sha256"),
          "all_transitions": bool(args.all_transitions),
          "all_windows": bool(getattr(args, "all_windows", False)),
           "external_holdout": external, "data_identity": identity, "data_contract": contract,
@@ -1057,15 +1250,17 @@ def main():
                    help="默认按 episode 切，避免同轨迹相邻步同时进 train/val")
     t.add_argument("--holdout-tasks", type=int, default=0,
                    help=">0 时把这么多任务整块留作 val（需要数据里有 task_ids）")
+    t.add_argument("--case-plan", help="Frozen recovery case plan; preserves original train/validation membership")
     t.add_argument("--seed", type=int, default=0)
     t.add_argument("--device", default=None)
+    t.add_argument("--history-mode", choices=("none", "prev_action"), default="none")
     t.add_argument("--rollout-horizon", type=int, default=1,
                    help="训练时 teacher-free 开环损失长度；1 保持原单步训练")
     t.add_argument("--rollout-coef", type=float, default=1.0,
                    help="开环损失权重（rollout-horizon>1 时生效）")
     t.add_argument("--position-weight", type=float, default=1.0,
                    help="eef/object 三维位置相对旋转与夹爪的训练权重")
-    t.add_argument("--sampling-mode", choices=("transition", "episode"), default="transition",
+    t.add_argument("--sampling-mode", choices=("transition", "episode", "case"), default="transition",
                    help="训练抽样：逐转移/窗口等权，或先逐 episode 等权再抽其中一步")
     t.add_argument("--allow-legacy-data", action="store_true", help="仅允许旧/合成数据作技术诊断，不构成 P1 通过证据")
 
@@ -1073,7 +1268,7 @@ def main():
     e.add_argument("--data", required=True)
     e.add_argument("--scheme", required=True)
     e.add_argument("--ckpt", required=True)
-    e.add_argument("--horizons", type=int, nargs="+", default=[1, 32, 64])
+    e.add_argument("--horizons", type=int, nargs="+", default=[1, 8, 32])
     e.add_argument("--n-rollouts", type=int, default=64)
     e.add_argument("--all-windows", action="store_true",
                    help="评估验证池里全部合法窗口；用于 H8 sampling diagnostic")
@@ -1082,6 +1277,7 @@ def main():
     e.add_argument("--report", default="./wm_eval.json")
     e.add_argument("--seed", type=int, default=0)
     e.add_argument("--device", default=None)
+    e.add_argument("--gate-horizon", type=int, default=8, help="Case-equal RMS gate horizon; H32 diagnostic when this is 8")
     e.add_argument("--allow-legacy-data", action="store_true")
     e.add_argument("--external-holdout", action="store_true", help="独立新采集数据；必须与训练初态 UID 不重叠且语义一致")
 

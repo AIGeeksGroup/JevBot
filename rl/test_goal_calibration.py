@@ -87,6 +87,23 @@ class GoalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "non-finite"):
                 goal.calibrate(source)
 
+    def test_calibration_exposes_physical_cases_not_rollout_names(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "bc.npz"
+            write_fixture(source)
+            with np.load(source, allow_pickle=False) as f:
+                data = {k: f[k] for k in f.files}
+            data['case_uids'] = np.array(['physical_a', 'physical_b', 'physical_c'])
+            data['episode_uids'] = np.array(['rollout_a', 'rollout_b', 'rollout_c'])
+            np.savez_compressed(source, **data)
+            result = goal.calibrate(source)
+            self.assertEqual(result['calibration_episode_uids'], data['case_uids'].tolist())
+            self.assertEqual(result['calibration_rollout_uids'], data['episode_uids'].tolist())
+            data['case_uids'][1] = data['case_uids'][0]
+            np.savez_compressed(source, **data)
+            with self.assertRaisesRegex(ValueError, 'independent physical'):
+                goal.calibrate(source)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

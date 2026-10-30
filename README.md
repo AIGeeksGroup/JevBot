@@ -1,5 +1,7 @@
 # train/ — matilda-jev-v1 训练脚手架
 
+2026-10-30 最新代码与上机单：[历史动作世界模型与恢复采集](rl/HANDOFF_HISTORY_RECOVERY_20261030.md)。基于训练方已成功的带历史 BC head，新增因果动作上下文、physical-case 留出、受控恢复采集和统一 H8 case-equal RMS；尚未启动新的真实实验。W&B 一律由 `wandb_credentials.py` 读取新 `wandb2.txt`，监控入口为 `monitor_wandb.py`。
+
 2026-10-26：单任务 MBRL/BPTT 的代码、CPU 回归检查和上机命令见 [BPTT 交接单](rl/README_BPTT_ZEYU.md)。该实验训练特权状态 PolicyHead，尚未包含蒸馏回视觉 VLM，也未验证真实 LIBERO 收益。
 
 核心是 `jev_train.py`（另有 `data_prep/` 负责生成训练数据）。

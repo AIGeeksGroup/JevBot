@@ -66,8 +66,11 @@ import torch.nn.functional as F
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from world_model import (ACTION_DIM, GRIPPER_VALUES, STATE_DIM, ResidualEnsemble,  # noqa: E402
                          load_episode_ids, load_model, load_scheme_fp, load_state_masks,
-                         sample_rows, scheme_fingerprint)
+                         read_arrays, sample_rows, scheme_fingerprint)
 from world_state_contract import STATE_CONTRACT, episode_uid  # noqa: E402
+from action_context import (CONTEXT_CONTRACT, action_features,  # noqa: E402
+                            previous_action_features)
+from case_identity import row_case_uids  # noqa: E402
 
 
 class PolicyHead(nn.Module):
@@ -89,47 +92,74 @@ class PolicyHead(nn.Module):
         return self.axis(h).view(*s.shape[:-1], 6, self.n_bins), self.grip(h)
 
 
-def load_policy_head(path, device="cpu"):
-    """采集与评测共用的 head 加载器；调用方仍须核对 scheme/任务/目标契约。"""
-    ck = torch.load(path, map_location=device)
+def head_configuration(ck):
+    """旧13维checkpoint可只读加载；20维必须明确标记上一真实动作的语义。"""
     config = ck.get("config", {})
     if not all(isinstance(config.get(k), int) and config[k] > 0
                for k in ("n_bins", "hidden", "layers")):
         raise SystemExit("PolicyHead checkpoint 缺合法的 n_bins/hidden/layers")
-    if "state_dim" in config and (not isinstance(config["state_dim"], int)
-                                   or config["state_dim"] < STATE_DIM):
-        raise SystemExit("PolicyHead checkpoint 的 state_dim 不合法")
+    first_weight = ck.get("state_dict", {}).get("trunk.0.weight")
+    if not torch.is_tensor(first_weight) or first_weight.ndim != 2:
+        raise SystemExit("PolicyHead checkpoint 缺合法的第一层权重")
+    state_dim = config.get("state_dim", int(first_weight.shape[1]))
+    meta = dict(ck.get("meta") or {})
+    history_mode = meta.get("history_mode", "none")
+    expected_dim = STATE_DIM + (ACTION_DIM if history_mode == "prev_action" else 0)
+    if history_mode not in ("none", "prev_action") or not isinstance(state_dim, int) \
+            or state_dim != expected_dim or first_weight.shape[1] != state_dim:
+        raise SystemExit("PolicyHead history_mode/state_dim/第一层权重不一致；20维必须标记 prev_action")
+    if meta.get("action_context_contract", CONTEXT_CONTRACT) != CONTEXT_CONTRACT:
+        raise SystemExit("PolicyHead 的上一动作编码契约不受支持")
+    resolved = {k: config[k] for k in ("n_bins", "hidden", "layers")}
+    resolved["state_dim"] = state_dim
+    meta["history_mode"] = history_mode
+    if history_mode == "prev_action":
+        meta["action_context_contract"] = CONTEXT_CONTRACT
+    return resolved, meta
+
+
+def load_policy_head(path, device="cpu"):
+    """采集/评测的只读加载器；不以可加载代替P1或任务/动作语义检查。"""
+    ck = torch.load(path, map_location=device, weights_only=True)
+    config, meta = head_configuration(ck)
     head = PolicyHead(**config).to(device)
     head.load_state_dict(ck["state_dict"])
     head.eval()
-    return head, ck.get("meta", {})
+    return head, meta
 
 
-def action_features(actions, reps, horizon):
-    """Discrete option indices -> physical per-decision context features."""
-    actions = np.asarray(actions, dtype=np.int64)
-    one = actions.ndim == 1
-    if one:
-        actions = actions[None]
-    out = np.empty((len(actions), ACTION_DIM), np.float32)
-    for axis in range(6):
-        out[:, axis] = np.asarray(reps[axis])[actions[:, axis]] / float(horizon)
-    grip_values = np.asarray(GRIPPER_VALUES, np.float32)
-    out[:, 6] = grip_values[actions[:, 6]]
-    return out[0] if one else out
+def policy_inputs(state, previous_action, history_mode):
+    """同一actor输入契约供BC、想象与仿真使用；torch.cat保留上一动作的STE梯度。"""
+    if history_mode == "none":
+        return state
+    if history_mode != "prev_action" or previous_action is None \
+            or previous_action.shape != (*state.shape[:-1], ACTION_DIM):
+        raise ValueError("prev_action policy requires a matching seven-dimensional previous action")
+    if torch.is_tensor(state):
+        return torch.cat([state, previous_action], dim=-1)
+    return np.concatenate([state, previous_action], axis=-1)
 
 
-def previous_action_features(actions, episode_ids, reps, horizon):
-    """Previous recorded action per row; zero context at every episode boundary."""
-    actions = np.asarray(actions, dtype=np.int64)
-    episode_ids = np.asarray(episode_ids)
-    if actions.ndim != 2 or actions.shape[1] != ACTION_DIM or len(actions) != len(episode_ids):
-        raise ValueError("actions/episode_ids shape mismatch")
-    out = np.zeros((len(actions), ACTION_DIM), np.float32)
-    if len(actions) > 1:
-        same_episode = episode_ids[1:] == episode_ids[:-1]
-        out[1:][same_episode] = action_features(actions[:-1][same_episode], reps, horizon)
-    return out
+def check_history_compatibility(head_mode, model_mode, allow_legacy=False):
+    if head_mode not in ("none", "prev_action") or model_mode not in ("none", "prev_action"):
+        raise SystemExit("head/世界模型 history_mode 必须为 none 或 prev_action")
+    if head_mode != model_mode:
+        if not allow_legacy:
+            raise SystemExit("PolicyHead 与世界模型 history_mode 不一致；历史head必须配历史WM，不能用旧13维动力学正式训练")
+        print("[mbrl] [!] legacy诊断允许head/WM历史不匹配，不构成真实P1/策略可行性证据。", flush=True)
+    return head_mode == model_mode
+
+
+def bc_supervision_mask(data, n_rows):
+    """Forced recovery perturbations are dynamics evidence, never BC teacher labels.
+
+    The full actions array must still construct history: the next recovery row saw
+    that perturbation in the simulator. Filter supervision only, never the shift.
+    """
+    phase = np.asarray(data.get("collection_phase", np.zeros(n_rows, np.int64)))
+    if phase.shape != (n_rows,) or phase.dtype.kind not in "iu" or not np.isin(phase, [0, 1, 2]).all():
+        raise SystemExit("collection_phase 必须为逐转移0policy/1forced/2recovery整数标签")
+    return phase != 1
 
 
 def soft_action(axis_logits, grip_logits, reps, horizon, tau=1.0, hard=False):
@@ -326,15 +356,17 @@ def goal_prototype_deltas(spec):
     return offsets - center[None, :]
 
 
-def model_step_and_uncertainty(wm, s, a, members=None):
+def model_step_and_uncertainty(wm, s, a, members=None, previous_action=None):
     """同一次 ensemble 前向完成可微推进及位置分歧惩罚（单位米）。
 
     逐轨迹固定 member 可保留各模型的多步动力学；均值只作为可选消融。
     模型间一致不等于准确，分歧惩罚不能代替独立轨迹与真实环境验证。
     """
+    kwargs = ({"previous_action": previous_action}
+              if getattr(wm, "history_mode", "none") == "prev_action" else {})
     if not getattr(wm, "n_models", 0):
-        return wm.step(s, a, requires_grad=True), torch.zeros(s.shape[0], device=s.device)
-    deltas = wm(s, a)
+        return wm.step(s, a, requires_grad=True, **kwargs), torch.zeros(s.shape[0], device=s.device)
+    deltas = wm(s, a, **kwargs)
     if members is None:
         delta = deltas.mean(dim=1)
     else:
@@ -360,6 +392,10 @@ def model_training_rows(checkpoint, data_path, n_rows):
             raise SystemExit(f"世界模型缺合法 {name}，无法隔离验证轨迹")
     if np.intersect1d(train_idx, val_idx).size:
         raise SystemExit("世界模型 train_idx/val_idx 重叠，拒绝污染保留轨迹")
+    with np.load(data_path, allow_pickle=False) as data:
+        cases = row_case_uids(data)
+    if np.intersect1d(cases[train_idx], cases[val_idx]).size:
+        raise SystemExit("世界模型 train/val 存在相同 physical case，不同rollout不能伪装独立验证")
     return train_idx
 
 
@@ -369,6 +405,9 @@ def record_case_exposure(meta, data_path, train_rows, val_rows):
     for key, rows in (("train_episode_uids", train_rows), ("val_episode_uids", val_rows)):
         meta[key] = sorted(set(meta.get(key, [])) | set(episode_uids_for_rows(data_path, rows)))
     meta["train_episode_uids"] = sorted(set(meta["train_episode_uids"]) | set(calibration_episode_uids(data_path)))
+    # Keep old keys for existing head consumers, but their values are physical cases.
+    meta["train_case_uids"] = sorted(set(meta.get("train_case_uids", [])) | set(meta["train_episode_uids"]))
+    meta["val_case_uids"] = sorted(set(meta.get("val_case_uids", [])) | set(meta["val_episode_uids"]))
     meta["case_uid_tracking"] = bool(meta["train_episode_uids"] and meta["val_episode_uids"])
 
 
@@ -414,7 +453,7 @@ def bc_offline_metrics(head, inputs, actions, rows, episode_ids, reps, horizon, 
 
 
 def bc_pretrain(args):
-    d = np.load(args.data, allow_pickle=True)
+    d = read_arrays(args.data)
     S_all = torch.from_numpy(d["states"].astype(np.float32))
     reps, n_bins, _horizon = load_scheme(args.scheme)
     check_actions(d["actions"], n_bins, "bc")
@@ -429,6 +468,11 @@ def bc_pretrain(args):
     if masks is not None and masks.shape != tuple(S_all.shape):
         raise SystemExit("state_masks 与 states 形状不一致")
     valid_rows = valid_reward_rows(masks, np.arange(len(S_all)), "bc", allow_legacy)
+    supervision = bc_supervision_mask(d, len(S_all))
+    excluded_forced = int((~supervision).sum())
+    valid_rows = valid_rows[supervision[valid_rows]]
+    if not len(valid_rows):
+        raise SystemExit("BC没有合法监督行（全部为强制扰动或缺失状态），不能把注入动作当教师标签")
     keep = valid_rows
     val_keep = np.empty(0, np.int64)
     eids = load_episode_ids(args.data)
@@ -441,16 +485,16 @@ def bc_pretrain(args):
         X_all = S_all
     elif history_mode == "prev_action":
         previous = previous_action_features(d["actions"], eids, reps, _horizon)
-        X_all = torch.cat([S_all, torch.from_numpy(previous)], dim=1)
+        X_all = policy_inputs(S_all, torch.from_numpy(previous), history_mode)
     else:
         raise SystemExit("history-mode 必须是 none 或 prev_action")
     args.sampling_mode = getattr(args, "sampling_mode", "transition")
-    if args.sampling_mode not in ("transition", "episode"):
-        raise SystemExit("sampling-mode 必须是 transition 或 episode")
+    if args.sampling_mode not in ("transition", "episode", "case"):
+        raise SystemExit("sampling-mode 必须是 transition、episode 或 case")
     if not allow_legacy:
         if not getattr(args, "world_model", None):
             raise SystemExit("正式 BC 需要 --world-model wm.pt，复用 P1 的 train_idx 并保留独立验证轨迹")
-        wm_ck = torch.load(args.world_model, map_location="cpu")
+        wm_ck = torch.load(args.world_model, map_location="cpu", weights_only=True)
         if wm_ck.get("config", {}).get("scheme_fp") != fp:
             raise SystemExit("BC 使用的世界模型 scheme_fp 与当前 scheme 不一致")
         train_rows = model_training_rows(wm_ck, args.data, len(S_all))
@@ -461,6 +505,7 @@ def bc_pretrain(args):
         if not len(keep):
             raise SystemExit("世界模型训练划分里没有有效 BC 样本")
     X, A = X_all[keep], A_all[keep]
+    sampling_groups = row_case_uids(d)[keep] if args.sampling_mode == "case" else eids[keep]
     if args.epochs < 1 or args.batch_size < 1 or args.lr <= 0 or not np.isfinite(args.lr):
         raise SystemExit("BC epochs/batch-size/lr 必须为正数，lr 必须有限")
 
@@ -475,9 +520,9 @@ def bc_pretrain(args):
         if args.sampling_mode == "transition":
             idx = torch.randperm(n)
         else:
-            idx = torch.from_numpy(sample_rows(np.arange(n), eids[keep], n,
+            idx = torch.from_numpy(sample_rows(np.arange(n), sampling_groups, n,
                                                 np.random.default_rng(args.seed + ep),
-                                                mode="episode"))
+                                                mode=args.sampling_mode))
         tot, cnt = 0.0, 0
         for i in range(0, n, args.batch_size):
             b = idx[i:i + args.batch_size]
@@ -489,11 +534,14 @@ def bc_pretrain(args):
             loss.backward()
             nn.utils.clip_grad_norm_(head.parameters(), 1.0)
             opt.step()
-            tot += float(loss) * len(b); cnt += len(b)
+            tot += float(loss.detach()) * len(b); cnt += len(b)
         print(f"[bc] epoch {ep + 1}/{args.epochs} ce {tot / max(cnt, 1):.4f}", flush=True)
 
     report_path = Path(getattr(args, "report", None) or Path(args.out).with_suffix(".offline.json"))
     report = {"sampling_mode": args.sampling_mode, "history_mode": history_mode,
+              "action_context_contract": CONTEXT_CONTRACT,
+              "world_model_role": "split provenance only; BC does not require world-model P1 to pass",
+              "forced_perturbation_labels_excluded": excluded_forced,
               "data": str(args.data), "world_model": str(getattr(args, "world_model", None)),
               "train": bc_offline_metrics(head, X_all, A_all, keep, eids, reps, _horizon,
                                            dev, args.batch_size),
@@ -509,6 +557,7 @@ def bc_pretrain(args):
                            "state_dim": int(X_all.shape[1])},
                 "meta": {"method": "bc_pretrain", "scheme_fp": fp,
                          "sampling_mode": args.sampling_mode, "history_mode": history_mode,
+                         "action_context_contract": CONTEXT_CONTRACT,
                          "offline_report": str(report_path),
                          **contract}},
                args.out)
@@ -516,7 +565,7 @@ def bc_pretrain(args):
 
 
 def train(args):
-    d = np.load(args.data, allow_pickle=True)
+    d = read_arrays(args.data)
     S_all = d["states"].astype(np.float32)
     A_bc = d["actions"].astype(np.int64)
     D_all = d["dones"].astype(bool) if "dones" in d else np.zeros(len(S_all), bool)
@@ -585,7 +634,12 @@ def train(args):
     goal_deltas_np = None if allow_legacy else goal_prototype_deltas(contract["goal_spec"])
     goal_deltas = (None if goal_deltas_np is None else
                    torch.from_numpy(goal_deltas_np).to(device=dev, dtype=torch.float32))
-    wm_ck = torch.load(args.world_model, map_location="cpu")
+    wm_ck = torch.load(args.world_model, map_location="cpu", weights_only=True)
+    wm_history_mode = wm_ck.get("config", {}).get("history_mode", "none")
+    if wm_history_mode not in ("none", "prev_action"):
+        raise SystemExit("世界模型checkpoint的history_mode不受支持")
+    if wm_ck.get("config", {}).get("action_context_contract", CONTEXT_CONTRACT) != CONTEXT_CONTRACT:
+        raise SystemExit("世界模型的上一动作编码契约不受支持")
     wm_fp = wm_ck.get("config", {}).get("scheme_fp")
     if wm_fp is None and not allow_legacy:
         raise SystemExit("世界模型缺 scheme_fp；正式 BPTT 需要重训带完整契约的模型")
@@ -600,32 +654,66 @@ def train(args):
         if not len(cand):
             raise SystemExit("世界模型训练划分里没有可用于想象的有效起点")
     wm = load_model(args.world_model, dev).to(dev)
+    if getattr(wm, "history_mode", "none") != wm_history_mode:
+        raise SystemExit("世界模型实例与checkpoint的history_mode不一致")
     for p in wm.parameters():
         p.requires_grad_(False)
     wm.eval()
 
-    head = PolicyHead(n_bins=n_bins, hidden=args.hidden, layers=args.layers).to(dev)
+    requested_history = getattr(args, "history_mode", None)
     if args.init:
-        ck = torch.load(args.init, map_location=dev)
-        init_meta = ck.get("meta", {})
+        ck = torch.load(args.init, map_location=dev, weights_only=True)
+        head_config, init_meta = head_configuration(ck)
         if init_meta.get("scheme_fp") != fp and not (allow_legacy and init_meta.get("scheme_fp") is None):
             raise SystemExit("--init PolicyHead 的 scheme_fp 与当前 scheme 不一致")
         for key in ("state_contract", "task", "goal_spec"):
             if not allow_legacy and init_meta.get(key) != contract.get(key):
                 raise SystemExit(f"--init PolicyHead 的 {key} 与当前任务数据不一致")
-        for key in ("train_episode_uids", "val_episode_uids"):
+        for key in ("train_episode_uids", "val_episode_uids", "train_case_uids", "val_case_uids"):
             contract[key] = sorted(set(contract.get(key, [])) | set(init_meta.get(key, [])))
         contract["case_uid_tracking"] = bool(contract["train_episode_uids"] and contract["val_episode_uids"])
-        expected_config = {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers}
-        actual_config = dict(ck.get("config", {}))
-        actual_config.setdefault("state_dim", STATE_DIM)
-        expected_config["state_dim"] = STATE_DIM
-        if actual_config != expected_config:
-            raise SystemExit("--init 的网络结构与 --hidden/--layers/n_bins 不一致；请传入预训练时的参数")
+        for key in ("hidden", "layers"):
+            if getattr(args, key, None) is not None and getattr(args, key) != head_config[key]:
+                raise SystemExit(f"--init 的 {key} 与显式 --{key} 参数不一致")
+        if n_bins != head_config["n_bins"]:
+            raise SystemExit("--init n_bins与scheme不一致")
+        history_mode = init_meta["history_mode"]
+        if requested_history is not None and requested_history != history_mode:
+            raise SystemExit("显式 --history-mode 与 --init PolicyHead 不一致")
+        head = PolicyHead(**head_config).to(dev)
         head.load_state_dict(ck["state_dict"])
         print(f"[mbrl] 从 {args.init} 初始化 PolicyHead")
+    else:
+        history_mode = requested_history or wm_history_mode
+        head_config = {"n_bins": n_bins, "hidden": getattr(args, "hidden", None) or 256,
+                       "layers": getattr(args, "layers", None) or 3,
+                       "state_dim": STATE_DIM + (ACTION_DIM if history_mode == "prev_action" else 0)}
+        head = PolicyHead(**head_config).to(dev)
+    args.hidden, args.layers = head_config["hidden"], head_config["layers"]
+    args.history_mode = history_mode
+    args._wm_history_mode = wm_history_mode
+    args._history_compatible = check_history_compatibility(history_mode, wm_history_mode, allow_legacy)
+    supervision = bc_supervision_mask(d, len(S_all))
+    if args.bc_coef > 0 and not supervision[cand].any():
+        raise SystemExit("训练划分没有合法BC监督行；请保留policy/recovery标签，或显式 --bc-coef 0")
+    args._forced_perturbation_labels_excluded = int((~supervision).sum())
+    eids = load_episode_ids(args.data)
+    args.sampling_mode = getattr(args, "sampling_mode", "transition")
+    if args.sampling_mode not in ("transition", "episode", "case"):
+        raise SystemExit("sampling-mode 必须是 transition、episode 或 case")
+    if args.sampling_mode == "episode" and eids is None:
+        raise SystemExit("episode采样需要逐转移episode_ids")
+    sampling_groups = (row_case_uids(d) if args.sampling_mode == "case"
+                       else (eids if eids is not None else np.arange(len(S_all))))
+    history_required = history_mode == "prev_action" or wm_history_mode == "prev_action"
+    if history_required:
+        if eids is None:
+            raise SystemExit("历史策略/WM需要逐转移episode_ids，不能为中段起点伪造零history")
+        P_all = previous_action_features(d["actions"], eids, reps, horizon)
+    else:
+        P_all = np.zeros((len(S_all), ACTION_DIM), np.float32)
 
-    critic = nn.Sequential(nn.Linear(STATE_DIM, args.hidden), nn.SiLU(),
+    critic = nn.Sequential(nn.Linear(head.state_dim, args.hidden), nn.SiLU(),
                            nn.Linear(args.hidden, args.hidden), nn.SiLU(),
                            nn.Linear(args.hidden, 1)).to(dev)
     opt = torch.optim.AdamW(list(head.parameters()) + list(critic.parameters()),
@@ -633,14 +721,22 @@ def train(args):
 
     S_t = torch.from_numpy(S_all).to(dev)
     A_t = torch.from_numpy(A_bc).to(dev)
+    P_t = torch.from_numpy(P_all).to(dev)
+    supervision_t = torch.from_numpy(supervision).to(dev)
     rng = np.random.default_rng(args.seed)
+    bc_rng = np.random.default_rng(args.seed + 1)
+    bc_candidates = cand[supervision[cand]]
     hist = []
 
     for step in range(1, args.steps + 1):
-        b = torch.from_numpy(rng.choice(cand, size=args.batch_size,
+        b = torch.from_numpy(sample_rows(cand, sampling_groups, args.batch_size, rng,
+                                        mode=args.sampling_mode,
                                         replace=len(cand) < args.batch_size)).to(dev)
         s0 = S_t[b]
         s = s0
+        previous0 = P_t[b]
+        previous = previous0
+        inputs0 = policy_inputs(s0, previous0, history_mode)
 
         # ---- 想象 rollout（世界模型冻结，梯度只到 head）----
         gamma = args.gamma
@@ -658,13 +754,16 @@ def train(args):
         uncertainty_sum = torch.zeros_like(ret)
         a0 = None
         for k in range(args.horizon):
-            axis_logits, grip_logits = head(s)
+            axis_logits, grip_logits = head(policy_inputs(s, previous, history_mode))
             a_soft = soft_action(axis_logits, grip_logits, reps, horizon,
                                  tau=args.tau, hard=(args.action_mode == "hard_ste"))
             if k == 0:
                 a0 = a_soft
-            s, uncertainty = model_step_and_uncertainty(wm, s, a_soft, members)
+            s, uncertainty = model_step_and_uncertainty(wm, s, a_soft, members,
+                                                        previous_action=previous)
             s = torch.cat([s[..., :10], goal0], dim=-1)  # 只保留前 10 维的计算图
+            # 前向是本步实际bin动作，反向保留STE；不能detach或塞入下一条教师动作。
+            previous = a_soft
             r, dist = shaped_reward(s, args.success_eps, prev_dist,
                                     args.success_bonus, args.success_temp, won=won, gamma=gamma,
                                     goal_deltas=goal_deltas)
@@ -685,15 +784,32 @@ def train(args):
         policy_loss = -(ret / ret_std).mean()
 
         # ---- critic：回归**原始**回报，MSE 按回报方差归一化（量级 1e3 的梯度问题）----
-        v = critic(s0).squeeze(-1)
+        v = critic(inputs0).squeeze(-1)
         v_target = ret.detach()
         v_var = v_target.var(unbiased=False).clamp_min(args.min_ret_std ** 2)
         v_loss = F.mse_loss(v, v_target) / v_var
 
         # ---- BC 正则：防止策略头漂离数据分布 ----
-        axis_logits0, grip_logits0 = head(s0)
-        bc = sum(F.cross_entropy(axis_logits0[:, k], A_t[b][:, k]) for k in range(6)) / 6
-        bc = bc + F.cross_entropy(grip_logits0, A_t[b][:, 6])
+        if args.bc_coef > 0:
+            # 独立的非forced标签池也按同一case/episode口径采样。不能因过滤扰动行而
+            # 悄悄改变监督权重；actor的起点仍覆盖扰动状态，便于学习恢复。
+            bc_index = torch.from_numpy(sample_rows(
+                bc_candidates, sampling_groups, args.batch_size, bc_rng,
+                mode=args.sampling_mode, replace=len(bc_candidates) < args.batch_size)).to(dev)
+            bc_inputs = policy_inputs(S_t[bc_index], P_t[bc_index], history_mode)
+            target_actions = A_t[bc_index]
+            bc_rows = len(bc_index)
+        else:
+            labeled = supervision_t[b]
+            bc_rows = int(labeled.sum())
+            bc_inputs = inputs0[labeled]
+            target_actions = A_t[b][labeled]
+        if bc_rows:
+            axis_logits0, grip_logits0 = head(bc_inputs)
+            bc = sum(F.cross_entropy(axis_logits0[:, k], target_actions[:, k]) for k in range(6)) / 6
+            bc = bc + F.cross_entropy(grip_logits0, target_actions[:, 6])
+        else:
+            bc = torch.zeros((), device=dev)  # logged explicitly; forced actions supply no teacher targets
 
         loss = policy_loss + args.vf_coef * v_loss + args.bc_coef * bc
 
@@ -710,19 +826,25 @@ def train(args):
                 # 物体根本推不动的情况下照样过阈值。
                 a_probe = a0.detach().clone().requires_grad_(True)
                 s_probe = s0.detach()
+                previous_probe = previous0.detach()
                 goal_p = s_probe[..., 10:13]
                 d_probe = torch.zeros(s_probe.shape[0], device=dev)
                 for _ in range(min(4, args.horizon)):
-                    s_probe = wm.step(s_probe, a_probe, requires_grad=True)
+                    kwargs = ({"previous_action": previous_probe}
+                              if wm_history_mode == "prev_action" else {})
+                    s_probe = wm.step(s_probe, a_probe, requires_grad=True, **kwargs)
                     s_probe = torch.cat([s_probe[..., :10], goal_p], dim=-1)
-                    d_probe = d_probe + torch.linalg.norm(
-                        s_probe[..., 7:10] - s_probe[..., 10:13], dim=-1)
-                g_probe = torch.autograd.grad(d_probe.sum(), a_probe)[0].detach()
+                    previous_probe = a_probe
+                    d_probe = d_probe + goal_distance(s_probe, goal_deltas)
+                g_probe = (torch.autograd.grad(d_probe.sum(), a_probe, allow_unused=True)[0]
+                           if d_probe.requires_grad else None)
+                g_probe = torch.zeros_like(a_probe) if g_probe is None else g_probe.detach()
                 sens = float(g_probe[..., :6].abs().mean())      # 只统计 6 个运动轴
                 grip_sens = float(g_probe[..., 6].abs().mean())  # 夹爪单独看
-                gs = torch.autograd.grad(policy_loss,
+                gs = (torch.autograd.grad(policy_loss,
                                          [p for p in head.parameters() if p.requires_grad],
                                          retain_graph=True, allow_unused=True)
+                      if policy_loss.requires_grad else [])
                 _sq = torch.zeros((), device=dev)
                 for g in gs:
                     if g is not None:
@@ -749,6 +871,7 @@ def train(args):
                    "policy_loss": float(policy_loss.detach()), "policy_grad": pg_grad,
                    "dD_da": sens, "dD_da_grip": grip_sens,
                    "v_loss": float(v_loss.detach()), "bc": float(bc.detach()),
+                   "bc_rows": bc_rows,
                    "grad_norm": float(gn), "critic_grad_norm": float(critic_gn),
                    "uncertainty": float(uncertainty_sum.mean().detach()),
                    "dist": float(dist.mean().detach())}
@@ -783,13 +906,21 @@ def _write_report(args, hist):
                     "action_mode": args.action_mode,
                     "model_mode": getattr(args, "model_mode", "sample"),
                     "uncertainty_coef": getattr(args, "uncertainty_coef", 1.0),
+                    "history_mode": getattr(args, "history_mode", "none"),
+                    "world_model_history_mode": getattr(args, "_wm_history_mode", "none"),
+                    "history_compatible": getattr(args, "_history_compatible", True),
+                    "action_context_contract": CONTEXT_CONTRACT,
+                    "sampling_mode": getattr(args, "sampling_mode", "transition"),
+                    "bc_sampling": "independent non-forced pool; same sampling_mode as actor",
+                    "diagnostic_only": bool(getattr(args, "allow_legacy_data", False)),
+                    "forced_perturbation_labels_excluded": getattr(args, "_forced_perturbation_labels_excluded", 0),
                    "data": str(args.data), "world_model": str(args.world_model)},
         "dD_da": {"threshold": args.sens_threshold, "first": sens[0] if sens else None,
                   "last": sens[-1] if sens else None, "median": med,
                   "max": max(sens) if sens else None,
                    "above_threshold": bool(med is not None and med >= args.sens_threshold),
                    "diagnostic_only": True,
-                   "probe": "最多4步恒定动作、ensemble均值、goal钉初值、仅统计6个运动轴"},
+                   "probe": "最多4步恒定动作、ensemble均值、goal/prototype钉初值、上一动作递推、仅统计6个运动轴"},
         "dD_da_grip": [h.get("dD_da_grip") for h in hist
                        if h.get("dD_da_grip") is not None],
         "policy_grad": {"first": pgrad[0] if pgrad else None,
@@ -815,6 +946,12 @@ def _save(head, critic, n_bins, args, scheme_fp=None, suffix=""):
                            "state_dim": head.state_dim},
                 "meta": {"method": "mbrl_bptt", "horizon": args.horizon,
                          "action_mode": args.action_mode,
+                         "history_mode": getattr(args, "history_mode", "none"),
+                         "action_context_contract": CONTEXT_CONTRACT,
+                         "world_model_history_mode": getattr(args, "_wm_history_mode", "none"),
+                         "history_compatible": getattr(args, "_history_compatible", True),
+                         "sampling_mode": getattr(args, "sampling_mode", "transition"),
+                         "diagnostic_only": bool(getattr(args, "allow_legacy_data", False)),
                          "scheme_fp": scheme_fp,
                           **getattr(args, "_training_contract", {}),
                          "world_model": str(args.world_model)}}, out)
@@ -897,7 +1034,8 @@ def evaluate(args):
                   "videos" / Path(args.head).stem)
 
     details, succ, total = [], 0, 0
-    exposed_uids = set(meta.get("train_episode_uids", [])) | set(meta.get("val_episode_uids", []))
+    exposed_uids = set().union(*(set(meta.get(key, [])) for key in
+                                ("train_episode_uids", "val_episode_uids", "train_case_uids", "val_case_uids")))
     evaluated_uids = set()
     all_tasks_have_inits = True
     for ti, task in enumerate(tasks):
@@ -952,16 +1090,15 @@ def evaluate(args):
                     raise SystemExit("评测 world_state 不是有限的13维状态")
                 if not allow_legacy and not (np.asarray(_m) > 0.5).all():
                     raise SystemExit("评测 world_state 存在缺失维度，不能给 PolicyHead 喂零坐标")
-                policy_input = (ws if history_mode == "none" else
-                                np.concatenate([ws, previous_action]))
+                policy_input = policy_inputs(ws, previous_action, history_mode)
                 with torch.no_grad():
                     al, gl = head(torch.from_numpy(policy_input).float().to(dev).unsqueeze(0))
                     a = np.array([al[0, k].argmax().item() for k in range(6)]
                                  + [gl[0].argmax().item()], dtype=np.int64)
-                previous_action = action_features(a, reps, horizon)
                 # env.step 要的是**有符号 bin**（to_env_action 做下标 -> bin 的转换）
                 obs, _r, done, info = env.step(
                     to_env_action(a, [n_bins] * 6 + [3]))
+                previous_action = action_features(a, reps, horizon)
                 if record:
                     frame = agentview_frame(obs)
                     if frame is not None:
@@ -1035,16 +1172,21 @@ def main():
                    help="正式BC必须使用P1世界模型的train_idx，避免混入验证轨迹")
     b.add_argument("--out", default="./head_bc.pt")
     b.add_argument("--epochs", type=int, default=20)
-    b.add_argument("--sampling-mode", choices=("transition", "episode"), default="transition")
+    b.add_argument("--sampling-mode", choices=("transition", "episode", "case"), default="transition")
     b.add_argument("--history-mode", choices=("none", "prev_action"), default="none",
                    help="prev_action adds the previous physical 7-D decision as policy context")
     b.add_argument("--report", default=None,
                    help="离线逐 transition/episode 动作误差（默认 <out>.offline.json）")
 
     t = sub.add_parser("train"); common(t)
+    t.set_defaults(hidden=None, layers=None)
     t.add_argument("--data", required=True)
     t.add_argument("--world-model", required=True)
     t.add_argument("--init", default=None)
+    t.add_argument("--history-mode", choices=("none", "prev_action"), default=None,
+                   help="默认继承init head（未指定init则继承WM）；显式值必须与init一致")
+    t.add_argument("--sampling-mode", choices=("transition", "episode", "case"), default="transition",
+                   help="actor起点与独立BC正则标签池均用此口径；case按physical case均衡，不按rollout数/时长加权")
     t.add_argument("--out", default="./head_mbrl.pt")
     t.add_argument("--steps", type=int, default=20000)
     t.add_argument("--horizon", type=int, default=32)
