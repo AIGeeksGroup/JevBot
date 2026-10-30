@@ -1,0 +1,38 @@
+{
+  "schema": "jevbot-bc-clone-capacity-v1",
+  "completed_at": 1793362728.453444,
+  "variants": {
+    "converged_h256": {
+      "train": {
+        "axis_choice_accuracy": 0.4886225328947368,
+        "axis_bin_mae": 2.480843776106934,
+        "axis_action_mae": 0.04985612645843871,
+        "gripper_accuracy": 0.9706167763157895,
+        "joint_action_accuracy": 0.016666666666666666
+      },
+      "val": {
+        "axis_choice_accuracy": 0.41013888888888883,
+        "axis_bin_mae": 3.567638888888889,
+        "axis_action_mae": 0.07644237634335796,
+        "gripper_accuracy": 0.9391666666666667,
+        "joint_action_accuracy": 0.0
+      }
+    },
+    "converged_h512": {
+      "train": {
+        "axis_choice_accuracy": 0.5313704182330827,
+        "axis_bin_mae": 2.371182252506266,
+        "axis_action_mae": 0.04500352078884177,
+        "gripper_accuracy": 0.9772231359649123,
+        "joint_action_accuracy": 0.04479166666666667
+      },
+      "val": {
+        "axis_choice_accuracy": 0.37777777777777777,
+        "axis_bin_mae": 3.687638888888889,
+        "axis_action_mae": 0.0735850998664642,
+        "gripper_accuracy": 0.9466666666666667,
+        "joint_action_accuracy": 0.0
+      }
+    }
+  }
+}

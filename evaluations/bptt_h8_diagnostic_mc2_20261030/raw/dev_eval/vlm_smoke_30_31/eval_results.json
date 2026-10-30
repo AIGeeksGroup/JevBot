@@ -1,0 +1,62 @@
+{
+  "protocol": "VLA 风格：图像(agentview+wrist)+state 文本 -> 7 题联合动作（6 轴 × n_bins + 夹爪 3 选项）-> env.step -> LIBERO check_success()",
+  "decoding": "greedy（每题有效选项上 argmax；不采样、不除温度）",
+  "held_out": "LIBERO-Pro bddl/init 文件 = 测试集（零样本，训练从未见过）",
+  "unverified": "eval_vla 整体未在训练机端到端验证过（首次上机先小规模对表）；init 加载路径（set_init_state 调用序列）2026-10-11 已在 3090 实测通过",
+  "rl_ckpt": "/shared/yue/jevbot-decision-v3-20261018/diagnostics/panda-epoch03-20261019/checkpoint",
+  "model_mode": "complete_checkpoint:decision_deployment.load_rl_model",
+  "base_checkpoint": "/shared/yue/jevbot-decision-v3-20261018/diagnostics/panda-epoch03-20261019/checkpoint",
+  "scheme_artifact": "/shared/yue/jevbot-decision-v3-20261018/evaluation-inputs/scheme.json",
+  "episodes_per_task": 2,
+  "seed_formula": "base_seed + task_idx*1000 + init_offset + ep_idx",
+  "base_seed": 0,
+  "init_offset": 30,
+  "max_steps": 300,
+  "camera_size": 128,
+  "bddl_dir": "/shared/yue/jevbot-libero-20261010/LIBERO-ORIGINAL/libero/libero/bddl_files/libero_goal",
+  "init_dir": "/shared/yue/jevbot-bptt-pilot-20261026/inputs/inits/libero_goal",
+  "init_protocol": "LIBERO-Pro：每集从该任务的 init[init_offset + ep] 起（逐集见 episodes_detail 的 init_idx/init_file）",
+  "started_at": "2026-10-30 00:18:57",
+  "elapsed_sec": 162.0,
+  "overall": {
+    "tasks": 1,
+    "episodes": 2,
+    "successes": 2,
+    "success_rate": 1.0,
+    "mean_steps": 58.0
+  },
+  "tasks": [
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "task_text": "put the bowl on the stove",
+      "episodes": 2,
+      "successes": 2,
+      "success_rate": 1.0,
+      "mean_steps": 58.0,
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "init_count": 50,
+      "episodes_detail": [
+        {
+          "ep": 0,
+          "seed": 30,
+          "success": true,
+          "steps": 96,
+          "reward_sum": 1.0,
+          "init_idx": 30,
+          "init_file": "put_the_bowl_on_the_stove.pkl",
+          "video": "videos/put_the_bowl_on_the_stove_ep00_seed30_success1.mp4"
+        },
+        {
+          "ep": 1,
+          "seed": 31,
+          "success": true,
+          "steps": 20,
+          "reward_sum": 1.0,
+          "init_idx": 31,
+          "init_file": "put_the_bowl_on_the_stove.pkl",
+          "video": "videos/put_the_bowl_on_the_stove_ep01_seed31_success1.mp4"
+        }
+      ]
+    }
+  ]
+}

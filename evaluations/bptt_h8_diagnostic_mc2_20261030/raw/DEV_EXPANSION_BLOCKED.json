@@ -1,0 +1,21 @@
+{
+  "schema": "jevbot-bptt-h8-dev-expansion-blocked-v1",
+  "created_at": 1793319700.7771537,
+  "reason": "BC head lost at least one smoke case completed by the visual teacher",
+  "head_successes": 0,
+  "vlm_successes": 2,
+  "evaluated_inits": [
+    30,
+    31
+  ],
+  "preserved_inits": [
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39
+  ]
+}

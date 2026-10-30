@@ -1,0 +1,242 @@
+{
+  "sampling_mode": "episode",
+  "history_mode": "prev_action",
+  "data": "/shared/yue/jevbot-bptt-pilot-20261026/runs/bowl-stove-prototype-pilot18/bc_data.npz",
+  "world_model": "/shared/yue/jevbot-bptt-pilot-20261026/runs/bowl-stove-prototype-pilot18/wm_h8_pos10.pt",
+  "train": {
+    "available": true,
+    "rows": 534,
+    "episodes": 16,
+    "transition_weighted": {
+      "axis_choice_accuracy": 0.6688514357053684,
+      "axis_bin_mae": 2.2515605493133584,
+      "axis_action_mae": 0.03759721118566791,
+      "gripper_accuracy": 0.9588014981273408,
+      "joint_action_accuracy": 0.26779026217228463
+    },
+    "episode_equal": {
+      "axis_choice_accuracy": 0.8371143353174604,
+      "axis_bin_mae": 0.7504804328529657,
+      "axis_action_mae": 0.011580884238642859,
+      "gripper_accuracy": 0.9844188596491228,
+      "joint_action_accuracy": 0.4882221177944862
+    },
+    "gripper_confusion_true_rows_pred_columns": [
+      [
+        289,
+        19,
+        0
+      ],
+      [
+        3,
+        223,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "per_episode": {
+      "0": {
+        "rows": 16,
+        "axis_choice_accuracy": 0.9583333333333334,
+        "axis_bin_mae": 0.11458333333333333,
+        "axis_action_mae": 0.0017892158709097807,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.75
+      },
+      "3": {
+        "rows": 300,
+        "axis_choice_accuracy": 0.5211111111111111,
+        "axis_bin_mae": 3.5655555555555556,
+        "axis_action_mae": 0.060396058659567244,
+        "gripper_accuracy": 0.9366666666666666,
+        "joint_action_accuracy": 0.07333333333333333
+      },
+      "4": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.7555555555555554,
+        "axis_bin_mae": 1.1333333333333333,
+        "axis_action_mae": 0.009216792137724243,
+        "gripper_accuracy": 0.9333333333333333,
+        "joint_action_accuracy": 0.4
+      },
+      "5": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.8222222222222223,
+        "axis_bin_mae": 0.5222222222222223,
+        "axis_action_mae": 0.00961497188416413,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.3333333333333333
+      },
+      "6": {
+        "rows": 16,
+        "axis_choice_accuracy": 0.9375,
+        "axis_bin_mae": 0.22916666666666669,
+        "axis_action_mae": 0.0015167550300247965,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.75
+      },
+      "8": {
+        "rows": 16,
+        "axis_choice_accuracy": 0.8229166666666666,
+        "axis_bin_mae": 0.7083333333333333,
+        "axis_action_mae": 0.012165385076514212,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.4375
+      },
+      "9": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.8777777777777779,
+        "axis_bin_mae": 0.45555555555555555,
+        "axis_action_mae": 0.008357320015784353,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.5333333333333333
+      },
+      "10": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.8666666666666667,
+        "axis_bin_mae": 0.5222222222222223,
+        "axis_action_mae": 0.0066049316238301495,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.6
+      },
+      "11": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.9222222222222223,
+        "axis_bin_mae": 0.3,
+        "axis_action_mae": 0.0056773204356431965,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.6666666666666666
+      },
+      "12": {
+        "rows": 19,
+        "axis_choice_accuracy": 0.8333333333333334,
+        "axis_bin_mae": 0.8684210526315788,
+        "axis_action_mae": 0.01313156112129882,
+        "gripper_accuracy": 0.9473684210526315,
+        "joint_action_accuracy": 0.5263157894736842
+      },
+      "13": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.9333333333333335,
+        "axis_bin_mae": 0.25555555555555554,
+        "axis_action_mae": 0.006933347054291517,
+        "gripper_accuracy": 0.9333333333333333,
+        "joint_action_accuracy": 0.6666666666666666
+      },
+      "14": {
+        "rows": 16,
+        "axis_choice_accuracy": 0.8333333333333334,
+        "axis_bin_mae": 0.5104166666666666,
+        "axis_action_mae": 0.012346582464185001,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.5
+      },
+      "15": {
+        "rows": 16,
+        "axis_choice_accuracy": 0.84375,
+        "axis_bin_mae": 0.7083333333333334,
+        "axis_action_mae": 0.007992556078534108,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.5
+      },
+      "17": {
+        "rows": 16,
+        "axis_choice_accuracy": 0.8229166666666667,
+        "axis_bin_mae": 0.8020833333333334,
+        "axis_action_mae": 0.010850229455778996,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.3125
+      },
+      "18": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.8333333333333334,
+        "axis_bin_mae": 0.8000000000000002,
+        "axis_action_mae": 0.004135990344608824,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.3333333333333333
+      },
+      "19": {
+        "rows": 14,
+        "axis_choice_accuracy": 0.8095238095238094,
+        "axis_bin_mae": 0.511904761904762,
+        "axis_action_mae": 0.014565130565426356,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.42857142857142855
+      }
+    }
+  },
+  "val": {
+    "available": true,
+    "rows": 345,
+    "episodes": 4,
+    "transition_weighted": {
+      "axis_choice_accuracy": 0.25990338164251203,
+      "axis_bin_mae": 5.269082125603865,
+      "axis_action_mae": 0.09819529892527781,
+      "gripper_accuracy": 0.6927536231884058,
+      "joint_action_accuracy": 0.0
+    },
+    "episode_equal": {
+      "axis_choice_accuracy": 0.4177777777777777,
+      "axis_bin_mae": 3.0084722222222218,
+      "axis_action_mae": 0.04869800247520794,
+      "gripper_accuracy": 0.9116666666666666,
+      "joint_action_accuracy": 0.0
+    },
+    "gripper_confusion_true_rows_pred_columns": [
+      [
+        166,
+        97,
+        0
+      ],
+      [
+        9,
+        73,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "per_episode": {
+      "1": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.45555555555555555,
+        "axis_bin_mae": 2.2555555555555555,
+        "axis_action_mae": 0.030245324207418083,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.0
+      },
+      "2": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.4444444444444444,
+        "axis_bin_mae": 2.4111111111111105,
+        "axis_action_mae": 0.028734803993979263,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.0
+      },
+      "7": {
+        "rows": 300,
+        "axis_choice_accuracy": 0.22666666666666663,
+        "axis_bin_mae": 5.745,
+        "axis_action_mae": 0.10861578238845039,
+        "gripper_accuracy": 0.6466666666666666,
+        "joint_action_accuracy": 0.0
+      },
+      "16": {
+        "rows": 15,
+        "axis_choice_accuracy": 0.5444444444444444,
+        "axis_bin_mae": 1.6222222222222222,
+        "axis_action_mae": 0.027196099310984007,
+        "gripper_accuracy": 1.0,
+        "joint_action_accuracy": 0.0
+      }
+    }
+  }
+}

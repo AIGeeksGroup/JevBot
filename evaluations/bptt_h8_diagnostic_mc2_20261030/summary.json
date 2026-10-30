@@ -1,0 +1,201 @@
+{
+  "schema": "jevbot-bptt-h8-diagnostic-final-v1",
+  "scope": "single-task privileged-state pilot: put_the_bowl_on_the_stove",
+  "initial_cases": {
+    "calibration": "0-9",
+    "dynamics": "10-29",
+    "development": "30-39",
+    "sealed": "40-49"
+  },
+  "bc_offline": {
+    "original_100_epoch_no_history_val_episode_equal": {
+      "axis_choice_accuracy": 0.2973611111111111,
+      "axis_bin_mae": 6.417916666666667,
+      "axis_action_mae": 0.173692223598858,
+      "gripper_accuracy": 0.8725,
+      "joint_action_accuracy": 0.0
+    },
+    "converged_h256_no_history": {
+      "train": {
+        "axis_choice_accuracy": 0.4886225328947368,
+        "axis_bin_mae": 2.480843776106934,
+        "axis_action_mae": 0.04985612645843871,
+        "gripper_accuracy": 0.9706167763157895,
+        "joint_action_accuracy": 0.016666666666666666
+      },
+      "val": {
+        "axis_choice_accuracy": 0.41013888888888883,
+        "axis_bin_mae": 3.567638888888889,
+        "axis_action_mae": 0.07644237634335796,
+        "gripper_accuracy": 0.9391666666666667,
+        "joint_action_accuracy": 0.0
+      }
+    },
+    "converged_h512_no_history": {
+      "train": {
+        "axis_choice_accuracy": 0.5313704182330827,
+        "axis_bin_mae": 2.371182252506266,
+        "axis_action_mae": 0.04500352078884177,
+        "gripper_accuracy": 0.9772231359649123,
+        "joint_action_accuracy": 0.04479166666666667
+      },
+      "val": {
+        "axis_choice_accuracy": 0.37777777777777777,
+        "axis_bin_mae": 3.687638888888889,
+        "axis_action_mae": 0.0735850998664642,
+        "gripper_accuracy": 0.9466666666666667,
+        "joint_action_accuracy": 0.0
+      }
+    },
+    "converged_h512_previous_action": {
+      "train": {
+        "axis_choice_accuracy": 0.8371143353174604,
+        "axis_bin_mae": 0.7504804328529657,
+        "axis_action_mae": 0.011580884238642859,
+        "gripper_accuracy": 0.9844188596491228,
+        "joint_action_accuracy": 0.4882221177944862
+      },
+      "val": {
+        "axis_choice_accuracy": 0.4177777777777777,
+        "axis_bin_mae": 3.0084722222222218,
+        "axis_action_mae": 0.04869800247520794,
+        "gripper_accuracy": 0.9116666666666666,
+        "joint_action_accuracy": 0.0
+      }
+    }
+  },
+  "bc_closed_loop": {
+    "original_100_epoch_no_history": {
+      "successes": 0,
+      "episodes": 2
+    },
+    "converged_h256_no_history": {
+      "successes": 0,
+      "episodes": 2
+    },
+    "converged_h512_no_history": {
+      "successes": 1,
+      "episodes": 2
+    },
+    "converged_h512_previous_action": {
+      "successes": 10,
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_steps": 15,
+      "steps": [
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        15,
+        14,
+        15,
+        16
+      ]
+    },
+    "visual_teacher": {
+      "successes": 10,
+      "episodes": 10,
+      "success_rate": 1.0,
+      "mean_steps": 37.6,
+      "steps": [
+        96,
+        20,
+        14,
+        55,
+        113,
+        15,
+        16,
+        15,
+        15,
+        17
+      ]
+    }
+  },
+  "world_model_h8": {
+    "transition": {
+      "window_weighted": {
+        "eef_mm": 131.4293225751449,
+        "eef_n": 317,
+        "obj_mm": 117.62220088733476,
+        "obj_n": 317
+      },
+      "episode_equal_rms": {
+        "episodes": 4,
+        "eef_mm": 70.07976214459366,
+        "obj_mm": 72.40916152652588
+      },
+      "mean_of_episode_rms": {
+        "eef_mm": 47.71094326733084,
+        "obj_mm": 63.74380484116145
+      },
+      "success_episode_equal_rms": {
+        "episodes": 3,
+        "eef_mm": 18.10115963545047,
+        "obj_mm": 45.360263438763646
+      },
+      "failure_episode_equal_rms": {
+        "episodes": 1,
+        "eef_mm": 136.60796575795683,
+        "obj_mm": 121.65396086521781
+      },
+      "contact_episode_equal_rms": {
+        "episodes": 4,
+        "eef_mm": 30.282974038321637,
+        "obj_mm": 63.66813677878373
+      },
+      "moving_episode_equal_rms": {
+        "episodes": 4,
+        "eef_mm": 31.984922293738588,
+        "obj_mm": 64.98238230224888
+      }
+    },
+    "episode": {
+      "window_weighted": {
+        "eef_mm": 173.3790656894057,
+        "eef_n": 317,
+        "obj_mm": 112.51330081776322,
+        "obj_n": 317
+      },
+      "episode_equal_rms": {
+        "episodes": 4,
+        "eef_mm": 90.87110764165408,
+        "obj_mm": 59.9793998368617
+      },
+      "mean_of_episode_rms": {
+        "eef_mm": 54.87550456403055,
+        "obj_mm": 40.67366566817613
+      },
+      "success_episode_equal_rms": {
+        "episodes": 3,
+        "eef_mm": 13.189708117165452,
+        "obj_mm": 15.42092842018268
+      },
+      "failure_episode_equal_rms": {
+        "episodes": 1,
+        "eef_mm": 180.30065894343332,
+        "obj_mm": 116.94741775319073
+      },
+      "contact_episode_equal_rms": {
+        "episodes": 4,
+        "eef_mm": 38.1527219738484,
+        "obj_mm": 61.12487170439975
+      },
+      "moving_episode_equal_rms": {
+        "episodes": 4,
+        "eef_mm": 39.33812779655682,
+        "obj_mm": 63.99631213209636
+      }
+    }
+  },
+  "gate": {
+    "pass": false,
+    "eef_target_mm": 30,
+    "object_target_mm": 50,
+    "reason": "Episode-balanced H8 episode-equal RMS and failure-path errors remain above target; do not start 1000-step BPTT."
+  },
+  "tests": true,
+  "aggregation_note": "episode_equal_rms is sqrt(mean over episodes of per-episode MSE); mean_of_episode_rms is the arithmetic mean of each episode RMS and is reported separately."
+}

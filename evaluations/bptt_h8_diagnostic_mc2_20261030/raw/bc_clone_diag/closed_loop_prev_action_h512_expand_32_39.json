@@ -1,0 +1,215 @@
+{
+  "head": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/head_prev_action_h512.pt",
+  "scheme": "/shared/yue/jevbot-decision-v3-20261018/evaluation-inputs/scheme.json",
+  "bddl_dir": "/shared/yue/jevbot-libero-20261010/LIBERO-ORIGINAL/libero/libero/bddl_files/libero_goal",
+  "init_dir": "/shared/yue/jevbot-bptt-pilot-20261026/inputs/inits/libero_goal",
+  "seed": 0,
+  "init_offset": 32,
+  "episodes_per_task": 8,
+  "max_steps": 300,
+  "liberopro_protocol": true,
+  "successes": 8,
+  "episodes": 8,
+  "success_rate": 1.0,
+  "policy_input": "privileged_world_state_13d+previous_action_7d",
+  "head_meta": {
+    "method": "bc_pretrain",
+    "scheme_fp": "194586bbb00f7914",
+    "sampling_mode": "episode",
+    "history_mode": "prev_action",
+    "offline_report": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/head_prev_action_h512_offline.json",
+    "state_contract": "libero_single_relation_body_anchor_v1",
+    "task": "put_the_bowl_on_the_stove",
+    "goal_spec": {
+      "goal_offset": [
+        0.015916883945465088,
+        -0.0030154436826705933,
+        0.026615440845489502
+      ],
+      "goal_representation": {
+        "count": 9,
+        "kind": "success_offset_prototypes_v1",
+        "offsets_m": [
+          [
+            0.013874351978302002,
+            0.029329553246498108,
+            0.023895263671875
+          ],
+          [
+            -0.00024232268333435059,
+            -0.007323786616325378,
+            0.02301853895187378
+          ],
+          [
+            -0.005294889211654663,
+            0.022275179624557495,
+            0.026615440845489502
+          ],
+          [
+            -0.024902701377868652,
+            -0.0030154436826705933,
+            0.035285353660583496
+          ],
+          [
+            0.015916883945465088,
+            0.017632633447647095,
+            0.02385401725769043
+          ],
+          [
+            0.03278179466724396,
+            -0.004123762249946594,
+            0.023897886276245117
+          ],
+          [
+            0.035472556948661804,
+            -0.005895331501960754,
+            0.034850895404815674
+          ],
+          [
+            0.027433201670646667,
+            -0.018955454230308533,
+            0.03145653009414673
+          ],
+          [
+            0.02082352340221405,
+            0.0010436326265335083,
+            0.03162461519241333
+          ]
+        ],
+        "source": "independent_official_success_terminals"
+      },
+      "object": "akita_black_bowl_1",
+      "predicate": "on",
+      "target": "flat_stove_1_cook_region",
+      "target_kind": "site"
+    },
+    "legacy": false,
+    "train_episode_uids": [
+      "0bf5f37906d152575af3e3b827a03f44b8d83e5bdcb7a4ebf7cbaa6332d426d7",
+      "0f0c2f67f480d74fc238a61f0324c1964ecb65efc57e639bd87aa4b917688f8d",
+      "107d4dfdb73ec9340de90faeddfa9b1338cbd278bfecfc5862898dcb98f63940",
+      "153f0a8c59fc633e73f52011cba3d142916c4c8e6cc36e2d0ea5d5d241ff3065",
+      "1b0f84e3a8513bf7442db121bfd44a6795642f07c72113ce763d137151748c72",
+      "2d99681529bc9d3ebb075cc7b54bcba2f63cb7b2df0d575ea5d449f28dae9531",
+      "33334273a34d06c68acc387de88946b4a81f994ed605cd2f0212626687c6be93",
+      "414847f61a64ab71a565247c899add0b3f145049f84af3ac0dcaa1cbeb9e92ce",
+      "43a227cdf20a6e015e9e6b48a3d40c9a0e85a9b4c4f22e96348ebda957ef79ed",
+      "475872387b560ed29b2f312a231938cf1ab4a2deee587ec1831073c2acd68dc2",
+      "5dd62cf7e45fcf4de11030d882b330773c7ca578c8fde7198638466ecd67305e",
+      "6588610fe7157ea145b9f9d497268c7cdbb476190a1bd40ba551df2424f04d37",
+      "7003585e707888a7b1bc15dcf42735afc67511dbeafee7a4f653a4c833c42c1d",
+      "74c2d11ba1aaae8970732303a12bdf08a3525ef3191568e70fe37f0daa96ea66",
+      "8430f07dcd171c86939c57a6ce9510fc47f57d5f4a1ba8e32efcb69cdafd5940",
+      "8481bee7b0d3da49dd3940917c93aa7c4f0e7bfcd64ec841db76fc1d48a83279",
+      "917735ab5bb690418490ca14fa724a067cd9d8004644214b6893f661f74627ee",
+      "926e02ce89338823894aa53204d61570517a0bba4dd63f512b995b98233908a9",
+      "a52e0e689c9e246ed73593f757815d677587749adfcf767772b12987633ca690",
+      "b5336c94931d253d54dc367e2138e58c6bd855d5f389c2cc07708342bba142ef",
+      "c2cd1fece3bbef13311b62e11797834520b8dce4a8a4d11a2c64b57fd1a73c45",
+      "c6fec1d9782c46f33b9701627d9e8c5e3d3d5879c927d51374116cda5e5dbefe",
+      "d6932f8d8c3585cab51f5a1335c58cf1dd66728948afdabcdb5776f0c05b019f",
+      "e7c825b8e1ef2ea7b8ae91af5e4760f592ecea8a76b189ecd37ec02b2c3c36a7",
+      "ecf5a9580da2b72e508ccff4bad9dc170046b3cb30daf5bfdb6401676623f715",
+      "f3c4cf4b4ae03a9b8ad99c5c285712c480623866b2e1258ae025cd1c6c7f6f9d"
+    ],
+    "val_episode_uids": [
+      "2d7e7b7e86dc86b6b37e3a1a7cd490f67ddf94bb696b619f4f9780a5eaa3f0d0",
+      "2d848057a2c6f3958e8cf578ef9610be5a62158939cf3dddca94f28c39bd68f9",
+      "6f392597f4f37f82db2c436fa8e82251be20b86ff181a1beba97ee8aa99e81a5",
+      "f460e4848c92b7c15c074457b47d2c56d790769b93df740085c694dd17d03f9f"
+    ],
+    "case_uid_tracking": true
+  },
+  "evaluation_scope": "single_task_privileged_state_subset",
+  "case_disjoint_verified": true,
+  "details": [
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 32,
+      "init_idx": 32,
+      "success": true,
+      "steps": 15,
+      "truncated": false,
+      "episode_uid": "87b2a1cc4e95033764ebaeeca4f826ae6c936be237ff0031f9ffc0b4ff264b4f",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init32_seed32_success1.mp4"
+    },
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 33,
+      "init_idx": 33,
+      "success": true,
+      "steps": 15,
+      "truncated": false,
+      "episode_uid": "81736adef37db2f3c99511409851eb11801a5c8586476fb1a7c092017bf1f3b5",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init33_seed33_success1.mp4"
+    },
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 34,
+      "init_idx": 34,
+      "success": true,
+      "steps": 15,
+      "truncated": false,
+      "episode_uid": "333a8227e98bdff8cc0f33471c810493a077902b3b91d27e413a8421b76fa959",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init34_seed34_success1.mp4"
+    },
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 35,
+      "init_idx": 35,
+      "success": true,
+      "steps": 15,
+      "truncated": false,
+      "episode_uid": "014a4d82602fe4ff114128dccbf29f81271909c7132ff533101cf273b547f50d",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init35_seed35_success1.mp4"
+    },
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 36,
+      "init_idx": 36,
+      "success": true,
+      "steps": 15,
+      "truncated": false,
+      "episode_uid": "20ae702385ee53b437addc7acd75db7232b477fedcba94ead5ed48e104207f66",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init36_seed36_success1.mp4"
+    },
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 37,
+      "init_idx": 37,
+      "success": true,
+      "steps": 14,
+      "truncated": false,
+      "episode_uid": "20a63dae38bfbaff5ffd750e7174ed8549e6a1494d6cf0945967ce586031faea",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init37_seed37_success1.mp4"
+    },
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 38,
+      "init_idx": 38,
+      "success": true,
+      "steps": 15,
+      "truncated": false,
+      "episode_uid": "d839b4f7f44480c364d6e0a3f85dda138009f216b1fd3d24b961c2ae450a9ff9",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init38_seed38_success1.mp4"
+    },
+    {
+      "task": "put_the_bowl_on_the_stove",
+      "seed": 39,
+      "init_idx": 39,
+      "success": true,
+      "steps": 16,
+      "truncated": false,
+      "episode_uid": "5d9e7c19c771baad6f2e1572a5d0e2aabc6fa6c8c9f1b1b586c55c1a986b670a",
+      "init_file": "put_the_bowl_on_the_stove.pkl",
+      "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init39_seed39_success1.mp4"
+    }
+  ]
+}

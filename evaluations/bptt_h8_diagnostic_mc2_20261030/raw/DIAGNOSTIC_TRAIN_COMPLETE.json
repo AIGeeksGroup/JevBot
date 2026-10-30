@@ -1,0 +1,27 @@
+{
+  "schema": "jevbot-bptt-h8-sampling-diagnostic-v1",
+  "completed_at": 1793255617.134585,
+  "slurm_job_id": "79972",
+  "sampling_modes": [
+    "transition",
+    "episode"
+  ],
+  "horizons": [
+    1,
+    4,
+    8
+  ],
+  "all_windows": true,
+  "artifacts_sha256": {
+    "commands.txt": "50fe793afbaa86754c099a26e371e888fc0e833c97ca42ec6506f19e6563f383",
+    "head_bc_episode.pt": "c8e77ecabea30a00bed75d97155867879f62d8958a4a84c3df5916494953d765",
+    "head_bc_episode_offline.json": "93288a752a6e3f4f098d743197e3003602325775f2590e8920b64ddc95ad6352",
+    "wm_h8_pos10_transition.pt": "3629284f9f0794428498d3229eddcd66bc822367d52b7dc2df62fd730d6dfd06",
+    "wm_h8_pos10_transition_diagnostic.json": "0304464b69aaa8cbd3f3bdf7f8229893f3f09171538e43f9c923bf454a86803e",
+    "wm_h8_pos10_episode.pt": "68ea2b0712bbbad2200664394ddeee5c02f27ea9a153f1d4b1835e975e761678",
+    "wm_h8_pos10_episode_diagnostic.json": "9fe55dac51c0137f3eaeca84d764c2d879a71a791784652195823f44667c0710"
+  },
+  "source_commit": "3d7a962",
+  "report_definition": "episode_equal_rms=sqrt(mean_over_episodes(mean_over_windows(||error_xyz||^2)))",
+  "reports_corrected_at": 1793255699.8754926
+}

@@ -1,0 +1,51 @@
+{
+  "schema": "jevbot-bc-history-diagnostic-v1",
+  "completed_at": 1793363380.3175204,
+  "history_mode": "prev_action",
+  "init_indices": [
+    30,
+    31
+  ],
+  "offline_train": {
+    "axis_choice_accuracy": 0.8371143353174604,
+    "axis_bin_mae": 0.7504804328529657,
+    "axis_action_mae": 0.011580884238642859,
+    "gripper_accuracy": 0.9844188596491228,
+    "joint_action_accuracy": 0.4882221177944862
+  },
+  "offline_val": {
+    "axis_choice_accuracy": 0.4177777777777777,
+    "axis_bin_mae": 3.0084722222222218,
+    "axis_action_mae": 0.04869800247520794,
+    "gripper_accuracy": 0.9116666666666666,
+    "joint_action_accuracy": 0.0
+  },
+  "closed_loop": {
+    "successes": 2,
+    "episodes": 2,
+    "details": [
+      {
+        "task": "put_the_bowl_on_the_stove",
+        "seed": 30,
+        "init_idx": 30,
+        "success": true,
+        "steps": 15,
+        "truncated": false,
+        "episode_uid": "20d6817d6ad9943ace36d6b79eca874852a67d64f827a2f2256f079105334f11",
+        "init_file": "put_the_bowl_on_the_stove.pkl",
+        "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init30_seed30_success1.mp4"
+      },
+      {
+        "task": "put_the_bowl_on_the_stove",
+        "seed": 31,
+        "init_idx": 31,
+        "success": true,
+        "steps": 15,
+        "truncated": false,
+        "episode_uid": "d505a7b7eedf1b8dab1e0584b6f58742e3858bbd953429c6341c6941b65bc06a",
+        "init_file": "put_the_bowl_on_the_stove.pkl",
+        "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_prev_action_h512/put_the_bowl_on_the_stove_init31_seed31_success1.mp4"
+      }
+    ]
+  }
+}

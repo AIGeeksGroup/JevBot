@@ -1,0 +1,66 @@
+{
+  "schema": "jevbot-bc-clone-closed-loop-v1",
+  "completed_at": 1793363153.4598594,
+  "init_indices": [
+    30,
+    31
+  ],
+  "variants": {
+    "converged_h256": {
+      "successes": 0,
+      "episodes": 2,
+      "details": [
+        {
+          "task": "put_the_bowl_on_the_stove",
+          "seed": 30,
+          "init_idx": 30,
+          "success": false,
+          "steps": 300,
+          "truncated": true,
+          "episode_uid": "20d6817d6ad9943ace36d6b79eca874852a67d64f827a2f2256f079105334f11",
+          "init_file": "put_the_bowl_on_the_stove.pkl",
+          "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_converged_h256/put_the_bowl_on_the_stove_init30_seed30_success0.mp4"
+        },
+        {
+          "task": "put_the_bowl_on_the_stove",
+          "seed": 31,
+          "init_idx": 31,
+          "success": false,
+          "steps": 300,
+          "truncated": true,
+          "episode_uid": "d505a7b7eedf1b8dab1e0584b6f58742e3858bbd953429c6341c6941b65bc06a",
+          "init_file": "put_the_bowl_on_the_stove.pkl",
+          "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_converged_h256/put_the_bowl_on_the_stove_init31_seed31_success0.mp4"
+        }
+      ]
+    },
+    "converged_h512": {
+      "successes": 1,
+      "episodes": 2,
+      "details": [
+        {
+          "task": "put_the_bowl_on_the_stove",
+          "seed": 30,
+          "init_idx": 30,
+          "success": true,
+          "steps": 15,
+          "truncated": false,
+          "episode_uid": "20d6817d6ad9943ace36d6b79eca874852a67d64f827a2f2256f079105334f11",
+          "init_file": "put_the_bowl_on_the_stove.pkl",
+          "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_converged_h512/put_the_bowl_on_the_stove_init30_seed30_success1.mp4"
+        },
+        {
+          "task": "put_the_bowl_on_the_stove",
+          "seed": 31,
+          "init_idx": 31,
+          "success": false,
+          "steps": 300,
+          "truncated": true,
+          "episode_uid": "d505a7b7eedf1b8dab1e0584b6f58742e3858bbd953429c6341c6941b65bc06a",
+          "init_file": "put_the_bowl_on_the_stove.pkl",
+          "video": "/shared/yue/jevbot-bptt-h8-diagnostic-20261029/runs/h8-sampling-pilot01/bc_clone_diag/videos/head_converged_h512/put_the_bowl_on_the_stove_init31_seed31_success0.mp4"
+        }
+      ]
+    }
+  }
+}
