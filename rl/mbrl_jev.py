@@ -82,6 +82,7 @@ class PolicyHead(nn.Module):
         self.axis = nn.Linear(hidden, 6 * n_bins)
         self.grip = nn.Linear(hidden, 3)
         self.n_bins = n_bins
+        self.state_dim = state_dim
 
     def forward(self, s):
         h = self.trunk(s)
@@ -95,10 +96,40 @@ def load_policy_head(path, device="cpu"):
     if not all(isinstance(config.get(k), int) and config[k] > 0
                for k in ("n_bins", "hidden", "layers")):
         raise SystemExit("PolicyHead checkpoint 缺合法的 n_bins/hidden/layers")
+    if "state_dim" in config and (not isinstance(config["state_dim"], int)
+                                   or config["state_dim"] < STATE_DIM):
+        raise SystemExit("PolicyHead checkpoint 的 state_dim 不合法")
     head = PolicyHead(**config).to(device)
     head.load_state_dict(ck["state_dict"])
     head.eval()
     return head, ck.get("meta", {})
+
+
+def action_features(actions, reps, horizon):
+    """Discrete option indices -> physical per-decision context features."""
+    actions = np.asarray(actions, dtype=np.int64)
+    one = actions.ndim == 1
+    if one:
+        actions = actions[None]
+    out = np.empty((len(actions), ACTION_DIM), np.float32)
+    for axis in range(6):
+        out[:, axis] = np.asarray(reps[axis])[actions[:, axis]] / float(horizon)
+    grip_values = np.asarray(GRIPPER_VALUES, np.float32)
+    out[:, 6] = grip_values[actions[:, 6]]
+    return out[0] if one else out
+
+
+def previous_action_features(actions, episode_ids, reps, horizon):
+    """Previous recorded action per row; zero context at every episode boundary."""
+    actions = np.asarray(actions, dtype=np.int64)
+    episode_ids = np.asarray(episode_ids)
+    if actions.ndim != 2 or actions.shape[1] != ACTION_DIM or len(actions) != len(episode_ids):
+        raise ValueError("actions/episode_ids shape mismatch")
+    out = np.zeros((len(actions), ACTION_DIM), np.float32)
+    if len(actions) > 1:
+        same_episode = episode_ids[1:] == episode_ids[:-1]
+        out[1:][same_episode] = action_features(actions[:-1][same_episode], reps, horizon)
+    return out
 
 
 def soft_action(axis_logits, grip_logits, reps, horizon, tau=1.0, hard=False):
@@ -341,7 +372,7 @@ def record_case_exposure(meta, data_path, train_rows, val_rows):
     meta["case_uid_tracking"] = bool(meta["train_episode_uids"] and meta["val_episode_uids"])
 
 
-def bc_offline_metrics(head, states, actions, rows, episode_ids, reps, horizon, device, batch_size):
+def bc_offline_metrics(head, inputs, actions, rows, episode_ids, reps, horizon, device, batch_size):
     """Discrete action errors with both row and episode weighting."""
     rows = np.asarray(rows, np.int64)
     if not len(rows):
@@ -350,7 +381,7 @@ def bc_offline_metrics(head, states, actions, rows, episode_ids, reps, horizon, 
     head.eval()
     with torch.no_grad():
         for i in range(0, len(rows), batch_size):
-            axis, grip = head(states[rows[i:i + batch_size]].to(device))
+            axis, grip = head(inputs[rows[i:i + batch_size]].to(device))
             predicted.append(torch.cat([axis.argmax(-1), grip.argmax(-1)[:, None]], dim=1).cpu().numpy())
     pred = np.concatenate(predicted)
     truth = actions[rows].cpu().numpy()
@@ -405,6 +436,14 @@ def bc_pretrain(args):
         if not allow_legacy:
             raise SystemExit("正式 BC 需要 episode_ids 才能做逐 episode 采样和验证")
         eids = np.arange(len(S_all), dtype=np.int64)
+    history_mode = getattr(args, "history_mode", "none")
+    if history_mode == "none":
+        X_all = S_all
+    elif history_mode == "prev_action":
+        previous = previous_action_features(d["actions"], eids, reps, _horizon)
+        X_all = torch.cat([S_all, torch.from_numpy(previous)], dim=1)
+    else:
+        raise SystemExit("history-mode 必须是 none 或 prev_action")
     args.sampling_mode = getattr(args, "sampling_mode", "transition")
     if args.sampling_mode not in ("transition", "episode"):
         raise SystemExit("sampling-mode 必须是 transition 或 episode")
@@ -421,16 +460,17 @@ def bc_pretrain(args):
         val_keep = np.intersect1d(valid_rows, val_rows)
         if not len(keep):
             raise SystemExit("世界模型训练划分里没有有效 BC 样本")
-    S, A = S_all[keep], A_all[keep]
+    X, A = X_all[keep], A_all[keep]
     if args.epochs < 1 or args.batch_size < 1 or args.lr <= 0 or not np.isfinite(args.lr):
         raise SystemExit("BC epochs/batch-size/lr 必须为正数，lr 必须有限")
 
     torch.manual_seed(args.seed)
     dev = torch.device(args.device or ("cuda" if torch.cuda.is_available() else "cpu"))
-    head = PolicyHead(n_bins=n_bins, hidden=args.hidden, layers=args.layers).to(dev)
+    head = PolicyHead(n_bins=n_bins, hidden=args.hidden, layers=args.layers,
+                      state_dim=X_all.shape[1]).to(dev)
     opt = torch.optim.AdamW(head.parameters(), lr=args.lr, weight_decay=1e-4)
 
-    n = len(S)
+    n = len(X)
     for ep in range(args.epochs):
         if args.sampling_mode == "transition":
             idx = torch.randperm(n)
@@ -441,7 +481,7 @@ def bc_pretrain(args):
         tot, cnt = 0.0, 0
         for i in range(0, n, args.batch_size):
             b = idx[i:i + args.batch_size]
-            s, a = S[b].to(dev), A[b].to(dev)
+            s, a = X[b].to(dev), A[b].to(dev)
             axis_logits, grip_logits = head(s)
             loss = sum(F.cross_entropy(axis_logits[:, k], a[:, k]) for k in range(6)) / 6
             loss = loss + F.cross_entropy(grip_logits, a[:, 6])
@@ -453,11 +493,11 @@ def bc_pretrain(args):
         print(f"[bc] epoch {ep + 1}/{args.epochs} ce {tot / max(cnt, 1):.4f}", flush=True)
 
     report_path = Path(getattr(args, "report", None) or Path(args.out).with_suffix(".offline.json"))
-    report = {"sampling_mode": args.sampling_mode,
+    report = {"sampling_mode": args.sampling_mode, "history_mode": history_mode,
               "data": str(args.data), "world_model": str(getattr(args, "world_model", None)),
-              "train": bc_offline_metrics(head, S_all, A_all, keep, eids, reps, _horizon,
+              "train": bc_offline_metrics(head, X_all, A_all, keep, eids, reps, _horizon,
                                            dev, args.batch_size),
-              "val": bc_offline_metrics(head, S_all, A_all, val_keep, eids, reps, _horizon,
+              "val": bc_offline_metrics(head, X_all, A_all, val_keep, eids, reps, _horizon,
                                          dev, args.batch_size)}
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf-8")
@@ -465,9 +505,11 @@ def bc_pretrain(args):
     # 必须带 scheme_fp：evaluate() 只在这个字段存在时才会拒绝错配的 scheme。
     # 不写的话，用 A 训的 head 在 B 下评测会静默按 B 的含义解码下标。
     torch.save({"state_dict": head.state_dict(),
-                "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers},
+                "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers,
+                           "state_dim": int(X_all.shape[1])},
                 "meta": {"method": "bc_pretrain", "scheme_fp": fp,
-                         "sampling_mode": args.sampling_mode, "offline_report": str(report_path),
+                         "sampling_mode": args.sampling_mode, "history_mode": history_mode,
+                         "offline_report": str(report_path),
                          **contract}},
                args.out)
     print(f"[bc] saved -> {args.out}; offline report -> {report_path}")
@@ -574,7 +616,11 @@ def train(args):
         for key in ("train_episode_uids", "val_episode_uids"):
             contract[key] = sorted(set(contract.get(key, [])) | set(init_meta.get(key, [])))
         contract["case_uid_tracking"] = bool(contract["train_episode_uids"] and contract["val_episode_uids"])
-        if ck.get("config") != {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers}:
+        expected_config = {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers}
+        actual_config = dict(ck.get("config", {}))
+        actual_config.setdefault("state_dim", STATE_DIM)
+        expected_config["state_dim"] = STATE_DIM
+        if actual_config != expected_config:
             raise SystemExit("--init 的网络结构与 --hidden/--layers/n_bins 不一致；请传入预训练时的参数")
         head.load_state_dict(ck["state_dict"])
         print(f"[mbrl] 从 {args.init} 初始化 PolicyHead")
@@ -765,7 +811,8 @@ def _save(head, critic, n_bins, args, scheme_fp=None, suffix=""):
     out.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": head.state_dict(),
                 "critic": critic.state_dict(),
-                "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers},
+                "config": {"n_bins": n_bins, "hidden": args.hidden, "layers": args.layers,
+                           "state_dim": head.state_dim},
                 "meta": {"method": "mbrl_bptt", "horizon": args.horizon,
                          "action_mode": args.action_mode,
                          "scheme_fp": scheme_fp,
@@ -803,6 +850,10 @@ def evaluate(args):
                          f"它的 argmax 下标在当前 scheme 下不是同一个动作")
     if head.n_bins != n_bins:
         raise SystemExit("PolicyHead n_bins 与 scheme 不一致")
+    history_mode = meta.get("history_mode", "none")
+    expected_state_dim = STATE_DIM + (ACTION_DIM if history_mode == "prev_action" else 0)
+    if history_mode not in ("none", "prev_action") or head.state_dim != expected_state_dim:
+        raise SystemExit("PolicyHead history_mode/state_dim 契约不一致")
     if not allow_legacy and (meta.get("state_contract") != STATE_CONTRACT or not meta.get("task")):
         raise SystemExit("head 缺受支持的单任务目标契约；不能报告为正式评测")
 
@@ -893,6 +944,7 @@ def evaluate(args):
                 if frame is not None:
                     frames.append(frame)
             done, truncated, info, steps = False, False, {}, 0
+            previous_action = np.zeros(ACTION_DIM, np.float32)
             for t in range(args.max_steps):
                 steps = t + 1
                 ws, _m = env.world_state()
@@ -900,10 +952,13 @@ def evaluate(args):
                     raise SystemExit("评测 world_state 不是有限的13维状态")
                 if not allow_legacy and not (np.asarray(_m) > 0.5).all():
                     raise SystemExit("评测 world_state 存在缺失维度，不能给 PolicyHead 喂零坐标")
+                policy_input = (ws if history_mode == "none" else
+                                np.concatenate([ws, previous_action]))
                 with torch.no_grad():
-                    al, gl = head(torch.from_numpy(ws).float().to(dev).unsqueeze(0))
+                    al, gl = head(torch.from_numpy(policy_input).float().to(dev).unsqueeze(0))
                     a = np.array([al[0, k].argmax().item() for k in range(6)]
                                  + [gl[0].argmax().item()], dtype=np.int64)
+                previous_action = action_features(a, reps, horizon)
                 # env.step 要的是**有符号 bin**（to_env_action 做下标 -> bin 的转换）
                 obs, _r, done, info = env.step(
                     to_env_action(a, [n_bins] * 6 + [3]))
@@ -949,7 +1004,9 @@ def evaluate(args):
               "episodes_per_task": per_task, "max_steps": args.max_steps,
              "liberopro_protocol": bool(args.init_dir is not None and all_tasks_have_inits),
              "successes": succ, "episodes": total, "success_rate": rate,
-              "policy_input": "privileged_world_state_13d", "head_meta": meta,
+              "policy_input": ("privileged_world_state_13d" if history_mode == "none" else
+                               "privileged_world_state_13d+previous_action_7d"),
+              "head_meta": meta,
               "evaluation_scope": "single_task_privileged_state_subset",
               "case_disjoint_verified": bool(exposed_uids and not allow_legacy),
              "details": details}, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -979,6 +1036,8 @@ def main():
     b.add_argument("--out", default="./head_bc.pt")
     b.add_argument("--epochs", type=int, default=20)
     b.add_argument("--sampling-mode", choices=("transition", "episode"), default="transition")
+    b.add_argument("--history-mode", choices=("none", "prev_action"), default="none",
+                   help="prev_action adds the previous physical 7-D decision as policy context")
     b.add_argument("--report", default=None,
                    help="离线逐 transition/episode 动作误差（默认 <out>.offline.json）")
 

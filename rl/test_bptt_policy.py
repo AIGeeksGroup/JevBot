@@ -112,6 +112,17 @@ class PolicyTests(unittest.TestCase):
     def setUpClass(cls):
         torch.set_num_threads(1)
 
+    def test_previous_action_context_resets_at_episode_boundaries(self):
+        reps = np.tile(np.array([-2.0, 0.0, 2.0]), (6, 1))
+        actions = np.array([[0, 1, 2, 0, 1, 2, 1],
+                            [2, 2, 2, 2, 2, 2, 0],
+                            [1, 1, 1, 1, 1, 1, 2]], np.int64)
+        context = mbrl.previous_action_features(actions, np.array([3, 3, 4]), reps, 2)
+        np.testing.assert_array_equal(context[0], np.zeros(7))
+        np.testing.assert_allclose(context[1, :6], [-1., 0., 1., -1., 0., 1.])
+        self.assertEqual(context[1, 6], 1.0)
+        np.testing.assert_array_equal(context[2], np.zeros(7))
+
     def test_real_training_improves_greedy_true_dynamics(self):
         with tempfile.TemporaryDirectory(prefix="jev_bptt_") as tmp:
             td = Path(tmp)

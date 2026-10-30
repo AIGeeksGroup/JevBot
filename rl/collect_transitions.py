@@ -136,14 +136,21 @@ def main():
             contact, valid = env.world_state_contact()
             success = truncated = False
             steps = 0
+            previous_action = np.zeros(7, np.float32)
             for t in range(args.max_steps):
                 if args.random or rng.random() < args.epsilon:
                     action = choose_actions(None, None, counts, rng, True)
                 elif head is not None:
                     import torch
+                    from mbrl_jev import action_features
                     dev = next(head.parameters()).device
+                    history_mode = head_meta.get("history_mode", "none")
+                    policy_input = (state if history_mode == "none" else
+                                    np.concatenate([state, previous_action]))
+                    if history_mode not in ("none", "prev_action"):
+                        raise ValueError("Unknown PolicyHead history_mode")
                     with torch.no_grad():
-                        ax, gr = head(torch.as_tensor(state, dtype=torch.float32, device=dev)[None])
+                        ax, gr = head(torch.as_tensor(policy_input, dtype=torch.float32, device=dev)[None])
                     action = np.r_[ax.argmax(-1)[0].cpu().numpy(), int(gr.argmax(-1)[0])].astype(np.int64)
                 else:
                     from rl_common import counts7_of, rows_for_obs
@@ -151,6 +158,9 @@ def main():
                     if counts7_of(batch, 1) != counts:
                         raise ValueError("Question option counts differ from scheme")
                     action = choose_actions(model, batch, counts, rng, False)
+                if head is not None and head_meta.get("history_mode", "none") == "prev_action":
+                    from mbrl_jev import action_features
+                    previous_action = action_features(action, reps, horizon)
                 from rl_common import to_env_action
                 obs, reward, done, info = env.step(to_env_action(action, counts))
                 nxt, next_mask = env.world_state()
