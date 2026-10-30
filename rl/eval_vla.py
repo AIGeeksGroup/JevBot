@@ -61,8 +61,8 @@ from safetensors.torch import load_file
 from env_libero import BDDL_FILES_DIR, LiberoRLEnv
 # _per_question：与训练采样（rl_common.sample_actions）共用同一套"每题有效位切片"，
 # 保证贪心解码和采样看到的是同一批 logits 位。
-from rl_common import (_per_question, counts7_of, forward_hidden_logits,
-                       load_rl_model, rows_for_obs, to_env_action)
+from rl_common import (_per_question, counts7_of, load_rl_model, rows_for_obs,
+                       to_env_action)
 
 
 def parse_args():
@@ -123,8 +123,13 @@ def load_eval_model(rl_ckpt: str, base_ckpt: str | None, device: str | None):
     """
     rl = Path(rl_ckpt)
     if (rl / "decision_config.json").is_file():
-        model, _ = load_rl_model(str(rl), device, with_value_head=False)
-        return model, "merged_checkpoint", str(rl)
+        # Complete deployments may use an older audited assembly with LoRA and
+        # a checkpoint-local decision_deployment.py.  The collection path has
+        # already exercised that loader; reuse it instead of assuming the newest
+        # DecisionModel format and silently dropping or rejecting the adapter.
+        from policy_loading import load_collection_policy
+        model, provenance = load_collection_policy(str(rl), device)
+        return model, "complete_checkpoint:" + provenance["loader"], str(rl)
     if not (rl / "readout.safetensors").is_file():
         raise SystemExit(
             f"{rl} 既没有 decision_config.json（合并产物）也没有 readout.safetensors"
@@ -329,7 +334,10 @@ def main():
                         elif counts7 != counts7_ref:
                             raise ValueError(
                                 f"选项数与首步不一致：{counts7} vs {counts7_ref}")
-                        _hidden, logits = forward_hidden_logits(model, batch)
+                        # Evaluation needs logits only.  model(batch) is the
+                        # common contract for both current DecisionModel and
+                        # checkpoint-local audited deployment loaders.
+                        logits = model(batch)
                         acts = greedy_actions(logits, counts7)    # [1, 7] 选项下标
                         obs, reward, done, info = env.step(
                             to_env_action(acts[0].cpu().numpy(), counts7))

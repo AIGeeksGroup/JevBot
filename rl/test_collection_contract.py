@@ -160,6 +160,22 @@ class CollectionTests(unittest.TestCase):
             with np.load(out) as d:
                 np.testing.assert_array_equal(d["actions"], np.ones((2, 7), dtype=np.int64))
 
+    def test_eval_complete_checkpoint_reuses_audited_collection_loader(self):
+        import eval_vla
+
+        fixture = types.SimpleNamespace(device_name="cpu")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "decision_config.json").write_text("{}")
+            provenance = {"loader": "decision_deployment.load_rl_model"}
+            with patch("policy_loading.load_collection_policy",
+                       return_value=(fixture, provenance)) as loader:
+                model, mode, base = eval_vla.load_eval_model(str(root), None, "cpu")
+        self.assertIs(model, fixture)
+        self.assertEqual(mode, "complete_checkpoint:decision_deployment.load_rl_model")
+        self.assertEqual(base, str(root))
+        loader.assert_called_once_with(str(root), "cpu")
+
     def test_prototype_goal_metadata_is_preserved_in_dynamics_data(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
