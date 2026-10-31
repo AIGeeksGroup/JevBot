@@ -80,7 +80,16 @@ def merge(shards, output, allow_legacy_data=False, allow_missing_episode_labels=
                 raise SystemExit(f"{path}: legacy random/epsilon data lack collection_phase; cannot label them as BC policy")
             # Preserve the old, verified epsilon=0 BC source; assumptions remain
             # visible in per-shard provenance if no explicit sidecar was supplied.
-            d["collection_phase"] = np.zeros(n, np.uint8)
+            d["collection_phase"] = np.zeros(n, np.int64)
+        phase = np.asarray(d["collection_phase"])
+        if (phase.shape != (n,) or phase.dtype.kind not in "iu"
+                or np.any((phase < 0) | (phase > 2))):
+            raise SystemExit(f"{path}: collection_phase must be [N] integers in [0,2]")
+        # Canonicalize old policy-only shards and new recovery shards before
+        # the cross-shard dtype check.  The legacy path used to synthesize
+        # uint8 zeros while collection writes int64, making valid mixtures
+        # impossible to merge.
+        d["collection_phase"] = phase.astype(np.int64, copy=False)
         eids = _integer_ids(d["episode_ids"], n, "episode_ids")
         ne = int(eids.max()) + 1
         if not np.array_equal(np.unique(eids), np.arange(ne)):

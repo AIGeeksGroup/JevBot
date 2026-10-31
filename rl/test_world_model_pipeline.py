@@ -197,10 +197,13 @@ class PipelineTests(unittest.TestCase):
             wm.validate_data_contract(self.path)
 
     def test_merge_preserves_contacts_masks_semantics_and_unique_ids(self):
-        second = self.root / "second.npz"; dataset(second, seed=1)
+        second = self.root / "second.npz"; recovery = dataset(second, seed=1)
+        recovery["collection_phase"] = np.zeros(len(recovery["states"]), np.int64)
+        np.savez_compressed(second, **recovery)
         merged = merge_shards.merge([self.path, second], self.root / "merged.npz")
         self.assertEqual(len(np.unique(merged["episode_ids"])), 16)
         self.assertEqual(len(set(merged["episode_uids"])), 16)
+        self.assertEqual(merged["collection_phase"].dtype, np.int64)
         for key in ("state_masks", "next_state_masks", "contact_flags", "next_contact_flags", "contact_valid", "next_contact_valid"):
             self.assertTrue(np.array_equal(merged[key][:64], self.data[key]))
         wm.validate_data_contract(self.root / "merged.npz")
