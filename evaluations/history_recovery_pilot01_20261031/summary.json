@@ -1,0 +1,218 @@
+{
+  "schema": "jevbot-history-recovery-final-v1",
+  "completed_at": 1793427517.9180632,
+  "source_commit": "c4422af",
+  "scope": "single-task privileged-state world model; not visual VLA or LIBERO-Pro SR",
+  "task": "put_the_bowl_on_the_stove",
+  "collection": {
+    "episodes": 60,
+    "independent_cases": 20,
+    "transitions": 4917,
+    "sealed_inits_used": false,
+    "train_rows": 3310,
+    "validation_rows": 1607
+  },
+  "gate": {
+    "horizon": 8,
+    "eef_threshold_mm": 30.0,
+    "object_threshold_mm": 50.0,
+    "none": "fail",
+    "prev_action": "fail",
+    "bptt_started": false
+  },
+  "metrics": {
+    "none": {
+      "h8_case_equal": {
+        "all": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 245.5562614386634,
+          "obj_cases": 4,
+          "obj_mm": 73.9161221438585
+        },
+        "success": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 20.58381986927868,
+          "obj_cases": 4,
+          "obj_mm": 39.385724481175615
+        },
+        "failure": {
+          "cases": 3,
+          "eef_cases": 3,
+          "eef_mm": 288.3493428122803,
+          "obj_cases": 3,
+          "obj_mm": 83.69595200901243
+        },
+        "contact": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 42.12117740086394,
+          "obj_cases": 4,
+          "obj_mm": 115.71803864705454
+        },
+        "moving": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 54.251044620323114,
+          "obj_cases": 4,
+          "obj_mm": 112.82185374220609
+        },
+        "recovery": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 279.2535198139147,
+          "obj_cases": 4,
+          "obj_mm": 75.96031237094176
+        }
+      },
+      "action_diagnostics": {
+        "eligible_moving_rows": 86,
+        "n": 86,
+        "n_cases": 4,
+        "contact_subset": true,
+        "recorded_obj_mm": 20.882237604050744,
+        "shuffled_obj_mm": 54.68550860419882,
+        "persistence_obj_mm": 51.464823460666636,
+        "action_effect_obj_mm": 48.20904913574003,
+        "dD_da": 0.11031592637300491,
+        "case_equal": {
+          "recorded_obj_mm": 19.39948949318681,
+          "shuffled_obj_mm": 54.38438489430554,
+          "persistence_obj_mm": 52.90570743697992,
+          "action_effect_obj_mm": 48.005177510164884
+        },
+        "action_std": [
+          0.15948696434497833,
+          0.22945378720760345,
+          0.40664052963256836,
+          0.019636644050478935,
+          0.039784692227840424,
+          0.014384623616933823,
+          0.6679725646972656
+        ]
+      }
+    },
+    "prev_action": {
+      "h8_case_equal": {
+        "all": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 242.96981300445745,
+          "obj_cases": 4,
+          "obj_mm": 77.97295769266435
+        },
+        "success": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 20.452995946649967,
+          "obj_cases": 4,
+          "obj_mm": 40.34811891848904
+        },
+        "failure": {
+          "cases": 3,
+          "eef_cases": 3,
+          "eef_mm": 284.8889225116412,
+          "obj_cases": 3,
+          "obj_mm": 89.93270198216806
+        },
+        "contact": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 43.388339719518,
+          "obj_cases": 4,
+          "obj_mm": 119.6848400391208
+        },
+        "moving": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 66.07585158869028,
+          "obj_cases": 4,
+          "obj_mm": 115.65947807514907
+        },
+        "recovery": {
+          "cases": 4,
+          "eef_cases": 4,
+          "eef_mm": 282.6760434387938,
+          "obj_cases": 4,
+          "obj_mm": 77.69839305104281
+        }
+      },
+      "action_diagnostics": {
+        "eligible_moving_rows": 86,
+        "n": 86,
+        "n_cases": 4,
+        "contact_subset": true,
+        "recorded_obj_mm": 22.825991094216572,
+        "shuffled_obj_mm": 47.4937427044581,
+        "persistence_obj_mm": 51.464823460666636,
+        "action_effect_obj_mm": 36.950213832406405,
+        "dD_da": 0.07566569000482559,
+        "case_equal": {
+          "recorded_obj_mm": 21.472823007755053,
+          "shuffled_obj_mm": 46.92808869154715,
+          "persistence_obj_mm": 52.90570743697992,
+          "action_effect_obj_mm": 36.615368313161
+        },
+        "action_std": [
+          0.15948696434497833,
+          0.22945378720760345,
+          0.40664052963256836,
+          0.019636644050478935,
+          0.039784692227840424,
+          0.014384623616933823,
+          0.6679725646972656
+        ]
+      }
+    }
+  },
+  "wandb": {
+    "none": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/history-recovery-pilot01-none-seed0",
+    "prev_action": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/history-recovery-pilot01-prev_action-seed0"
+  },
+  "jobs": {
+    "collection": 80061,
+    "wm_none": 80069,
+    "wm_prev_action": 80070
+  },
+  "comparison_prev_minus_none": {
+    "all": {
+      "eef_mm": -2.5864484342059484,
+      "obj_mm": 4.05683554880585
+    },
+    "success": {
+      "eef_mm": -0.13082392262871423,
+      "obj_mm": 0.9623944373134279
+    },
+    "failure": {
+      "eef_mm": -3.4604203006391003,
+      "obj_mm": 6.236749973155625
+    },
+    "contact": {
+      "eef_mm": 1.2671623186540586,
+      "obj_mm": 3.966801392066259
+    },
+    "moving": {
+      "eef_mm": 11.82480696836717,
+      "obj_mm": 2.8376243329429798
+    },
+    "recovery": {
+      "eef_mm": 3.4225236248790907,
+      "obj_mm": 1.7380806801010493
+    }
+  },
+  "artifacts_sha256": {
+    "COLLECTION_COMPLETE.json": "9a125ae885af4350d8bb01e9db14a1b6d57a67af4f0f2490e514f0d34a9f953c",
+    "code_checks_after_merge_fix.json": "b7c6a11b2902ad22f77b4dfebdac1e1ee5b63e1766f47df785dc1aca81e25cb6",
+    "case_plan.json": "626567f52c6986e073e1e74eff62f3e68f6d2463cd9b25dafe844dcbc9de3245",
+    "recovery_train.npz": "90aca3ae8bef00fd5a5c386bf0f492a75b4f4609f28aa5cd8849c08c5dd67322",
+    "recovery_validation.npz": "500e916a16d00470ef42c3f1f63407703c79354fc1d8b8b81894b7f4f134e625",
+    "merged.npz": "1a18d3842b258c8198bc3720d33e6f747f5b00cd6c9165d9a62e5e558091bd5e",
+    "wm_none.pt": "237f5d6f3054a35ce6134dabf64f471872bb88163cc69fe46bd8299b37ef2c43",
+    "wm_none_eval.json": "5a70b83cdda83b2168c6b4459b2ac4a4c30cd12b949217fc7a208e772db445ec",
+    "WM_none_COMPLETE.json": "a96bc9ee80137c1d620a4e162fb994b5863af0976b687a02f49f7b6759ce00be",
+    "wm_prev_action.pt": "76fb6024dcf910adc7470eff8f5f2b154b166e618602af4f15cf7167b38830af",
+    "wm_prev_action_eval.json": "f59d35d56ef4010613930fa7b05059c47285dce3749cf0b1731b93ece8290d7f",
+    "WM_prev_action_COMPLETE.json": "4c0167db8c2cf5e005d17a4a1deb49bcbc50fea465c88e1fa10dcb17b5a4633b"
+  }
+}

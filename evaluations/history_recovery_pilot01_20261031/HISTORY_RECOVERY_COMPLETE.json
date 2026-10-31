@@ -1,0 +1,9 @@
+{
+  "schema": "jevbot-history-recovery-complete-v1",
+  "completed_at": 1793427517.927525,
+  "source_commit": "c4422af",
+  "gate_pass": false,
+  "bptt_started": false,
+  "final_report_sha256": "48caac5640b347c1350b6d297b368f34c8445aafdacf955eba5220b81eebdf5a",
+  "final_summary_sha256": "5a9e64de04bbecf9db2e1334199762e1f88cecbd9e81673bb09e371df91e5f6d"
+}
