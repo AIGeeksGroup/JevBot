@@ -58,6 +58,9 @@ def main():
                              "data_identity": report.get("data_identity"),
                              "history_mode": report.get("history_mode"),
                              "gate_horizon": summary["gate/horizon"]})
+    # Write one history row as well as the terminal summary.  Summary-only
+    # runs are stored correctly but appear to have no new data in W&B charts.
+    run.log(summary)
     run.summary.update(summary)
     artifact = wandb.Artifact(args.run_id + "-evaluation", type="evaluation")
     artifact.add_file(args.report, name="world_model_eval.json")
