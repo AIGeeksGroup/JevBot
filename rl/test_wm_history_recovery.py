@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 import numpy as np
 import torch
@@ -255,6 +256,35 @@ class Tests(unittest.TestCase):
         self.assertEqual(report["results"][2]["n_cases"], 2)
         self.assertNotEqual(report["p1"]["status"], "pass")  # synthetic cannot establish real feasibility
         self.assertGreater(report["results"][2]["endpoint_diagnostics"]["recovery"]["windows"], 0)
+
+    def test_evaluation_loads_checkpoint_weights_only(self):
+        scheme = self.root / "scheme.json"
+        scheme.write_text(json.dumps({"n_bins": 3, "horizon": 1, "reps": self.reps.tolist()}))
+        ckpt = self.root / "wm.pt"
+        args = argparse.Namespace(data=str(self.path), scheme=str(scheme), out=str(ckpt), epochs=1,
+                                  batch_size=16, lr=.001, hidden=8, layers=1, n_models=2,
+                                  val_frac=.5, split_by="episode", holdout_tasks=0, seed=0,
+                                  device="cpu", history_mode="none", sampling_mode="episode",
+                                  rollout_horizon=1, rollout_coef=0., position_weight=1.)
+        with contextlib.redirect_stdout(io.StringIO()):
+            wm.train(args)
+        original_load = torch.load
+        calls = []
+
+        def checked_load(*load_args, **load_kwargs):
+            calls.append(load_kwargs.get("weights_only"))
+            if load_kwargs.get("weights_only") is not True:
+                raise AssertionError("checkpoint load must use weights_only=True")
+            return original_load(*load_args, **load_kwargs)
+
+        eval_args = argparse.Namespace(data=str(self.path), scheme=str(scheme), ckpt=str(ckpt),
+                                       horizons=[1], n_rollouts=8, all_windows=True,
+                                       all_transitions=False, report=str(self.root / "eval.json"),
+                                       seed=0, device="cpu", gate_horizon=1)
+        with mock.patch.object(wm.torch, "load", side_effect=checked_load), \
+                contextlib.redirect_stdout(io.StringIO()):
+            wm.evaluate(eval_args)
+        self.assertEqual(calls, [True, True])
 
 
 if __name__ == "__main__":

@@ -741,7 +741,7 @@ def train(args):
 
 
 def load_model(path, device):
-    ck = torch.load(path, map_location=device)
+    ck = torch.load(path, map_location=device, weights_only=True)
     c = ck["config"]
     if c.get("action_context_contract", CONTEXT_CONTRACT) != CONTEXT_CONTRACT:
         raise SystemExit("checkpoint 上一物理动作编码契约不受支持")
@@ -1111,7 +1111,7 @@ def evaluate(args):
     from action_context import previous_action_features
     previous = previous_action_features(A_idx, eids, reps, horizon)
     cases = row_case_uids(arrays) if "episode_uids" in arrays else np.asarray(eids).astype(str)
-    ck = torch.load(args.ckpt, map_location=dev)
+    ck = torch.load(args.ckpt, map_location=dev, weights_only=True)
     identity = data_fingerprint(args.data)
     external = bool(getattr(args, "external_holdout", False))
     saved_identity = ck.get("data_identity")
