@@ -1,4 +1,28 @@
 {
+  "checkpoint_selection": {
+    "none": {
+      "checkpoint_best_selection_loss": 0.01282988401176776,
+      "checkpoint_matches_log_within_print_precision": true,
+      "checkpoint_records_selected_epoch": false,
+      "log": "/shared/yue/jevbot-history-recovery-20261030/evidence/offline-audit-v2/logs/wm_none_training.log",
+      "logged_epochs": 300,
+      "minimum_selection_epoch": 113,
+      "minimum_selection_loss_log": 0.01282988,
+      "planned_epochs": 300,
+      "sha256": "21a842892a099d5f2374d21dcb55360ad6dbca176d79f1919375ebe1295becad"
+    },
+    "prev_action": {
+      "checkpoint_best_selection_loss": 0.01205551853605043,
+      "checkpoint_matches_log_within_print_precision": true,
+      "checkpoint_records_selected_epoch": false,
+      "log": "/shared/yue/jevbot-history-recovery-20261030/evidence/offline-audit-v2/logs/wm_prev_action_training.log",
+      "logged_epochs": 300,
+      "minimum_selection_epoch": 28,
+      "minimum_selection_loss_log": 0.01205552,
+      "planned_epochs": 300,
+      "sha256": "39d8208115264b77a2b363e8a32ce71e55884954917116946e0e4b05de227b42"
+    }
+  },
   "checkpoints": {
     "none": {
       "best_one_step_val": 0.0011864044335707575,

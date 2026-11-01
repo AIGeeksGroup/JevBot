@@ -59,6 +59,12 @@ This is an offline privileged-state diagnostic. It is not a visual VLA or LIBERO
 - `none`: maximum absolute delta **1.13e-05 mm**; within 1e-4 mm: **True**.
 - `prev_action`: maximum absolute delta **1.1e-05 mm**; within 1e-4 mm: **True**.
 
+## Checkpoint selection
+
+- `none`: minimum logged selection loss **0.01282988** at epoch **113**; checkpoint `best_val` **0.01282988**; match: **True**.
+- `prev_action`: minimum logged selection loss **0.01205552** at epoch **28**; checkpoint `best_val` **0.01205552**; match: **True**.
+- The checkpoint metadata does not store the selected epoch; the epoch mapping above is established from the complete 300-epoch logs.
+
 ## Main findings
 
 - H1 error is already substantial on held-out failure/recovery trajectories, so H8 drift is not only autoregressive accumulation.
