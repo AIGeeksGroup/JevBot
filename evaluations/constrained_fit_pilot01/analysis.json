@@ -1,0 +1,30 @@
+{
+  "schema": "jevbot-constrained-fit-analysis-v1",
+  "diagnostic_only": true,
+  "bptt_started": false,
+  "production_gate_evaluated": false,
+  "fit_episode_uid": "0d60b84c3654a6fe5ac28d0db1a8e3cefb5dc48b641b81bcedee413b10961c89",
+  "fit_rows": 128,
+  "code_checks": 122,
+  "source_commit": "a5662489d126257e7fb3484187098b8ed409fc99",
+  "conclusion": "All contexts fit EEF motion on the selected rollout, but independent validation remains worse than persistence for both EEF and object position. State-delta is the best learned validation variant, which is evidence of context sensitivity but does not establish state sufficiency.",
+  "validation_h8_percent_vs_persistence": {
+    "none": {
+      "eef_mm": 56.15795664165888,
+      "obj_mm": 52.84346333875127
+    },
+    "prev_action": {
+      "eef_mm": 41.65529038944149,
+      "obj_mm": 37.977576373961575
+    },
+    "state_delta": {
+      "eef_mm": 22.67644581259718,
+      "obj_mm": 31.980570530589958
+    }
+  },
+  "wandb_urls": {
+    "none": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/wm-constrained-fit-pilot01-none-s0-78389e71",
+    "prev_action": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/wm-constrained-fit-pilot01-prev_action-s0-892a7da6",
+    "state_delta": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/wm-constrained-fit-pilot01-state_delta-s0-ee3f0252"
+  }
+}
