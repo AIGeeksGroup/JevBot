@@ -205,11 +205,18 @@ class WandbCredentialTests(unittest.TestCase):
             "fit/objective": .001, "fit/best_objective": .0008,
             "diagnostic/status": "complete", "diagnostic/fit_h8_eef_mm": 20.,
             "diagnostic/validation_h8_eef_mm": 200.,
-            "diagnostic/validation_h8_obj_mm": 80.})})
+            "diagnostic/validation_h8_obj_mm": 80.,
+            "diagnostic/fit_h8_moving_obj_mm": 15.,
+            "diagnostic/fit_h8_moving_obj_persistence_mm": 60.,
+            "diagnostic/fit_h8_stationary_obj_mm": 5.,
+            "diagnostic/fit_h8_stationary_obj_persistence_mm": .5})})
         line = monitor.line_metrics("fake-constrained-fit", state)
         self.assertIn("fit objective 0.001", line)
         self.assertIn("diagnostic validation H8 EEF mm 200.00", line)
         self.assertIn("fit diagnostic status complete", line)
+        self.assertIn("fit moving H8 object mm 15.00", line)
+        self.assertIn("fit moving H8 persistence object mm 60.00", line)
+        self.assertIn("fit stationary H8 persistence object mm 0.50", line)
         self.assertIsNone(state["world_model_pass"])
         self.assertNotIn("gate PASS", line)
         changes = "\n".join(monitor.metric_changes("fake", {}, state))

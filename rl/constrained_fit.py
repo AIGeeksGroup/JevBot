@@ -74,6 +74,17 @@ class Progress:
                 for axis in ("eef", "obj"):
                     if ce.get(axis + "_mm") is not None:
                         values[f"diagnostic/{split}_{horizon.lower()}_{axis}_mm"] = ce[axis + "_mm"]
+                if split == "fit":
+                    for group in ("moving", "stationary"):
+                        learned = result["learned"].get(group, {}).get("case_equal", {})
+                        baseline = result.get("persistence", {}).get(group, {}).get("case_equal", {})
+                        for axis in ("eef", "obj"):
+                            actual, base = learned.get(axis + "_mm"), baseline.get(axis + "_mm")
+                            if actual is not None and base is not None:
+                                prefix = f"diagnostic/fit_{horizon.lower()}_{group}_{axis}"
+                                values[prefix + "_mm"] = actual
+                                values[prefix + "_persistence_mm"] = base
+                                values[prefix + "_minus_persistence_mm"] = actual - base
         try:
             self.log(values, step=report["steps"] + 1)
             if self.run is not None:

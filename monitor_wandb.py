@@ -159,6 +159,10 @@ def summarize(node: dict) -> dict:
         "fit_h8_object_mm": first("diagnostic/fit_h8_obj_mm"),
         "fit_validation_h8_eef_mm": first("diagnostic/validation_h8_eef_mm"),
         "fit_validation_h8_object_mm": first("diagnostic/validation_h8_obj_mm"),
+        "fit_moving_h8_object_mm": first("diagnostic/fit_h8_moving_obj_mm"),
+        "fit_moving_h8_object_baseline_mm": first("diagnostic/fit_h8_moving_obj_persistence_mm"),
+        "fit_stationary_h8_object_mm": first("diagnostic/fit_h8_stationary_obj_mm"),
+        "fit_stationary_h8_object_baseline_mm": first("diagnostic/fit_h8_stationary_obj_persistence_mm"),
     }
 
 
@@ -219,6 +223,10 @@ CHANGE_METRICS = (
     ("fit_h8_object_mm", "fit H8 object mm", "{:.2f}"),
     ("fit_validation_h8_eef_mm", "diagnostic validation H8 EEF mm", "{:.2f}"),
     ("fit_validation_h8_object_mm", "diagnostic validation H8 object mm", "{:.2f}"),
+    ("fit_moving_h8_object_mm", "fit moving H8 object mm", "{:.2f}"),
+    ("fit_moving_h8_object_baseline_mm", "fit moving H8 persistence object mm", "{:.2f}"),
+    ("fit_stationary_h8_object_mm", "fit stationary H8 object mm", "{:.2f}"),
+    ("fit_stationary_h8_object_baseline_mm", "fit stationary H8 persistence object mm", "{:.2f}"),
 )
 
 

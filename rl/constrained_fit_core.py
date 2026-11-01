@@ -363,19 +363,31 @@ def evaluate_model(model, data, rows, horizons=(1, 8), device="cpu", batch_size=
                 return np.concatenate(parts).astype(dtype) if parts else np.empty(shape, dtype)
 
             mask = array(score_masks, (0, 13))
+            raw_moving = array(moving, (0,), bool)
+            known_motion = (mask[:, 7:10] > .5).all(axis=1)
             touched = array(contact, (0,), bool)
             known = array(observed, (0,), bool)
             args = dict(starts=starts, episode_ids=data.eids, contact=touched & known,
-                        moving=array(moving, (0,), bool),
+                        moving=raw_moving & known_motion,
                         episode_success=data.episode_success[data.eids],
                         no_contact=(~touched) & known, contact_unknown=~known,
                         case_ids=data.row_cases, recovery=array(recovery, (0,), bool),
                         perturb=array(perturb, (0,), bool))
+            learned = wm.endpoint_diagnostics(array(errors, (0, 13)), mask, **args)
+            baseline = wm.endpoint_diagnostics(array(persistence_errors, (0, 13)), mask, **args)
+            # Stationary means no observed >1 mm object displacement anywhere
+            # in this same window. Empty strata retain missing metrics, not 0.
+            stationary_args = {**args, "moving": (~raw_moving) & known_motion}
+            learned["stationary"] = wm.endpoint_diagnostics(array(errors, (0, 13)), mask,
+                                                           **stationary_args)["moving"]
+            baseline["stationary"] = wm.endpoint_diagnostics(array(persistence_errors, (0, 13)), mask,
+                                                            **stationary_args)["moving"]
             result[f"H{horizon}"] = {
                 "n_windows": len(starts), "n_episodes": len(np.unique(data.eids[starts])),
                 "n_cases": len(np.unique(data.row_cases[starts])),
-                "learned": wm.endpoint_diagnostics(array(errors, (0, 13)), mask, **args),
-                "persistence": wm.endpoint_diagnostics(array(persistence_errors, (0, 13)), mask, **args)}
+                "motion_readable_windows": int(known_motion.sum()),
+                "motion_unknown_windows": int((~known_motion).sum()),
+                "learned": learned, "persistence": baseline}
     finally:
         model.train(was_training)
     return result

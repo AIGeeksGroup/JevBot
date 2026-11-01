@@ -1,0 +1,1128 @@
+{
+  "schema": "jevbot-motion-fit-cpu-validation-v1",
+  "diagnostic_only": true,
+  "gate_status": "not_evaluated",
+  "bptt_started": false,
+  "independent_fits": true,
+  "shared_model": false,
+  "scope": "Three independent TRAIN failed recovery prefixes with object motion; one none/seed0 model per case, 1000 updates each; training diagnostics only, not a shared world model or SR result",
+  "regression": {
+    "passed": true,
+    "total_checks": 137,
+    "suites": 14,
+    "sources_sha256": {
+      "rl/action_context.py": "db02ccd5e4b779a8a3ea694b620f85d0f6d55dfddb28d86cb771bc958f841dc5",
+      "rl/calibrate_bptt_goal.py": "a805021e676846cdb7565ff48e0b95e2666dd8abd1618ab769ec99502104d334",
+      "rl/case_identity.py": "96c953524ced8bcdb4550d1fbd830a930522fb3ce9c1a7635d30507a0d8c745c",
+      "rl/collect_transitions.py": "a4f3945b3c90880db1bb528ba52257600ed833b9e9234907bc5edab1c0f1796a",
+      "rl/constrained_fit.py": "1e4f71c376a41783fe1c8bde01ea9c11e87067914835537cd8fc0f1d6442041a",
+      "rl/constrained_fit_core.py": "af291d45c327786097d1ee95710b19ff6c1184a53c926f5f5ce365011ba4986f",
+      "rl/env_libero.py": "4c6da7fb1f8b1bc14018db9841482c09e0377fd4de4ebca457b0474c6daf525f",
+      "rl/make_recovery_plan.py": "0c826cba50a22230f7303f848b9deb058240effb1e4d15a97735b9c1d6e393e5",
+      "rl/mbrl_jev.py": "8458a3344cce5ae996dd25944c1f95c9578e075ef2764d8315233401fb3a0183",
+      "rl/merge_shards.py": "b4679e5c8d25bebbd3ed4f5530b83c7c4f3927ba9f118072ef8ca0c99112b16f",
+      "rl/motion_fit.py": "3065f2625e675b2f81c57151172d7566d797f3f06e23d3b327ea953e0113a434",
+      "rl/policy_loading.py": "1b84c9aa0844eb3bdfaa11904810071d759fcbd9715001f3104456541f76f565",
+      "rl/recovery_collection.py": "e8c9bfa4f51f8f8d96819110d0cbd84526ba42ce0b3053606ff04b5ce630fdf2",
+      "rl/run_bptt_checks.py": "57ba5b116cc8e0493c1e1e7651e9c96d09e95e73637d665459796a78ab24f3c0",
+      "rl/test_bptt_history_context.py": "8febb3ff42dbf708ef8c8d46b2cd393801d64ca6a63ca460f6290f359ee360ce",
+      "rl/test_bptt_policy.py": "dacbff4fa8b2f369e0a37d138c93cc74216ddbba8426cccf6fad82055db67e2c",
+      "rl/test_collection_contract.py": "65b363948b2b3905bcb95cebd6612f93a82f4c5652e65c1b640bb64d7410ed40",
+      "rl/test_constrained_fit_cli.py": "9e455ef4d1b7a123210624fda17c88fe5cadf37408754a4b4b093a0d09928912",
+      "rl/test_constrained_fit_core.py": "222ac61ff335d26e2bdf2c227b212126e2510efb278268f01869690b95a7f267",
+      "rl/test_goal_calibration.py": "68fdc5efa45dd9c7f056ecb014d5b128e6444dd68c0843f8216e0234efe20844",
+      "rl/test_mbrl_smoke.py": "e49d37e9fdc55b64c2c92c4c0da4f79970a375dfd56ac2ef95bad487562b9edf",
+      "rl/test_motion_fit.py": "2a1db5adb1ab9e850a81d3e5b4872cf5ebad138ca9818581b6b7b77d23559f4c",
+      "rl/test_motion_fit_eval.py": "965b184baca476846dd816745cd22cd92cfdb19d3731944e9d79ace67ed0ca9a",
+      "rl/test_recovery_collection.py": "79dacf59dcbad482c7670c1a9bde47d44458caaa96b3c6d293d7896ed6025c4c",
+      "rl/test_wm_history_recovery.py": "ae01a4431ab2757309da253927a677a07d5a84a1146b865e3bde81dee7bdbec9",
+      "rl/test_wm_report_upload.py": "ddd9efd4aee18411e31757ef6f5fd048bcf3cacfa8067abd0300bbb60ab508cb",
+      "rl/test_world_model_pipeline.py": "f5811b97bb5162260eaa1e9e29e92fe3bad900a68ba5c6913ffbbbd6d7b15c92",
+      "rl/upload_wm_report.py": "96641f3028f8f8925f5e10d4d764b419bce8d7876924f991bc28ff3217c895d0",
+      "rl/world_model.py": "ba9a697f5ec43508a370242c5a35e5e33d2b58f0d40ae4ee68043436b7fed166",
+      "rl/world_state_contract.py": "ffc57687df20b5f936f76ad3f91e17fc6eead0a7ae89b57bac651910d64530f1",
+      "wandb_credentials.py": "80155b1d1afb548c2c6163436d195c73cffd4501db80afe168352c01c07303da",
+      "monitor_wandb.py": "27afc356eea55fc95825599ec5bc17a4ffb9b874faa09bfe99b5965ad0677774",
+      "test_wandb_credentials.py": "ca14f86d5a8ec099a4f16c23755026e359a1600168be975e958b1ff90019968d",
+      "jev_train.py": "5bdde3cf6034849c97029acec8b18575904895baffb9ef5f602d66923f022ed9",
+      "evaluations/bptt_h8_diagnostic_mc2_20261030/upload_wandb.py": "f10728c0c525e6313136853cab4757dd573968e49ba208701e2d52deb0b3d0f9"
+    }
+  },
+  "device": "cpu",
+  "threads": 2,
+  "config": {
+    "steps": 1000,
+    "batch_size": 128,
+    "hidden": 128,
+    "layers": 2,
+    "lr": 0.001,
+    "rollout_coef": 1.0,
+    "position_weight": 10.0,
+    "eval_every": 100,
+    "device": "cpu",
+    "threads": 2
+  },
+  "cohort_identity": "21dec76b2cf1ffe847ba8c7caa9aadccaf4cb547179ee6353ba85e2cb6672dd4",
+  "data_identity": "e73f16b89969df99b0f67fd83f7bed27904d4bf3aecbd69f2aca5a942a6e2ef2",
+  "selector": {
+    "case_count": 3,
+    "max_steps": 128,
+    "movement_mm": 1.0,
+    "min_moving_steps": 8,
+    "min_excursion_mm": 20.0
+  },
+  "source_sha256": {
+    "motion_fit.py": "3065f2625e675b2f81c57151172d7566d797f3f06e23d3b327ea953e0113a434",
+    "constrained_fit.py": "1e4f71c376a41783fe1c8bde01ea9c11e87067914835537cd8fc0f1d6442041a",
+    "constrained_fit_core.py": "af291d45c327786097d1ee95710b19ff6c1184a53c926f5f5ce365011ba4986f",
+    "world_model.py": "ba9a697f5ec43508a370242c5a35e5e33d2b58f0d40ae4ee68043436b7fed166",
+    "case_identity.py": "96c953524ced8bcdb4550d1fbd830a930522fb3ce9c1a7635d30507a0d8c745c",
+    "action_context.py": "db02ccd5e4b779a8a3ea694b620f85d0f6d55dfddb28d86cb771bc958f841dc5"
+  },
+  "results": [
+    {
+      "case_index": 1,
+      "episode_uid": "f038e60f0d451809f27c0d41a747125e759e6716dade7c162729c3fbb823c7b7",
+      "case_uid": "107d4dfdb73ec9340de90faeddfa9b1338cbd278bfecfc5862898dcb98f63940",
+      "object_moving_steps": 20,
+      "object_path_length_mm": 569.1393874667657,
+      "object_max_excursion_mm": 185.05334383566876,
+      "phase_counts": {
+        "0": 3,
+        "1": 2,
+        "2": 123
+      },
+      "steps": 1000,
+      "best_step": 1000,
+      "seconds": 8.952,
+      "checkpoint_sha256": "587b2884ba0f71864f5c86e0db188dfb8966f9607514f5829fa5702e1e961ed7",
+      "history_rows": 13,
+      "fit": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 42.7957280945582,
+              "obj_cases": 1,
+              "obj_mm": 15.681060005200965
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 84.63809683600495,
+              "obj_cases": 1,
+              "obj_mm": 16.484250839707745
+            },
+            "windows": 128
+          },
+          "moving": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 24.778524587458826,
+              "obj_cases": 1,
+              "obj_mm": 34.67738582913351
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 48.63317128157239,
+              "obj_cases": 1,
+              "obj_mm": 41.701966224696434
+            },
+            "windows": 20
+          },
+          "stationary": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 45.35346880315687,
+              "obj_cases": 1,
+              "obj_mm": 8.29112674436838
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 89.73407445792604,
+              "obj_cases": 1,
+              "obj_mm": 0.06291936531710426
+            },
+            "windows": 108
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 62.65219106308961,
+              "obj_cases": 1,
+              "obj_mm": 31.53160607196083
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 341.5007178208,
+              "obj_cases": 1,
+              "obj_mm": 56.5785278642887
+            },
+            "windows": 121
+          },
+          "moving": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 49.30848443311394,
+              "obj_cases": 1,
+              "obj_mm": 53.89317603861323
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 210.703437916,
+              "obj_cases": 1,
+              "obj_mm": 119.77390918939544
+            },
+            "windows": 27
+          },
+          "stationary": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 65.9880004601308,
+              "obj_cases": 1,
+              "obj_mm": 21.10825555031439
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 370.6328863634693,
+              "obj_cases": 1,
+              "obj_mm": 0.0649010985514045
+            },
+            "windows": 94
+          },
+          "motion_unknown_windows": 0
+        }
+      },
+      "other_train_cases": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 53.09015323893734,
+              "obj_cases": 15,
+              "obj_mm": 31.83805853806636
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 50.73486697356587,
+              "obj_cases": 15,
+              "obj_mm": 34.80573740809685
+            },
+            "windows": 2695
+          },
+          "moving": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 33.909405359413654,
+              "obj_cases": 15,
+              "obj_mm": 46.14009765420937
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 59.23414869405871,
+              "obj_cases": 15,
+              "obj_mm": 58.59588421719644
+            },
+            "windows": 389
+          },
+          "stationary": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 54.49280328030538,
+              "obj_cases": 15,
+              "obj_mm": 18.326318019120464
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 49.41674798863684,
+              "obj_cases": 15,
+              "obj_mm": 0.10609412854945714
+            },
+            "windows": 2306
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 299.3887068365419,
+              "obj_cases": 15,
+              "obj_mm": 144.36052776087635
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 206.27868998184564,
+              "obj_cases": 15,
+              "obj_mm": 154.51598924808766
+            },
+            "windows": 2380
+          },
+          "moving": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 131.5441996447745,
+              "obj_cases": 15,
+              "obj_mm": 126.87192613243992
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 236.77404273214955,
+              "obj_cases": 15,
+              "obj_mm": 185.16884527425344
+            },
+            "windows": 439
+          },
+          "stationary": {
+            "learned": {
+              "cases": 12,
+              "eef_cases": 12,
+              "eef_mm": 348.7077597538624,
+              "obj_cases": 12,
+              "obj_mm": 130.45884136468328
+            },
+            "persistence": {
+              "cases": 12,
+              "eef_cases": 12,
+              "eef_mm": 218.0360313593623,
+              "obj_cases": 12,
+              "obj_mm": 0.5854670394599233
+            },
+            "windows": 1941
+          },
+          "motion_unknown_windows": 0
+        }
+      },
+      "validation": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 105.45353759117579,
+              "obj_cases": 4,
+              "obj_mm": 29.638716936473934
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 65.21077836714485,
+              "obj_cases": 4,
+              "obj_mm": 23.66845977628407
+            },
+            "windows": 1607
+          },
+          "moving": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 59.01917014613528,
+              "obj_cases": 4,
+              "obj_mm": 44.58297995047052
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 55.334851301973906,
+              "obj_cases": 4,
+              "obj_mm": 49.93839009778585
+            },
+            "windows": 97
+          },
+          "stationary": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 107.81859494064871,
+              "obj_cases": 4,
+              "obj_mm": 23.368296948568485
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 65.56601481791714,
+              "obj_cases": 4,
+              "obj_mm": 0.09815763460179223
+            },
+            "windows": 1510
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 492.92780887449743,
+              "obj_cases": 4,
+              "obj_mm": 118.07677839851812
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 290.1595180547182,
+              "obj_cases": 4,
+              "obj_mm": 103.9461737737896
+            },
+            "windows": 1523
+          },
+          "moving": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 330.142939833506,
+              "obj_cases": 4,
+              "obj_mm": 135.80606658158564
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 240.89126939618956,
+              "obj_cases": 4,
+              "obj_mm": 146.72837053266971
+            },
+            "windows": 157
+          },
+          "stationary": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 508.8361396488113,
+              "obj_cases": 4,
+              "obj_mm": 98.79758617402851
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 304.9095931361976,
+              "obj_cases": 4,
+              "obj_mm": 0.4428865593856242
+            },
+            "windows": 1366
+          },
+          "motion_unknown_windows": 0
+        }
+      }
+    },
+    {
+      "case_index": 2,
+      "episode_uid": "9f0e83c033b07277e45f9c41335cd1198cfdc5c2496b5e7535a37ad295cb9315",
+      "case_uid": "7003585e707888a7b1bc15dcf42735afc67511dbeafee7a4f653a4c833c42c1d",
+      "object_moving_steps": 15,
+      "object_path_length_mm": 905.710829209205,
+      "object_max_excursion_mm": 317.3528961869278,
+      "phase_counts": {
+        "0": 3,
+        "1": 2,
+        "2": 123
+      },
+      "steps": 1000,
+      "best_step": 1000,
+      "seconds": 8.664,
+      "checkpoint_sha256": "b48553a6f158d0407e3fedb93e6dbc9f81221c25d134e2ffc3f9498e297c0e0d",
+      "history_rows": 13,
+      "fit": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 14.643531401212345,
+              "obj_cases": 1,
+              "obj_mm": 17.488283681266342
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 44.133872595460616,
+              "obj_cases": 1,
+              "obj_mm": 27.539190967024187
+            },
+            "windows": 128
+          },
+          "moving": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 12.81146628548071,
+              "obj_cases": 1,
+              "obj_mm": 45.582619243187246
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 67.35765848973107,
+              "obj_cases": 1,
+              "obj_mm": 80.44697804796624
+            },
+            "windows": 15
+          },
+          "stationary": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 14.869765159699488,
+              "obj_cases": 1,
+              "obj_mm": 8.404013372711372
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 40.05112027164675,
+              "obj_cases": 1,
+              "obj_mm": 0.05619587925826727
+            },
+            "windows": 113
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 29.60622768028478,
+              "obj_cases": 1,
+              "obj_mm": 20.88679009158771
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 214.90124382158757,
+              "obj_cases": 1,
+              "obj_mm": 75.73646041668749
+            },
+            "windows": 121
+          },
+          "moving": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 24.274467463947616,
+              "obj_cases": 1,
+              "obj_mm": 35.00619298881652
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 273.91624754550986,
+              "obj_cases": 1,
+              "obj_mm": 177.6176875764845
+            },
+            "windows": 22
+          },
+          "stationary": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 30.665428146564444,
+              "obj_cases": 1,
+              "obj_mm": 16.15195519121095
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 199.4291211371693,
+              "obj_cases": 1,
+              "obj_mm": 0.06660071557416622
+            },
+            "windows": 99
+          },
+          "motion_unknown_windows": 0
+        }
+      },
+      "other_train_cases": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 39.519944670642026,
+              "obj_cases": 15,
+              "obj_mm": 31.79186343268217
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 52.90884479861844,
+              "obj_cases": 15,
+              "obj_mm": 34.481851597821034
+            },
+            "windows": 2979
+          },
+          "moving": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 18.676605868805066,
+              "obj_cases": 15,
+              "obj_mm": 32.542698466939406
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 58.808721981851576,
+              "obj_cases": 15,
+              "obj_mm": 57.22838798809815
+            },
+            "windows": 390
+          },
+          "stationary": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 40.81615911576671,
+              "obj_cases": 15,
+              "obj_mm": 27.386114851294405
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 51.89563310937266,
+              "obj_cases": 15,
+              "obj_mm": 0.10594621757378905
+            },
+            "windows": 2589
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 216.248347110734,
+              "obj_cases": 15,
+              "obj_mm": 145.9638571715004
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 217.2736367805908,
+              "obj_cases": 15,
+              "obj_mm": 153.84666833964454
+            },
+            "windows": 2664
+          },
+          "moving": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 83.94858089648376,
+              "obj_cases": 15,
+              "obj_mm": 96.7898785476455
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 235.21976185055246,
+              "obj_cases": 15,
+              "obj_mm": 181.38058811778248
+            },
+            "windows": 454
+          },
+          "stationary": {
+            "learned": {
+              "cases": 12,
+              "eef_cases": 12,
+              "eef_mm": 249.97071232159385,
+              "obj_cases": 12,
+              "obj_mm": 157.1569730029161
+            },
+            "persistence": {
+              "cases": 12,
+              "eef_cases": 12,
+              "eef_mm": 232.7906901368744,
+              "obj_cases": 12,
+              "obj_mm": 0.5853734791649365
+            },
+            "windows": 2210
+          },
+          "motion_unknown_windows": 0
+        }
+      },
+      "validation": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 83.57757537969012,
+              "obj_cases": 4,
+              "obj_mm": 49.985964035048916
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 65.21077836714485,
+              "obj_cases": 4,
+              "obj_mm": 23.66845977628407
+            },
+            "windows": 1607
+          },
+          "moving": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 24.093398904943754,
+              "obj_cases": 4,
+              "obj_mm": 35.760398295356225
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 55.334851301973906,
+              "obj_cases": 4,
+              "obj_mm": 49.93839009778585
+            },
+            "windows": 97
+          },
+          "stationary": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 85.76977244930582,
+              "obj_cases": 4,
+              "obj_mm": 49.68944334788513
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 65.56601481791714,
+              "obj_cases": 4,
+              "obj_mm": 0.09815763460179223
+            },
+            "windows": 1510
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 461.9221023068812,
+              "obj_cases": 4,
+              "obj_mm": 275.896699897342
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 290.1595180547182,
+              "obj_cases": 4,
+              "obj_mm": 103.9461737737896
+            },
+            "windows": 1523
+          },
+          "moving": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 230.14757560709705,
+              "obj_cases": 4,
+              "obj_mm": 176.23776192229536
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 240.89126939618956,
+              "obj_cases": 4,
+              "obj_mm": 146.72837053266971
+            },
+            "windows": 157
+          },
+          "stationary": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 482.10759049096504,
+              "obj_cases": 4,
+              "obj_mm": 283.7042453961758
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 304.9095931361976,
+              "obj_cases": 4,
+              "obj_mm": 0.4428865593856242
+            },
+            "windows": 1366
+          },
+          "motion_unknown_windows": 0
+        }
+      }
+    },
+    {
+      "case_index": 3,
+      "episode_uid": "95d21c96e98531f0608bd900118c6d8c52ce220a298918c52717d4bd733abbea",
+      "case_uid": "f3c4cf4b4ae03a9b8ad99c5c285712c480623866b2e1258ae025cd1c6c7f6f9d",
+      "object_moving_steps": 14,
+      "object_path_length_mm": 935.2574233626851,
+      "object_max_excursion_mm": 325.63937701055704,
+      "phase_counts": {
+        "0": 3,
+        "1": 2,
+        "2": 123
+      },
+      "steps": 1000,
+      "best_step": 1000,
+      "seconds": 8.342,
+      "checkpoint_sha256": "d8f000188a064bf61195b3b18285162ab484fbfaeb2e8828bdecc576dd5a971f",
+      "history_rows": 13,
+      "fit": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 15.508778196291757,
+              "obj_cases": 1,
+              "obj_mm": 18.777396624007423
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 40.21580211975645,
+              "obj_cases": 1,
+              "obj_mm": 29.12138965073793
+            },
+            "windows": 128
+          },
+          "moving": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 14.568845397720017,
+              "obj_cases": 1,
+              "obj_mm": 48.718161249438296
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 66.32698804848464,
+              "obj_cases": 1,
+              "obj_mm": 88.05452772193837
+            },
+            "windows": 14
+          },
+          "stationary": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 15.620309586254585,
+              "obj_cases": 1,
+              "obj_mm": 10.218305972259204
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 35.71647660555876,
+              "obj_cases": 1,
+              "obj_mm": 0.07751466544891117
+            },
+            "windows": 114
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 32.21778458187036,
+              "obj_cases": 1,
+              "obj_mm": 22.443906428894852
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 168.11666474618724,
+              "obj_cases": 1,
+              "obj_mm": 78.42932600518894
+            },
+            "windows": 121
+          },
+          "moving": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 32.93581652546604,
+              "obj_cases": 1,
+              "obj_mm": 38.67953862396584
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 260.777934118882,
+              "obj_cases": 1,
+              "obj_mm": 188.26044204152552
+            },
+            "windows": 21
+          },
+          "stationary": {
+            "learned": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 32.06495511190337,
+              "obj_cases": 1,
+              "obj_mm": 17.18515649013629
+            },
+            "persistence": {
+              "cases": 1,
+              "eef_cases": 1,
+              "eef_mm": 141.1290551028264,
+              "obj_cases": 1,
+              "obj_mm": 0.2895807647370396
+            },
+            "windows": 100
+          },
+          "motion_unknown_windows": 0
+        }
+      },
+      "other_train_cases": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 47.09934798062782,
+              "obj_cases": 15,
+              "obj_mm": 30.125766563582705
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 52.56178094916263,
+              "obj_cases": 15,
+              "obj_mm": 34.63826510687553
+            },
+            "windows": 2695
+          },
+          "moving": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 24.836673128300173,
+              "obj_cases": 15,
+              "obj_mm": 32.30716901299029
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 58.815146068814045,
+              "obj_cases": 15,
+              "obj_mm": 57.26034277539752
+            },
+            "windows": 383
+          },
+          "stationary": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 48.11458800932262,
+              "obj_cases": 15,
+              "obj_mm": 25.824201577984304
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 51.44482936116008,
+              "obj_cases": 15,
+              "obj_mm": 0.10534046970553479
+            },
+            "windows": 2312
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 258.07770737440626,
+              "obj_cases": 15,
+              "obj_mm": 113.85941935841953
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 216.87437775755407,
+              "obj_cases": 15,
+              "obj_mm": 154.087190988518
+            },
+            "windows": 2380
+          },
+          "moving": {
+            "learned": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 122.17233044313821,
+              "obj_cases": 15,
+              "obj_mm": 97.88290504788534
+            },
+            "persistence": {
+              "cases": 15,
+              "eef_cases": 15,
+              "eef_mm": 237.104227091831,
+              "obj_cases": 15,
+              "obj_mm": 182.53386896962158
+            },
+            "windows": 425
+          },
+          "stationary": {
+            "learned": {
+              "cases": 12,
+              "eef_cases": 12,
+              "eef_mm": 295.21940554836476,
+              "obj_cases": 12,
+              "obj_mm": 115.21749298412357
+            },
+            "persistence": {
+              "cases": 12,
+              "eef_cases": 12,
+              "eef_mm": 231.84203990516698,
+              "obj_cases": 12,
+              "obj_mm": 0.583097973274292
+            },
+            "windows": 1955
+          },
+          "motion_unknown_windows": 0
+        }
+      },
+      "validation": {
+        "H1": {
+          "all": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 108.64710270833896,
+              "obj_cases": 4,
+              "obj_mm": 58.18636887416289
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 65.21077836714485,
+              "obj_cases": 4,
+              "obj_mm": 23.66845977628407
+            },
+            "windows": 1607
+          },
+          "moving": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 28.62471497307873,
+              "obj_cases": 4,
+              "obj_mm": 42.261880063408526
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 55.334851301973906,
+              "obj_cases": 4,
+              "obj_mm": 49.93839009778585
+            },
+            "windows": 97
+          },
+          "stationary": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 111.75284892047442,
+              "obj_cases": 4,
+              "obj_mm": 58.527808252887894
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 65.56601481791714,
+              "obj_cases": 4,
+              "obj_mm": 0.09815763460179223
+            },
+            "windows": 1510
+          },
+          "motion_unknown_windows": 0
+        },
+        "H8": {
+          "all": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 521.7632162176068,
+              "obj_cases": 4,
+              "obj_mm": 274.7703456308827
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 290.1595180547182,
+              "obj_cases": 4,
+              "obj_mm": 103.9461737737896
+            },
+            "windows": 1523
+          },
+          "moving": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 127.2876823179153,
+              "obj_cases": 4,
+              "obj_mm": 145.73531492154945
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 240.89126939618956,
+              "obj_cases": 4,
+              "obj_mm": 146.72837053266971
+            },
+            "windows": 157
+          },
+          "stationary": {
+            "learned": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 549.8874253500164,
+              "obj_cases": 4,
+              "obj_mm": 284.8669128418395
+            },
+            "persistence": {
+              "cases": 4,
+              "eef_cases": 4,
+              "eef_mm": 304.9095931361976,
+              "obj_cases": 4,
+              "obj_mm": 0.4428865593856242
+            },
+            "windows": 1366
+          },
+          "motion_unknown_windows": 0
+        }
+      }
+    }
+  ]
+}

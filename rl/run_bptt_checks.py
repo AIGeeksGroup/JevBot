@@ -21,7 +21,8 @@ def main():
               "rl/test_world_model_pipeline.py", "rl/test_goal_calibration.py",
               "rl/test_wm_history_recovery.py", "rl/test_bptt_history_context.py",
               "rl/test_recovery_collection.py", "rl/test_wm_report_upload.py", "test_wandb_credentials.py",
-              "rl/test_constrained_fit_core.py", "rl/test_constrained_fit_cli.py"]
+              "rl/test_constrained_fit_core.py", "rl/test_constrained_fit_cli.py",
+              "rl/test_motion_fit.py", "rl/test_motion_fit_eval.py"]
     results = []
     env = dict(os.environ, PYTHONIOENCODING="utf-8", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     for suite in suites:
@@ -43,7 +44,7 @@ def main():
         "world_model.py", "mbrl_jev.py", "env_libero.py", "merge_shards.py", "collect_transitions.py",
         "world_state_contract.py", "policy_loading.py", "run_bptt_checks.py", "calibrate_bptt_goal.py",
         "action_context.py", "case_identity.py", "recovery_collection.py", "make_recovery_plan.py", "upload_wm_report.py",
-        "constrained_fit.py", "constrained_fit_core.py"})
+        "constrained_fit.py", "constrained_fit_core.py", "motion_fit.py"})
     files += [root/name for name in ("wandb_credentials.py", "monitor_wandb.py", "test_wandb_credentials.py")]
     files += [root/'jev_train.py', root/'evaluations/bptt_h8_diagnostic_mc2_20261030/upload_wandb.py']
     report = {"passed": all(r["exit_code"] == 0 for r in results),
