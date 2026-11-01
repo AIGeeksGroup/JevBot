@@ -199,6 +199,22 @@ class WandbCredentialTests(unittest.TestCase):
                          "world-model gate FAIL", "BPTT not started"]:
             self.assertIn(expected, rendered)
 
+    def test_monitor_tracks_constrained_fit_without_claiming_a_production_gate(self):
+        import monitor_wandb as monitor
+        state = monitor.summarize({"state": "finished", "summaryMetrics": json.dumps({
+            "fit/objective": .001, "fit/best_objective": .0008,
+            "diagnostic/status": "complete", "diagnostic/fit_h8_eef_mm": 20.,
+            "diagnostic/validation_h8_eef_mm": 200.,
+            "diagnostic/validation_h8_obj_mm": 80.})})
+        line = monitor.line_metrics("fake-constrained-fit", state)
+        self.assertIn("fit objective 0.001", line)
+        self.assertIn("diagnostic validation H8 EEF mm 200.00", line)
+        self.assertIn("fit diagnostic status complete", line)
+        self.assertIsNone(state["world_model_pass"])
+        self.assertNotIn("gate PASS", line)
+        changes = "\n".join(monitor.metric_changes("fake", {}, state))
+        self.assertIn("fit objective", changes)
+
     def test_monitor_tracks_missing_values_rates_gate_and_bptt_changes(self):
         import monitor_wandb as monitor
         changes = monitor.metric_changes("fake", {"bc_history_success_rate": 1., "world_model_pass": 0},

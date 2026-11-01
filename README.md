@@ -1,6 +1,8 @@
 # train/ — matilda-jev-v1 训练脚手架
 
-2026-10-30 最新代码与上机单：[历史动作世界模型与恢复采集](rl/HANDOFF_HISTORY_RECOVERY_20261030.md)。基于训练方已成功的带历史 BC head，新增因果动作上下文、physical-case 留出、受控恢复采集和统一 H8 case-equal RMS；尚未启动新的真实实验。W&B 一律由 `wandb_credentials.py` 读取新 `wandb2.txt`，监控入口为 `monitor_wandb.py`。
+2026-11-01 最新交付：[训练失败片段受限拟合诊断](rl/HANDOFF_CONSTRAINED_FIT_20261101.md)，入口 `rl/constrained_fit.py`。固定训练失败 rollout，对比13维状态、上一动作和因果状态差分；仅按拟合片段选择权重，独立报告其他训练 case 与冻结验证 case。[本地 CPU 验证](rl/CONSTRAINED_FIT_CPU_VALIDATION.json)记录122项回归及真实数据三组小预算结果。诊断权重不能用于生产 WM/BPTT，工程 gate 未评估。
+
+2026-10-30 代码与上机单：[历史动作世界模型与恢复采集](rl/HANDOFF_HISTORY_RECOVERY_20261030.md)。这轮已经完成采集与世界模型 A/B，H8 验证两组均未通过，BPTT 未启动。W&B 一律由 `wandb_credentials.py` 读取新 `wandb2.txt`，监控入口为 `monitor_wandb.py`，支持受限拟合实时历史和终局指标。
 
 2026-10-26：单任务 MBRL/BPTT 的代码、CPU 回归检查和上机命令见 [BPTT 交接单](rl/README_BPTT_ZEYU.md)。该实验训练特权状态 PolicyHead，尚未包含蒸馏回视觉 VLM，也未验证真实 LIBERO 收益。
 

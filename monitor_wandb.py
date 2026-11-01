@@ -152,6 +152,13 @@ def summarize(node: dict) -> dict:
         "world_model_pass": first("gate/world_model_pass", "gate/pass"),
         "gate_status": first("gate/status"),
         "bptt_started": first("gate/bptt_started"),
+        "fit_objective": first("fit/objective"),
+        "fit_best_objective": first("fit/best_objective"),
+        "fit_status": first("diagnostic/status"),
+        "fit_h8_eef_mm": first("diagnostic/fit_h8_eef_mm"),
+        "fit_h8_object_mm": first("diagnostic/fit_h8_obj_mm"),
+        "fit_validation_h8_eef_mm": first("diagnostic/validation_h8_eef_mm"),
+        "fit_validation_h8_object_mm": first("diagnostic/validation_h8_obj_mm"),
     }
 
 
@@ -205,6 +212,13 @@ CHANGE_METRICS = (
     ("world_model_pass", "world-model gate", "gate"),
     ("gate_status", "world-model status", "{}"),
     ("bptt_started", "BPTT", "started"),
+    ("fit_objective", "fit objective", "{:.6g}"),
+    ("fit_best_objective", "best fit objective", "{:.6g}"),
+    ("fit_status", "fit diagnostic status", "{}"),
+    ("fit_h8_eef_mm", "fit H8 EEF mm", "{:.2f}"),
+    ("fit_h8_object_mm", "fit H8 object mm", "{:.2f}"),
+    ("fit_validation_h8_eef_mm", "diagnostic validation H8 EEF mm", "{:.2f}"),
+    ("fit_validation_h8_object_mm", "diagnostic validation H8 object mm", "{:.2f}"),
 )
 
 
