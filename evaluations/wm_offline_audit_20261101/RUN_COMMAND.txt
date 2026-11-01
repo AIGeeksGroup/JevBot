@@ -1,0 +1,6 @@
+PYTHONNOUSERSITE=1 python offline_wm_audit.py \
+  --data merged.npz --scheme scheme.json \
+  --none wm_none.pt --prev-action wm_prev_action.pt \
+  --reference-none wm_none_eval.json \
+  --reference-prev-action wm_prev_action_eval.json \
+  --output offline_audit --device cpu
