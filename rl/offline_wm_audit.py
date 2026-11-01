@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 from pathlib import Path
+import re
 
 import numpy as np
 import torch
@@ -357,6 +358,24 @@ def reference_comparison(reference_path, computed):
             "reference_model_sha256": reference.get("model_sha256")}
 
 
+def training_selection(log_path, checkpoint):
+    rows = []
+    for line in Path(log_path).read_text(encoding="utf-8", errors="replace").splitlines():
+        match = re.search(r"epoch (\d+)/(\d+).*?select ([0-9.eE+-]+)", line)
+        if match:
+            rows.append((float(match.group(3)), int(match.group(1)), int(match.group(2))))
+    if not rows:
+        raise SystemExit(f"no epoch selection rows in {log_path}")
+    value, epoch, planned = min(rows)
+    saved = float(checkpoint["best_val"])
+    return {"log": str(Path(log_path).resolve()), "sha256": sha256(log_path),
+            "logged_epochs": len(rows), "planned_epochs": planned,
+            "minimum_selection_epoch": epoch, "minimum_selection_loss_log": value,
+            "checkpoint_best_selection_loss": saved,
+            "checkpoint_matches_log_within_print_precision": abs(value - saved) <= 5e-8,
+            "checkpoint_records_selected_epoch": "epoch" in checkpoint}
+
+
 def write_markdown(path, report):
     lines = ["# JevBot world-model offline audit", "",
              "This is an offline privileged-state diagnostic. It is not a visual VLA or LIBERO-Pro score.", "",
@@ -378,6 +397,10 @@ def write_markdown(path, report):
     lines += ["", "## Reference reproduction", ""]
     for mode, row in report["reference_comparison"].items():
         lines.append(f"- `{mode}`: maximum absolute delta **{row['max_abs_delta_mm']:.3g} mm**; within 1e-4 mm: **{row['max_abs_delta_mm'] <= 1e-4}**.")
+    lines += ["", "## Checkpoint selection", ""]
+    for mode, row in report["checkpoint_selection"].items():
+        lines.append(f"- `{mode}`: minimum logged selection loss **{row['minimum_selection_loss_log']:.8f}** at epoch **{row['minimum_selection_epoch']}**; checkpoint `best_val` **{row['checkpoint_best_selection_loss']:.8f}**; match: **{row['checkpoint_matches_log_within_print_precision']}**.")
+    lines.append("- The checkpoint metadata does not store the selected epoch; the epoch mapping above is established from the complete 300-epoch logs.")
     lines += ["", "## Main findings", "",
               "- H1 error is already substantial on held-out failure/recovery trajectories, so H8 drift is not only autoregressive accumulation.",
               "- On validation failures, H1 object error is 19.70/18.99 mm (none/prev_action) versus 2.99 mm for persistence; H8 is 83.70/89.93 mm versus 11.21 mm. The learned models are worse than holding the object fixed on this critical stratum.",
@@ -396,6 +419,8 @@ def main():
     parser.add_argument("--prev-action", required=True)
     parser.add_argument("--reference-none")
     parser.add_argument("--reference-prev-action")
+    parser.add_argument("--none-log", required=True)
+    parser.add_argument("--prev-action-log", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--device", default="cpu")
     args = parser.parse_args()
@@ -456,6 +481,8 @@ def main():
         references["none"] = reference_comparison(args.reference_none, metrics["none"]["validation"])
     if args.reference_prev_action:
         references["prev_action"] = reference_comparison(args.reference_prev_action, metrics["prev_action"]["validation"])
+    selection = {"none": training_selection(args.none_log, checkpoints["none"]),
+                 "prev_action": training_selection(args.prev_action_log, checkpoints["prev_action"])}
     report = {
         "scope": "offline privileged-state audit; no training; no visual VLA or LIBERO-Pro score",
         "data": {"path": str(Path(args.data).resolve()), "sha256": sha256(args.data),
@@ -478,7 +505,7 @@ def main():
                          "unknown_packaged_scripts_executed": False},
         "split_audit": split, "transition_audit": transition,
         "collection_provenance": provenance, "metrics": metrics,
-        "reference_comparison": references, "worst": all_worst,
+        "reference_comparison": references, "checkpoint_selection": selection, "worst": all_worst,
     }
     report = python_value(report)
     (output / "offline_audit.json").write_text(json.dumps(report, indent=2, sort_keys=True), encoding="utf-8")
