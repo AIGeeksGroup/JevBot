@@ -1,5 +1,7 @@
 # train/ — matilda-jev-v1 训练脚手架
 
+2026-11-03 新交付：[共享跨case Object-H1诊断](rl/HANDOFF_SHARED_OBJECT_H1_20261103.md)，入口 `rl/shared_object_h1.py`。固定原TRAIN的8/8物理case留出，两fold×三seed×零历史/因果差分，共12个Object-only一步模型。[CPU验证记录](rl/SHARED_OBJECT_H1_CPU_VALIDATION.json)包含178项检查和真实数据矩阵。两臂移动组可预测，静止组仍未达到研究筛选线；不评分完整状态H8、不启动BPTT。
+
 2026-11-02 新排查建议：[世界模型机制排查与对照实验](rl/HANDOFF_WM_INVESTIGATION_20261102.md)，配套[实验配置](rl/WM_INVESTIGATION_PLAN_20261102.json)。基于已完成的 `55b986e`，建议一起推进残差分析、目标隔离实现、受控对照与结果复核，按阶段证据选择后续方向。当前为待执行建议，未声称新入口或试验已经完成；封存init40–49，BPTT等待世界模型证据。
 
 2026-11-01 最新小诊断：[真实物体运动片段的拟合检查](rl/HANDOFF_MOTION_FIT_20261101.md)，入口 `rl/motion_fit.py`。从训练集自动冻结三个不同物理case的失败恢复片段，固定none/seed0独立拟合，分别报告运动与近静止窗口及保持状态基线。[本地CPU记录](rl/MOTION_FIT_CPU_VALIDATION.json)包含137项回归和三个小预算任务结果；不是共享世界模型或BPTT gate结果。

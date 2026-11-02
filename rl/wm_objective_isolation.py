@@ -267,8 +267,8 @@ class Telemetry:
                 configure_wandb(args.wandb_api_key_file)
                 import wandb
                 self.run = wandb.init(entity=args.wandb_entity, project=args.wandb_project,
-                    id=f"wm-objective-{uuid.uuid4().hex[:12]}", resume="never",
-                    group="wm-objective-isolation", job_type="diagnostic", config=config,
+                    id=f"{getattr(args, 'wandb_run_prefix', 'wm-objective')}-{uuid.uuid4().hex[:12]}", resume="never",
+                    group=getattr(args, "wandb_group", "wm-objective-isolation"), job_type="diagnostic", config=config,
                     settings=wandb.Settings(base_url="https://api.wandb.ai"))
                 self.status = "online"
             except Exception as exc:

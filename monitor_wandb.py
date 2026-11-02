@@ -172,6 +172,9 @@ def summarize(node: dict) -> dict:
         "fit_moving_h8_object_baseline_mm": first("diagnostic/fit_h8_moving_obj_persistence_mm"),
         "fit_stationary_h8_object_mm": first("diagnostic/fit_h8_stationary_obj_mm"),
         "fit_stationary_h8_object_baseline_mm": first("diagnostic/fit_h8_stationary_obj_persistence_mm"),
+        "shared_object_h1_moving_mm": first("shared_object_h1/dev_moving_learned_mm"),
+        "shared_object_h1_stationary_mm": first("shared_object_h1/dev_stationary_learned_mm"),
+        "shared_object_h1_stationary_base_mm": first("shared_object_h1/dev_stationary_persistence_mm"),
     }
 
 
@@ -236,6 +239,9 @@ CHANGE_METRICS = (
     ("fit_moving_h8_object_baseline_mm", "fit moving H8 persistence object mm", "{:.2f}"),
     ("fit_stationary_h8_object_mm", "fit stationary H8 object mm", "{:.2f}"),
     ("fit_stationary_h8_object_baseline_mm", "fit stationary H8 persistence object mm", "{:.2f}"),
+    ("shared_object_h1_moving_mm", "shared Object H1 dev moving mm", "{:.2f}"),
+    ("shared_object_h1_stationary_mm", "shared Object H1 dev stationary mm", "{:.2f}"),
+    ("shared_object_h1_stationary_base_mm", "shared Object H1 dev stationary persistence mm", "{:.2f}"),
 )
 
 

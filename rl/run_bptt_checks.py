@@ -23,7 +23,8 @@ def main():
               "rl/test_recovery_collection.py", "rl/test_wm_report_upload.py", "test_wandb_credentials.py",
               "rl/test_constrained_fit_core.py", "rl/test_constrained_fit_cli.py",
               "rl/test_motion_fit.py", "rl/test_motion_fit_eval.py",
-              "rl/test_wm_objective_isolation.py", "rl/test_wm_residual_audit.py"]
+              "rl/test_wm_objective_isolation.py", "rl/test_wm_residual_audit.py",
+              "rl/test_object_h1_core.py", "rl/test_shared_object_h1.py"]
     results = []
     env = dict(os.environ, PYTHONIOENCODING="utf-8", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1")
     for suite in suites:
@@ -45,7 +46,7 @@ def main():
         "world_model.py", "mbrl_jev.py", "env_libero.py", "merge_shards.py", "collect_transitions.py",
         "world_state_contract.py", "policy_loading.py", "run_bptt_checks.py", "calibrate_bptt_goal.py",
         "action_context.py", "case_identity.py", "recovery_collection.py", "make_recovery_plan.py", "upload_wm_report.py",
-        "constrained_fit.py", "constrained_fit_core.py", "motion_fit.py",
+        "constrained_fit.py", "constrained_fit_core.py", "motion_fit.py", "shared_object_h1.py", "object_h1_core.py",
         "wm_objective_isolation.py", "wm_residual_audit.py", "wm_independent_replay.py"})
     files += [root/name for name in ("wandb_credentials.py", "monitor_wandb.py", "test_wandb_credentials.py")]
     files += [root/'jev_train.py', root/'evaluations/bptt_h8_diagnostic_mc2_20261030/upload_wandb.py']

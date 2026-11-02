@@ -247,6 +247,18 @@ class WandbCredentialTests(unittest.TestCase):
         changes = "\n".join(monitor.metric_changes("fake", {}, state))
         self.assertIn("fit objective", changes)
 
+    def test_monitor_shared_object_h1_does_not_claim_a_full_world_model_gate(self):
+        import monitor_wandb as monitor
+        state = monitor.summarize({"state": "finished", "summaryMetrics": json.dumps({
+            "shared_object_h1/dev_moving_learned_mm": 17.,
+            "shared_object_h1/dev_stationary_learned_mm": 6.,
+            "shared_object_h1/dev_stationary_persistence_mm": .1})})
+        line = monitor.line_metrics("shared-object-h1", state)
+        self.assertIn("shared Object H1 dev moving mm 17.00", line)
+        self.assertIn("shared Object H1 dev stationary mm 6.00", line)
+        self.assertIsNone(state["world_model_pass"])
+        self.assertNotIn("gate PASS", line)
+
     def test_monitor_tracks_missing_values_rates_gate_and_bptt_changes(self):
         import monitor_wandb as monitor
         changes = monitor.metric_changes("fake", {"bc_history_success_rate": 1., "world_model_pass": 0},
