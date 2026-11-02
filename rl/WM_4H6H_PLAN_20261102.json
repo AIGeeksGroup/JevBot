@@ -1,0 +1,256 @@
+{
+  "schema": "jevbot-wm-investigation-workpack-v1",
+  "kind": "implementation_and_experiment_specification_not_executed_results",
+  "date": "2026-11-02",
+  "base_results_commit": "55b986e52cd1686795c5525a6ed32181030b34d2",
+  "delivery_branch": "wm-investigation-workpack-20261102",
+  "recommended_worker_branch": "codex/wm-investigation-20261102",
+  "scope": "privileged-state one-task WM diagnosis; no SR claim, simulator collection, VLA/RL/BPTT or sealed-init evaluation",
+  "budget": {
+    "target_total_work_hours": [
+      4,
+      6
+    ],
+    "hard_wall_seconds": 21600,
+    "stop_new_training_after_seconds": 18900,
+    "progress_report_interval_seconds": 3600,
+    "max_new_training_invocations_including_retries": 36,
+    "primary_matrix_max_invocations": 27,
+    "conditional_branch_max_invocations": 6,
+    "shared_pilot_max_invocations": 2,
+    "retry_reserve_invocations": 1,
+    "max_retries_per_entry": 1,
+    "small_fit_wall_limit_seconds": 600,
+    "shared_pilot_wall_limit_seconds": 1200,
+    "queue_fallback_after_seconds": 600,
+    "finish_early_when_deliverables_complete": true,
+    "minimum_cpu_runtime_required": false,
+    "cached_results_do_not_license_extra_search": true
+  },
+  "inputs": {
+    "data_identity": "e73f16b89969df99b0f67fd83f7bed27904d4bf3aecbd69f2aca5a942a6e2ef2",
+    "merged_sha256": "1a18d3842b258c8198bc3720d33e6f747f5b00cd6c9165d9a62e5e558091bd5e",
+    "case_plan_sha256": "626567f52c6986e073e1e74eff62f3e68f6d2463cd9b25dafe844dcbc9de3245",
+    "cohort_identity": "21dec76b2cf1ffe847ba8c7caa9aadccaf4cb547179ee6353ba85e2cb6672dd4",
+    "original_evidence_archive": {
+      "name": "JevBot_WM_offline_audit_evidence_v2_20261101.tar.gz",
+      "bytes": 6049854,
+      "sha256": "f7434bad3dd6b5fa29d17edd6825b8e7e4eac2914a9828a91fd248f616e72d80"
+    },
+    "latest_results_archive": {
+      "name": "JevBot_motion_fit_pilot01_mc2_20261102.tar.gz",
+      "bytes": 2435392,
+      "sha256": "9dcafb2f39a4052295d2499f04d6b08a4ad74e482d1e11cb45aee1ae560c6cef"
+    },
+    "fit_episode_uids": [
+      "f038e60f0d451809f27c0d41a747125e759e6716dade7c162729c3fbb823c7b7",
+      "9f0e83c033b07277e45f9c41335cd1198cfdc5c2496b5e7535a37ad295cb9315",
+      "95d21c96e98531f0608bd900118c6d8c52ce220a298918c52717d4bd733abbea"
+    ],
+    "fit_prefix_rows": 128,
+    "original_train_physical_cases": 16,
+    "original_validation_development_cases": 4,
+    "sealed_init_range_inclusive": [
+      40,
+      49
+    ]
+  },
+  "inner_development_folds": {
+    "source_cases": "original TRAIN physical cases only",
+    "expected_case_count": 16,
+    "sort_key": "hex_sha256('wm-workpack-20261102:' + case_uid)",
+    "groups": {
+      "G0": "first 8 sorted cases",
+      "G1": "last 8 sorted cases"
+    },
+    "folds": [
+      {
+        "name": "fold0",
+        "train": "G0",
+        "development": "G1"
+      },
+      {
+        "name": "fold1",
+        "train": "G1",
+        "development": "G0"
+      }
+    ],
+    "original_validation_used_for_phase_decisions": false,
+    "original_validation_final_report_only": true,
+    "development_folds_are_not_blind_test_sets": true
+  },
+  "implementation_tasks": [
+    "safe baseline replay and source/input manifest",
+    "H1 residual bias, de-biased RMS, false-motion rates and causal contact/geometry analysis",
+    "TRAIN-only case-excluded nearest-neighbor consistency audit",
+    "tested objective-isolation runner with explicit row pools and comparable Object gradient scale",
+    "last-step and fit-only best checkpoints, component losses and gradient diagnostics",
+    "offline-first telemetry without legacy credentials or cross-host fallback",
+    "independent replay, complete report and downloadable archive"
+  ],
+  "phase0_replay_scope": "fit and other TRAIN only; original4 validation checked by existing JSON and hashes without new forward evaluation",
+  "nearest_neighbor_audit": {
+    "action_match": "exact equality of all7 recorded action indices only",
+    "exclude_query_physical_case": true,
+    "normalization_fit_pool": "fold training data only; skip constant dimensions",
+    "k_values": [
+      1,
+      5
+    ],
+    "insufficient_neighbors": "not_ready; do not relax action matching",
+    "report_actual_physical_distances": true,
+    "conflict_proves_missing_information": false
+  },
+  "microbenchmark": {
+    "preferred_method": "time initial steps of first required uncached run and continue same run",
+    "separate_real_training_counts_toward_36": true,
+    "synthetic_unit_tests_count_toward_36": false,
+    "all_elapsed_time_counts_toward_wall_budget": true
+  },
+  "primary_matrix": {
+    "arms": [
+      "A_joint_h1_h8",
+      "B_joint_h1",
+      "C_object_h1"
+    ],
+    "prefixes": [
+      1,
+      2,
+      3
+    ],
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "logical_entries": 27,
+    "updates": 1000,
+    "batch_size": 128,
+    "hidden": 128,
+    "layers": 2,
+    "input": "current state13 + current action7",
+    "output_dimensions": 13,
+    "context": "none",
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "gradient_clip": 1.0,
+    "loss_weights": {
+      "eef_xyz": 10,
+      "object_xyz": 10,
+      "eef_rotvec_and_gripper": 1,
+      "fixed_goal": 0
+    },
+    "object_only_denominator": "same full joint W*M denominator as A/B; only numerator restricted to Object",
+    "gradient_clip_norm_and_multiplier_logged": true,
+    "same_seed_arms_share_initial_state_dict_and_sample_sequence": true,
+    "primary_comparison_checkpoint": "fixed update1000",
+    "secondary_checkpoint": "best own training objective only",
+    "C_allowed_primary_metric": "Object H1 only",
+    "C_untrained_outputs": "N/A; no complete WM H8 claim",
+    "cache_reuse": "A seed0 only after exact source/input/init/sample/budget/loss equivalence verification"
+  },
+  "conditional_branch": {
+    "choose_at_most_one": true,
+    "priority": [
+      "3B",
+      "3A",
+      "3C"
+    ],
+    "common_stable_gain": {
+      "minimum_prefixes": 2,
+      "minimum_seeds_per_prefix": 2,
+      "stationary_h1_object_min_absolute_improvement_mm": 3,
+      "stationary_h1_object_min_relative_improvement": 0.3,
+      "moving_h1_object_max_worsening_mm": 5
+    },
+    "3A": {
+      "condition": "B vs A meets common_stable_gain",
+      "matrix": "2 inner folds x A/B/C x seed0",
+      "max_invocations": 6,
+      "updates": 1000,
+      "sampling": "physical-case balanced"
+    },
+    "3B": {
+      "condition": "C vs B meets common_stable_gain",
+      "matrix": "2 inner folds x A/B/D x seed0",
+      "D": "full13-state independent Object and other-state residual MLPs; joint H1; no new input/gate/initialization change",
+      "D_branch_hidden": 90,
+      "D_layers": 2,
+      "expected_parameter_counts": {
+        "B": 20877,
+        "D": 21070
+      },
+      "parameter_counts_must_be_verified": true,
+      "max_invocations": 6,
+      "updates": 1000,
+      "D_multiseed_robustness_established": false,
+      "D_loss_normalization": "sum both heads weighted numerators, then divide by same full joint denominator as B; never per-head normalization"
+    },
+    "3C": {
+      "condition": "fixed case01 B or C seed0 stationary H1 Object >2mm or moving >20mm, and corresponding fit objective last200-update improvement >10%",
+      "matrix": "case01 x B/C x seeds0/1/2",
+      "max_invocations": 6,
+      "updates": 5000,
+      "record_checkpoints": [
+        1000,
+        3000,
+        5000
+      ],
+      "new_input_or_optimizer_change_allowed": false,
+      "shared_pilot_eligible": false
+    },
+    "when_no_branch_qualifies": "residual/neighbor/trace review and complete negative-result handoff; no fourth search branch"
+  },
+  "shared_pilot": {
+    "only_after": "3A or 3B yields a full-state candidate meeting both inner-fold screens",
+    "max_invocations": 2,
+    "models": [
+      "A",
+      "one frozen full-state candidate"
+    ],
+    "candidate_by_branch": {
+      "3A": "B",
+      "3B": "D"
+    },
+    "candidate_fallback_after_failed_screen_allowed": false,
+    "training_pool": "all original16 TRAIN cases",
+    "seed": 0,
+    "updates_max": 3000,
+    "original_validation_report_after_candidate_frozen": true,
+    "selection_on_original_validation_allowed": false,
+    "production_gate_evaluated": false,
+    "screens": {
+      "minimum_cases_per_motion_group": 2,
+      "minimum_valid_h1_windows_per_motion_group": 16,
+      "stationary_h1_object_max_above_persistence_mm": 2,
+      "stationary_h1_object_min_improvement_vs_A_mm": 2,
+      "moving_h1_object_min_improvement_vs_persistence": "max(5mm,10% baseline)",
+      "moving_h1_object_min_improvement_vs_A": "max(2mm,5% A)",
+      "eef_h1_max_worsening_vs_A_mm": 5,
+      "eef_h8_max_worsening_vs_A_mm": 10,
+      "object_h8_moving_max_worsening_vs_A_mm": 5,
+      "object_h8_stationary_max_worsening_vs_A_mm": 0,
+      "both_folds_required": true,
+      "near_zero_stationary_ratio_used": false,
+      "statistical_significance_claim_allowed": false
+    }
+  },
+  "telemetry": {
+    "new_key_via": "wandb_credentials.py",
+    "allowed_api_base": "https://api.wandb.ai",
+    "legacy_or_cached_credential_fallback": false,
+    "alternate_host_credential_fallback": false,
+    "local_history_required": true,
+    "communication_failure": "telemetry_status=offline; continue local scientific logging",
+    "scientific_or_identity_failure": "failed; never hidden by telemetry fallback"
+  },
+  "completion": {
+    "negative_or_inconclusive_result_acceptable": true,
+    "all_failed_and_skipped_entries_required": true,
+    "independent_replay_required": true,
+    "new_code_actual_regression_count_required": true,
+    "archive_manifest_and_credential_scan_required": true,
+    "actual_download_url_bytes_sha256_required": true,
+    "local_path_alone_is_delivery": false
+  }
+}

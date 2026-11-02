@@ -1,5 +1,7 @@
 # train/ — matilda-jev-v1 训练脚手架
 
+2026-11-02 新工作包：[4–6小时机制排查与受控验证](rl/HANDOFF_WM_4H6H_20261102.md)，配套[机器可读预算](rl/WM_4H6H_PLAN_20261102.json)。基于已完成的 `55b986e`，将残差分析、新目标隔离代码实现、受控矩阵、条件验证及独立归档作为连续任务交给训练方；本次新增的是待执行规范，不声称新分析入口或实验已经完成。总时限6小时，新训练调用最多36，封存init40–49，不启动BPTT。
+
 2026-11-01 最新小诊断：[真实物体运动片段的拟合检查](rl/HANDOFF_MOTION_FIT_20261101.md)，入口 `rl/motion_fit.py`。从训练集自动冻结三个不同物理case的失败恢复片段，固定none/seed0独立拟合，分别报告运动与近静止窗口及保持状态基线。[本地CPU记录](rl/MOTION_FIT_CPU_VALIDATION.json)包含137项回归和三个小预算任务结果；不是共享世界模型或BPTT gate结果。
 
 2026-11-01 前一轮交付：[训练失败片段受限拟合诊断](rl/HANDOFF_CONSTRAINED_FIT_20261101.md)，入口 `rl/constrained_fit.py`。该轮已由训练方完成，结果提交 `933bdb11`；单片段能拟合EEF，但近静止Object仍不如保持状态基线。[原本地CPU验证](rl/CONSTRAINED_FIT_CPU_VALIDATION.json)保留122项检查及先导结果。诊断权重不能用于生产 WM/BPTT，工程 gate 未评估。
