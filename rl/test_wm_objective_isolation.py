@@ -12,6 +12,7 @@ import torch
 
 from test_constrained_fit_core import fit_data
 import wm_objective_isolation as iso
+from wm_independent_replay import compare_states
 
 
 class ObjectiveTests(unittest.TestCase):
@@ -121,6 +122,20 @@ class DecisionTests(unittest.TestCase):
                 reports[(prefix, seed, "B_joint_h1")] = report(3, 25, .2)
                 reports[(prefix, seed, "C_object_h1")] = report(3, 25, .2)
         self.assertEqual(iso.choose_branch(reports)["chosen_branch"], "3C")
+
+
+class ReplayTests(unittest.TestCase):
+    def test_state_comparison_is_bit_exact_and_reports_difference(self):
+        state = {"x": torch.tensor([1., 2.]), "y": torch.tensor(3.)}
+        self.assertTrue(compare_states(state, deepcopy(state))["exact"])
+        changed = deepcopy(state); changed["x"][0] += 1e-6
+        result = compare_states(state, changed)
+        self.assertFalse(result["exact"])
+        self.assertGreater(result["max_abs_difference"], 0)
+
+    def test_state_comparison_rejects_key_or_shape_changes(self):
+        self.assertFalse(compare_states({"x": torch.zeros(1)}, {"y": torch.zeros(1)})["exact"])
+        self.assertFalse(compare_states({"x": torch.zeros(1)}, {"x": torch.zeros(2)})["exact"])
 
 
 if __name__ == "__main__":

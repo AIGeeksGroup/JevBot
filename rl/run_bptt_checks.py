@@ -46,7 +46,7 @@ def main():
         "world_state_contract.py", "policy_loading.py", "run_bptt_checks.py", "calibrate_bptt_goal.py",
         "action_context.py", "case_identity.py", "recovery_collection.py", "make_recovery_plan.py", "upload_wm_report.py",
         "constrained_fit.py", "constrained_fit_core.py", "motion_fit.py",
-        "wm_objective_isolation.py", "wm_residual_audit.py"})
+        "wm_objective_isolation.py", "wm_residual_audit.py", "wm_independent_replay.py"})
     files += [root/name for name in ("wandb_credentials.py", "monitor_wandb.py", "test_wandb_credentials.py")]
     files += [root/'jev_train.py', root/'evaluations/bptt_h8_diagnostic_mc2_20261030/upload_wandb.py']
     report = {"passed": all(r["exit_code"] == 0 for r in results),
