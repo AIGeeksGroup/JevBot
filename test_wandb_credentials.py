@@ -187,6 +187,31 @@ class WandbCredentialTests(unittest.TestCase):
             monitor.load_runs()
         request.assert_not_called()
 
+    def test_monitor_html_403_is_not_reported_as_a_key_failure(self):
+        import monitor_wandb as monitor
+        error = monitor.urllib.error.HTTPError(monitor.ENDPOINT, 403, "Forbidden",
+                    {"Content-Type": "text/html; charset=UTF-8"}, io.BytesIO(b"FAKE-PRIVATE-RESPONSE"))
+        with patch.object(monitor.HTTP_OPENER, "open", side_effect=error), \
+                self.assertRaises(monitor.MonitorError) as caught:
+            monitor.gql("query { viewer { username } }", {})
+        message = str(caught.exception)
+        self.assertIn("network/egress", message)
+        self.assertIn("does not establish a credential failure", message)
+        self.assertNotIn("FAKE-PRIVATE-RESPONSE", message)
+        self.assertTrue(caught.exception.__suppress_context__)
+
+    def test_monitor_authentication_and_api_access_denials_are_distinct(self):
+        import monitor_wandb as monitor
+        for status, expected in ((401, "rejected authentication"), (403, "account/project access")):
+            with self.subTest(status=status):
+                error = monitor.urllib.error.HTTPError(monitor.ENDPOINT, status, "Denied",
+                            {"Content-Type": "application/json"}, io.BytesIO(b"FAKE-PRIVATE-RESPONSE"))
+                with patch.object(monitor.HTTP_OPENER, "open", side_effect=error), \
+                        self.assertRaises(monitor.MonitorError) as caught:
+                    monitor.gql("query { viewer { username } }", {})
+                self.assertIn(expected, str(caught.exception))
+                self.assertNotIn("FAKE-PRIVATE-RESPONSE", str(caught.exception))
+
     def test_monitor_summarizes_and_displays_diagnostic_metrics_without_iteration(self):
         import monitor_wandb as monitor
         state = monitor.summarize({"state": "finished", "summaryMetrics": json.dumps({

@@ -70,7 +70,16 @@ def gql(query: str, variables: dict, key_file=None) -> dict:
         with HTTP_OPENER.open(request, timeout=30) as response:
             payload = json.loads(response.read())
     except urllib.error.HTTPError as exc:
-        raise MonitorError(f"W&B official API returned HTTP {exc.code}; check access and the new key file") from None
+        content_type = (exc.headers.get("Content-Type", "") if exc.headers else "").lower()
+        if exc.code == 403 and "html" in content_type:
+            raise MonitorError(
+                "W&B endpoint returned HTML HTTP 403; network/egress or service-side access filtering "
+                "may block the API. This response does not establish a credential failure") from None
+        if exc.code == 401:
+            raise MonitorError("W&B official API rejected authentication (HTTP 401); verify the selected new key file") from None
+        if exc.code == 403:
+            raise MonitorError("W&B official API denied the request (HTTP 403); check account/project access or service policy") from None
+        raise MonitorError(f"W&B official API returned HTTP {exc.code}") from None
     except (urllib.error.URLError, OSError, TimeoutError, http.client.HTTPException):
         raise MonitorError("Cannot reach api.wandb.ai (DNS/network failure); no fallback endpoint was used") from None
     except (ValueError, UnicodeError):
