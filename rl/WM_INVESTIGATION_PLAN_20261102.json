@@ -6,27 +6,6 @@
   "delivery_branch": "wm-investigation-workpack-20261102",
   "recommended_worker_branch": "codex/wm-investigation-20261102",
   "scope": "privileged-state one-task WM diagnosis; no SR claim, simulator collection, VLA/RL/BPTT or sealed-init evaluation",
-  "budget": {
-    "target_total_work_hours": [
-      4,
-      6
-    ],
-    "hard_wall_seconds": 21600,
-    "stop_new_training_after_seconds": 18900,
-    "progress_report_interval_seconds": 3600,
-    "max_new_training_invocations_including_retries": 36,
-    "primary_matrix_max_invocations": 27,
-    "conditional_branch_max_invocations": 6,
-    "shared_pilot_max_invocations": 2,
-    "retry_reserve_invocations": 1,
-    "max_retries_per_entry": 1,
-    "small_fit_wall_limit_seconds": 600,
-    "shared_pilot_wall_limit_seconds": 1200,
-    "queue_fallback_after_seconds": 600,
-    "finish_early_when_deliverables_complete": true,
-    "minimum_cpu_runtime_required": false,
-    "cached_results_do_not_license_extra_search": true
-  },
   "inputs": {
     "data_identity": "e73f16b89969df99b0f67fd83f7bed27904d4bf3aecbd69f2aca5a942a6e2ef2",
     "merged_sha256": "1a18d3842b258c8198bc3720d33e6f747f5b00cd6c9165d9a62e5e558091bd5e",
@@ -103,9 +82,7 @@
   },
   "microbenchmark": {
     "preferred_method": "time initial steps of first required uncached run and continue same run",
-    "separate_real_training_counts_toward_36": true,
-    "synthetic_unit_tests_count_toward_36": false,
-    "all_elapsed_time_counts_toward_wall_budget": true
+    "record_real_training_and_synthetic_tests_separately": true
   },
   "primary_matrix": {
     "arms": [
@@ -252,5 +229,14 @@
     "archive_manifest_and_credential_scan_required": true,
     "actual_download_url_bytes_sha256_required": true,
     "local_path_alone_is_delivery": false
+  },
+  "experiment_scope": {
+    "primary_matrix_entries": 27,
+    "conditional_branch_entries_up_to": 6,
+    "shared_pilot_entries_up_to": 2,
+    "retry_allowance": 1,
+    "suggested_total_new_training_invocations_up_to": 36,
+    "reuse_verified_cache": true,
+    "keep_followup_search_within_registered_branches": true
   }
 }
