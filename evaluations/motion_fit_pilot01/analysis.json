@@ -1,0 +1,240 @@
+{
+  "schema": "jevbot-motion-fit-analysis-v1",
+  "diagnostic_only": true,
+  "production_gate_evaluated": false,
+  "bptt_started": false,
+  "source_commit": "2dd717f02e9934f9681ca57c819fe74762e95661",
+  "job_id": 80244,
+  "job_elapsed_seconds": 45,
+  "code_checks": 137,
+  "cohort_identity": "21dec76b2cf1ffe847ba8c7caa9aadccaf4cb547179ee6353ba85e2cb6672dd4",
+  "motion_unknown_windows": {
+    "1": {
+      "fit": {
+        "H1": 0,
+        "H8": 0
+      },
+      "other_train_cases": {
+        "H1": 0,
+        "H8": 0
+      },
+      "validation": {
+        "H1": 0,
+        "H8": 0
+      }
+    },
+    "2": {
+      "fit": {
+        "H1": 0,
+        "H8": 0
+      },
+      "other_train_cases": {
+        "H1": 0,
+        "H8": 0
+      },
+      "validation": {
+        "H1": 0,
+        "H8": 0
+      }
+    },
+    "3": {
+      "fit": {
+        "H1": 0,
+        "H8": 0
+      },
+      "other_train_cases": {
+        "H1": 0,
+        "H8": 0
+      },
+      "validation": {
+        "H1": 0,
+        "H8": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_index": 1,
+      "global_episode": 23,
+      "init_idx": 21,
+      "episode_uid": "f038e60f0d451809f27c0d41a747125e759e6716dade7c162729c3fbb823c7b7",
+      "case_uid": "107d4dfdb73ec9340de90faeddfa9b1338cbd278bfecfc5862898dcb98f63940",
+      "moving_steps": 20,
+      "max_excursion_mm": 185.05334383566876,
+      "best_step": 1000,
+      "seconds": 4.574,
+      "wandb_url": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/wm-motion-fit-pilot01-case01-none-s0-adffc337"
+    },
+    {
+      "case_index": 2,
+      "global_episode": 34,
+      "init_idx": 18,
+      "episode_uid": "9f0e83c033b07277e45f9c41335cd1198cfdc5c2496b5e7535a37ad295cb9315",
+      "case_uid": "7003585e707888a7b1bc15dcf42735afc67511dbeafee7a4f653a4c833c42c1d",
+      "moving_steps": 15,
+      "max_excursion_mm": 317.3528961869278,
+      "best_step": 1000,
+      "seconds": 5.36,
+      "wandb_url": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/wm-motion-fit-pilot01-case02-none-s0-2c69f6e6"
+    },
+    {
+      "case_index": 3,
+      "global_episode": 51,
+      "init_idx": 13,
+      "episode_uid": "95d21c96e98531f0608bd900118c6d8c52ce220a298918c52717d4bd733abbea",
+      "case_uid": "f3c4cf4b4ae03a9b8ad99c5c285712c480623866b2e1258ae025cd1c6c7f6f9d",
+      "moving_steps": 14,
+      "max_excursion_mm": 325.63937701055704,
+      "best_step": 1000,
+      "seconds": 5.357,
+      "wandb_url": "https://wandb.ai/zhy1780-university-of-electronic-science-and-technology-/jevbot-training/runs/wm-motion-fit-pilot01-case03-none-s0-91fa09b3"
+    }
+  ],
+  "worst_group_windows": [
+    {
+      "case_index": 1,
+      "horizon": 1,
+      "group": "moving",
+      "start_row": 1228,
+      "episode_uid": "f038e60f0d451809f27c0d41a747125e759e6716dade7c162729c3fbb823c7b7",
+      "case_uid": "107d4dfdb73ec9340de90faeddfa9b1338cbd278bfecfc5862898dcb98f63940",
+      "learned_eef_endpoint_mm": 26.437715530395508,
+      "learned_object_endpoint_mm": 112.616455078125,
+      "persistence_object_endpoint_mm": 126.68623352050781,
+      "trace_file": "case-01_h1_moving.npz"
+    },
+    {
+      "case_index": 1,
+      "horizon": 1,
+      "group": "stationary",
+      "start_row": 1327,
+      "episode_uid": "f038e60f0d451809f27c0d41a747125e759e6716dade7c162729c3fbb823c7b7",
+      "case_uid": "107d4dfdb73ec9340de90faeddfa9b1338cbd278bfecfc5862898dcb98f63940",
+      "learned_eef_endpoint_mm": 88.55907440185547,
+      "learned_object_endpoint_mm": 24.590442657470703,
+      "persistence_object_endpoint_mm": 7.450580596923828e-06,
+      "trace_file": "case-01_h1_stationary.npz"
+    },
+    {
+      "case_index": 1,
+      "horizon": 8,
+      "group": "moving",
+      "start_row": 1220,
+      "episode_uid": "f038e60f0d451809f27c0d41a747125e759e6716dade7c162729c3fbb823c7b7",
+      "case_uid": "107d4dfdb73ec9340de90faeddfa9b1338cbd278bfecfc5862898dcb98f63940",
+      "learned_eef_endpoint_mm": 39.60633850097656,
+      "learned_object_endpoint_mm": 113.35771942138672,
+      "persistence_object_endpoint_mm": 185.0531463623047,
+      "trace_file": "case-01_h8_moving.npz"
+    },
+    {
+      "case_index": 1,
+      "horizon": 8,
+      "group": "stationary",
+      "start_row": 1243,
+      "episode_uid": "f038e60f0d451809f27c0d41a747125e759e6716dade7c162729c3fbb823c7b7",
+      "case_uid": "107d4dfdb73ec9340de90faeddfa9b1338cbd278bfecfc5862898dcb98f63940",
+      "learned_eef_endpoint_mm": 26.272680282592773,
+      "learned_object_endpoint_mm": 52.58103561401367,
+      "persistence_object_endpoint_mm": 0.6292384266853333,
+      "trace_file": "case-01_h8_stationary.npz"
+    },
+    {
+      "case_index": 2,
+      "horizon": 1,
+      "group": "moving",
+      "start_row": 2542,
+      "episode_uid": "9f0e83c033b07277e45f9c41335cd1198cfdc5c2496b5e7535a37ad295cb9315",
+      "case_uid": "7003585e707888a7b1bc15dcf42735afc67511dbeafee7a4f653a4c833c42c1d",
+      "learned_eef_endpoint_mm": 26.45046043395996,
+      "learned_object_endpoint_mm": 125.70584106445312,
+      "persistence_object_endpoint_mm": 218.790771484375,
+      "trace_file": "case-02_h1_moving.npz"
+    },
+    {
+      "case_index": 2,
+      "horizon": 1,
+      "group": "stationary",
+      "start_row": 2575,
+      "episode_uid": "9f0e83c033b07277e45f9c41335cd1198cfdc5c2496b5e7535a37ad295cb9315",
+      "case_uid": "7003585e707888a7b1bc15dcf42735afc67511dbeafee7a4f653a4c833c42c1d",
+      "learned_eef_endpoint_mm": 12.239566802978516,
+      "learned_object_endpoint_mm": 23.939273834228516,
+      "persistence_object_endpoint_mm": 0.003276968374848366,
+      "trace_file": "case-02_h1_stationary.npz"
+    },
+    {
+      "case_index": 2,
+      "horizon": 8,
+      "group": "moving",
+      "start_row": 2534,
+      "episode_uid": "9f0e83c033b07277e45f9c41335cd1198cfdc5c2496b5e7535a37ad295cb9315",
+      "case_uid": "7003585e707888a7b1bc15dcf42735afc67511dbeafee7a4f653a4c833c42c1d",
+      "learned_eef_endpoint_mm": 20.067811965942383,
+      "learned_object_endpoint_mm": 88.45523834228516,
+      "persistence_object_endpoint_mm": 173.01914978027344,
+      "trace_file": "case-02_h8_moving.npz"
+    },
+    {
+      "case_index": 2,
+      "horizon": 8,
+      "group": "stationary",
+      "start_row": 2585,
+      "episode_uid": "9f0e83c033b07277e45f9c41335cd1198cfdc5c2496b5e7535a37ad295cb9315",
+      "case_uid": "7003585e707888a7b1bc15dcf42735afc67511dbeafee7a4f653a4c833c42c1d",
+      "learned_eef_endpoint_mm": 21.29791831970215,
+      "learned_object_endpoint_mm": 41.27224349975586,
+      "persistence_object_endpoint_mm": 0.02604750171303749,
+      "trace_file": "case-02_h8_stationary.npz"
+    },
+    {
+      "case_index": 3,
+      "horizon": 1,
+      "group": "moving",
+      "start_row": 3375,
+      "episode_uid": "95d21c96e98531f0608bd900118c6d8c52ce220a298918c52717d4bd733abbea",
+      "case_uid": "f3c4cf4b4ae03a9b8ad99c5c285712c480623866b2e1258ae025cd1c6c7f6f9d",
+      "learned_eef_endpoint_mm": 15.45084285736084,
+      "learned_object_endpoint_mm": 139.04937744140625,
+      "persistence_object_endpoint_mm": 239.5087890625,
+      "trace_file": "case-03_h1_moving.npz"
+    },
+    {
+      "case_index": 3,
+      "horizon": 1,
+      "group": "stationary",
+      "start_row": 3390,
+      "episode_uid": "95d21c96e98531f0608bd900118c6d8c52ce220a298918c52717d4bd733abbea",
+      "case_uid": "f3c4cf4b4ae03a9b8ad99c5c285712c480623866b2e1258ae025cd1c6c7f6f9d",
+      "learned_eef_endpoint_mm": 16.599021911621094,
+      "learned_object_endpoint_mm": 40.36452865600586,
+      "persistence_object_endpoint_mm": 0.04796862602233887,
+      "trace_file": "case-03_h1_stationary.npz"
+    },
+    {
+      "case_index": 3,
+      "horizon": 8,
+      "group": "moving",
+      "start_row": 3367,
+      "episode_uid": "95d21c96e98531f0608bd900118c6d8c52ce220a298918c52717d4bd733abbea",
+      "case_uid": "f3c4cf4b4ae03a9b8ad99c5c285712c480623866b2e1258ae025cd1c6c7f6f9d",
+      "learned_eef_endpoint_mm": 17.457523345947266,
+      "learned_object_endpoint_mm": 105.6337890625,
+      "persistence_object_endpoint_mm": 176.9263153076172,
+      "trace_file": "case-03_h8_moving.npz"
+    },
+    {
+      "case_index": 3,
+      "horizon": 8,
+      "group": "stationary",
+      "start_row": 3382,
+      "episode_uid": "95d21c96e98531f0608bd900118c6d8c52ce220a298918c52717d4bd733abbea",
+      "case_uid": "f3c4cf4b4ae03a9b8ad99c5c285712c480623866b2e1258ae025cd1c6c7f6f9d",
+      "learned_eef_endpoint_mm": 22.654037475585938,
+      "learned_object_endpoint_mm": 46.253089904785156,
+      "persistence_object_endpoint_mm": 0.24949416518211365,
+      "trace_file": "case-03_h8_stationary.npz"
+    }
+  ],
+  "conclusion": "All three probes fit nonzero object motion better than persistence on their selected moving windows, including H1, but each hallucinates substantial motion on stationary windows. Independent validation remains unstable, so this is partial fit capacity rather than a usable shared world model."
+}

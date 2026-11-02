@@ -1,0 +1,14 @@
+{
+  "source_commit": "2dd717f02e9934f9681ca57c819fe74762e95661",
+  "source_commit_file_sha256": "8f40b3002d6fc7c0cad3289b8368d63aeadb9aa24841008cc463cb5fa0ecd35c",
+  "inputs": {
+    "data_sha256": "1a18d3842b258c8198bc3720d33e6f747f5b00cd6c9165d9a62e5e558091bd5e",
+    "scheme_sha256": "2c84da51930982c41043fd5fcd7afe9ccc4c788a7d25cc438038412a4f4a0297",
+    "case_plan_sha256": "626567f52c6986e073e1e74eff62f3e68f6d2463cd9b25dafe844dcbc9de3245",
+    "reference_checkpoint_sha256": "237f5d6f3054a35ce6134dabf64f471872bb88163cc69fe46bd8299b37ef2c43"
+  },
+  "cohort_sha256": "d1bc856fbb8f59fed64c6e54e3415a25836f54b9f63452b3c6e7e46ae8c79a07",
+  "code_checks_sha256": "8c42be394b1c3754bb281c1412c410cfb5712630abef06cf2853a88859bbfaea",
+  "formal_summary_sha256": "d802d466bd615d17b91342c57314e77b8a9a85f6686d126d28daa7a78f0a26b0",
+  "analysis_script_sha256": "1033abcfac303e3934a95f3ad75b1989b45ba4881ed679783c2d6084b8b72f5f"
+}
