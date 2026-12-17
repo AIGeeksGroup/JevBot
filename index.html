@@ -7,6 +7,9 @@
 <meta name="theme-color" content="#080808">
 <title>JevBot: Embodied Decision Models as Efficient Robot-Use Agents</title>
 <meta name="description" content="JevBot: simulation videos on RLBench-18.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="favicon.png">
 <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face {
@@ -59,13 +62,15 @@ a { color: inherit; }
 .bar.is-scrolled { background: rgb(11 11 11 / 0.78); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px); }
 .bar__in { display: flex; align-items: center; justify-content: space-between; height: 68px; }
 .mark { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 500; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; }
-.mark i { width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+.mark img { display: block; width: 22px; height: 22px; }
 .bar nav a { display: inline-flex; align-items: center; height: 36px; padding: 0 4px; font-size: 14px; color: var(--ink-2); text-decoration: none; transition: color 0.2s; }
 .bar nav a:hover { color: var(--ink); }
 
 /* hero */
 .hero__in { padding: clamp(44px, 7vh, 88px) 0 0; text-align: center; }
 .logos { display: flex; align-items: center; justify-content: center; gap: clamp(22px, 2.6vw, 34px); }
+.logos a { display: block; border-radius: 8px; transition: opacity 0.2s; }
+.logos a:hover { opacity: 0.75; }
 .logos img { display: block; width: auto; }
 .logos .pku { height: clamp(52px, 5vw, 68px); }
 .logos .mc { height: clamp(22px, 2.1vw, 28px); }
@@ -107,7 +112,7 @@ footer { padding: 0 0 44px; font-size: 13px; color: var(--muted); }
 <body>
 <div class="bar">
   <div class="wrap bar__in">
-    <a class="mark" href="#top"><i></i>JevBot</a>
+    <a class="mark" href="#top"><img src="logos/jevbot.svg" alt="" width="22" height="22">JevBot</a>
     <nav><a href="#simulation">Simulation</a></nav>
   </div>
 </div>
@@ -115,8 +120,8 @@ footer { padding: 0 0 44px; font-size: 13px; color: var(--muted); }
 <header class="hero" id="top">
   <div class="wrap hero__in">
     <div class="logos">
-      <img class="pku" src="logos/pku.svg" alt="Peking University" width="68" height="68">
-      <img class="mc" src="logos/maincode.svg" alt="Maincode" width="192" height="28">
+      <a href="https://english.pku.edu.cn/" target="_blank" rel="noopener"><img class="pku" src="logos/pku.svg" alt="Peking University" width="68" height="68"></a>
+      <a href="https://maincode.com/" target="_blank" rel="noopener"><img class="mc" src="logos/maincode.svg" alt="Maincode" width="192" height="28"></a>
     </div>
     <h1><span><b>JevBot</b>: Embodied Decision Models</span> <span>as Efficient Robot-Use Agents</span></h1>
   </div>
