@@ -102,7 +102,9 @@ a { color: inherit; }
 .clip video { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--hair); }
 .clip figcaption { margin: 8px 2px 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 
-footer { padding: 0 0 44px; font-size: 13px; color: var(--muted); }
+footer { padding: 0 0 48px; }
+.foot { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); letter-spacing: -0.01em; }
+.foot img { display: block; flex: none; width: 20px; height: 20px; }
 
 @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .hero h1 span { display: inline; } }
@@ -371,7 +373,7 @@ footer { padding: 0 0 44px; font-size: 13px; color: var(--muted); }
 </main>
 
 <footer>
-  <div class="wrap">JevBot &middot; simulation videos on RLBench-18</div>
+  <div class="wrap foot"><img src="logos/jevbot.svg" alt="" width="20" height="20"><span>JevBot: Embodied Decision Models as Efficient Robot-Use Agents</span></div>
 </footer>
 
 <script>
