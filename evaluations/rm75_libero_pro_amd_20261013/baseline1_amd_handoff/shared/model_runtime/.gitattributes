@@ -1,2 +1,0 @@
-# GitHub handoff: included readout/tokenizer are ordinary blobs; 11 large shards stay external.
-* -text -filter -merge

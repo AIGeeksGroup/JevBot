@@ -1,9 +1,0 @@
-{
-  "task_index": 0,
-  "init_index": 25,
-  "metric_eligible": false,
-  "success": null,
-  "reason": "Process interrupted after persisted control step86; missing final result/state; infrastructure interruption",
-  "original_episode_preserved": "/root/autodl-tmp/baseline2_rm75_jev113_v5_20261013/pilot/case_02",
-  "archive": "/root/autodl-tmp/baseline2_rm75_jev113_v5_20261013/incidents/resource_change_20261013_105719/case_02_original_artifacts.tar.gz"
-}

@@ -1,21 +1,4 @@
 __pycache__/
 *.pyc
-ckpt_out/
-*.jsonl
-!example_sample.jsonl
-_objective_results.txt
-_dl_tmp/
-
-# workflow 子代理的临时诊断脚本（不要提交）
-_*/
-_*.py
-ssh_*.py
-*.log
-*_remote*
-diag_*.py
-parse_log.py
-libero_bridge_remote.py
-libero_rm75_policy.py
-libero_rm75_render.py
-swap_robot.py
-verify_*.log
+logs/*
+!logs/.gitkeep

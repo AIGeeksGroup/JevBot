@@ -1,9 +1,0 @@
-{
-  "status": "THREE_CASE_CHAIN_AUDITS_PASS_REQUIRES_HUMAN_VIDEO_REVIEW",
-  "checked_beijing": "2026-10-14T00:19:17.171001+08:00",
-  "code_not_published": true,
-  "formal_started": false,
-  "total_valid": 3,
-  "successes": 0,
-  "known_spend_usd": 0.040212144
-}

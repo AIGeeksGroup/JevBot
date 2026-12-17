@@ -1,9 +1,0 @@
-{
-  "status": "INFRASTRUCTURE_INTERRUPTION_UNRESOLVED",
-  "incident_path": "/root/autodl-tmp/baseline2_rm75_jev113_v5_20261013/incidents/resource_change_20261013_105719",
-  "checked_beijing": "2026-10-13T10:57:19.015091+08:00",
-  "only_first_complete_episode_preserved": true,
-  "baseline1_missing_model_and_queues": true,
-  "new_recovery_requires_resource_restoration": true,
-  "baseline1_not_auto_restarted": true
-}
