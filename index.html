@@ -97,7 +97,8 @@ a { color: inherit; }
 .task--sum { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 22px; }
 .task--sum strong { font-size: clamp(40px, 4vw, 56px); line-height: 1; font-weight: 500; letter-spacing: -0.035em; color: var(--green); font-variant-numeric: tabular-nums; }
 .task--sum p { font-size: 14px; line-height: 1.5; color: var(--ink-2); }
-.task--sum p + p { color: var(--muted); font-size: 13px; }
+.task--sum p + p { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.task--wide { grid-column: span 2; flex-direction: row; align-items: center; justify-content: flex-start; gap: clamp(24px, 3vw, 44px); padding: 22px clamp(24px, 3.4vw, 48px); }
 .clip { margin: 0; }
 .clip video { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--hair); }
 .clip figcaption { margin: 8px 2px 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
@@ -107,7 +108,7 @@ footer { padding: 0 0 48px; }
 .foot img { display: block; flex: none; width: 20px; height: 20px; }
 
 @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .hero h1 span { display: inline; } }
+@media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .task--wide { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px; } .hero h1 span { display: inline; } }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 </style>
 </head>
@@ -134,7 +135,7 @@ footer { padding: 0 0 48px; }
   <div class="wrap">
     <div class="section__head">
       <h2><span class="num">1.</span> Simulation on RLBench-18</h2>
-      <p class="lede">JevBot on 14 tasks of RLBench-18, two episodes per task. Each video is one full episode from the front camera at real-time speed, and the caption is its language instruction.</p>
+      <p class="lede">JevBot on 16 tasks of RLBench-18, two episodes per task. Each video is one full episode from the front camera at real-time speed, and the caption is its language instruction.</p>
       <p class="note">Only successful episodes are shown. The number next to a task is its average success rate over four evaluations of 25 episodes.</p>
     </div>
     <div class="grid">
@@ -362,10 +363,44 @@ footer { padding: 0 0 48px; }
         </figure>
       </div>
     </article>
-    <article class="task task--sum">
+    <article class="task">
+      <header class="task__head">
+        <h3>Insert Peg</h3>
+        <span class="rate" title="Average success rate over four evaluations"><b>2%</b> success</span>
+      </header>
+      <div class="task__clips">
+        <figure class="clip">
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/insert_onto_square_peg_1.jpg" src="videos/insert_onto_square_peg_1.mp4" aria-label="Insert Peg: Put the ring on the green spoke"></video>
+          <figcaption>Put the ring on the green spoke</figcaption>
+        </figure>
+        <figure class="clip">
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/insert_onto_square_peg_2.jpg" src="videos/insert_onto_square_peg_2.mp4" aria-label="Insert Peg: Put the ring on the cyan spoke"></video>
+          <figcaption>Put the ring on the cyan spoke</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Stack Blocks</h3>
+        <span class="rate" title="Average success rate over four evaluations"><b>2%</b> success</span>
+      </header>
+      <div class="task__clips">
+        <figure class="clip">
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/stack_blocks_1.jpg" src="videos/stack_blocks_1.mp4" aria-label="Stack Blocks: Stack 2 magenta blocks"></video>
+          <figcaption>Stack 2 magenta blocks</figcaption>
+        </figure>
+        <figure class="clip">
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/stack_blocks_2.jpg" src="videos/stack_blocks_2.mp4" aria-label="Stack Blocks: Stack 2 red blocks"></video>
+          <figcaption>Stack 2 red blocks</figcaption>
+        </figure>
+      </div>
+    </article>
+    <article class="task task--sum task--wide">
       <strong>59.1%</strong>
-      <p>Average success rate of JevBot over all 18 tasks.</p>
-      <p>The four tasks with a success rate below 5% (Insert Peg, Place Cups, Stack Blocks, Stack Cups) have no video.</p>
+      <div>
+        <p>Average success rate of JevBot over all 18 tasks.</p>
+        <p>Place Cups (2%) and Stack Cups (0%) have no video.</p>
+      </div>
     </article>
     </div>
   </div>
