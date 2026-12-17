@@ -84,7 +84,7 @@ $RUN jobs/eval.sbatch r2 eval $R/<id>-bc-r2/final $E
 $RUN jobs/grpo.sbatch r2 $R/<id>-bc-r2/final $R/<id>-eval-r2/eval_summary.json $E
 ```
 
-## 4. Inference
+## 4. Simulation Inference and Evaluation
 
 The commands below download the released weights, evaluate them on RLBench-18, and record simulation videos.
 
