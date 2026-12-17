@@ -1,4 +1,4 @@
-# train/ — matilda-jev-v1 训练脚手架
+# JevBot: Embodied Decision Models as Efficient Robot-Use Agents
 
 核心是 `jev_train.py`（另有 `data_prep/` 负责生成训练数据）。
 
