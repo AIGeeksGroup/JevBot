@@ -1,0 +1,61 @@
+{
+ "tasks": {
+  "put_money_in_safe": {
+   "success": 20,
+   "episodes": 25,
+   "rate": 0.8,
+   "mean_keyframes": 5.0,
+   "invalid": 0
+  },
+  "close_jar": {
+   "success": 16,
+   "episodes": 25,
+   "rate": 0.64,
+   "mean_keyframes": 6.1,
+   "invalid": 9
+  },
+  "insert_onto_square_peg": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0,
+   "mean_keyframes": 5.0,
+   "invalid": 12
+  },
+  "place_wine_at_rack_location": {
+   "success": 22,
+   "episodes": 25,
+   "rate": 0.88,
+   "mean_keyframes": 5.0,
+   "invalid": 0
+  },
+  "stack_cups": {
+   "success": 16,
+   "episodes": 25,
+   "rate": 0.64,
+   "mean_keyframes": 10.0,
+   "invalid": 0
+  },
+  "light_bulb_in": {
+   "success": 12,
+   "episodes": 25,
+   "rate": 0.48,
+   "mean_keyframes": 7.0,
+   "invalid": 0
+  },
+  "place_cups": {
+   "success": 6,
+   "episodes": 25,
+   "rate": 0.24,
+   "mean_keyframes": 13.6,
+   "invalid": 0
+  },
+  "stack_blocks": {
+   "success": 7,
+   "episodes": 25,
+   "rate": 0.28,
+   "mean_keyframes": 16.8,
+   "invalid": 0
+  }
+ },
+ "mean": 0.495
+}

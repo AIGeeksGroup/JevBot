@@ -1,0 +1,131 @@
+{
+ "tasks": {
+  "push_buttons": {
+   "success": 100,
+   "episodes": 100,
+   "rate": 1.0,
+   "mean_keyframes": 4.0,
+   "invalid": 0
+  },
+  "slide_block_to_color_target": {
+   "success": 93,
+   "episodes": 100,
+   "rate": 0.93,
+   "mean_keyframes": 3.5,
+   "invalid": 1
+  },
+  "place_shape_in_shape_sorter": {
+   "success": 67,
+   "episodes": 100,
+   "rate": 0.67,
+   "mean_keyframes": 4.2,
+   "invalid": 0
+  },
+  "turn_tap": {
+   "success": 92,
+   "episodes": 100,
+   "rate": 0.92,
+   "mean_keyframes": 2.0,
+   "invalid": 2
+  },
+  "reach_and_drag": {
+   "success": 84,
+   "episodes": 100,
+   "rate": 0.84,
+   "mean_keyframes": 6.0,
+   "invalid": 0
+  },
+  "close_jar": {
+   "success": 75,
+   "episodes": 100,
+   "rate": 0.75,
+   "mean_keyframes": 6.0,
+   "invalid": 0
+  },
+  "put_money_in_safe": {
+   "success": 100,
+   "episodes": 100,
+   "rate": 1.0,
+   "mean_keyframes": 5.0,
+   "invalid": 0
+  },
+  "sweep_to_dustpan_of_size": {
+   "success": 100,
+   "episodes": 100,
+   "rate": 1.0,
+   "mean_keyframes": 4.8,
+   "invalid": 0
+  },
+  "meat_off_grill": {
+   "success": 100,
+   "episodes": 100,
+   "rate": 1.0,
+   "mean_keyframes": 5.0,
+   "invalid": 2
+  },
+  "light_bulb_in": {
+   "success": 88,
+   "episodes": 100,
+   "rate": 0.88,
+   "mean_keyframes": 7.0,
+   "invalid": 3
+  },
+  "put_groceries_in_cupboard": {
+   "success": 77,
+   "episodes": 100,
+   "rate": 0.77,
+   "mean_keyframes": 5.0,
+   "invalid": 1
+  },
+  "place_wine_at_rack_location": {
+   "success": 93,
+   "episodes": 100,
+   "rate": 0.93,
+   "mean_keyframes": 5.0,
+   "invalid": 0
+  },
+  "open_drawer": {
+   "success": 96,
+   "episodes": 100,
+   "rate": 0.96,
+   "mean_keyframes": 3.0,
+   "invalid": 0
+  },
+  "insert_onto_square_peg": {
+   "success": 86,
+   "episodes": 100,
+   "rate": 0.86,
+   "mean_keyframes": 5.0,
+   "invalid": 0
+  },
+  "stack_cups": {
+   "success": 100,
+   "episodes": 100,
+   "rate": 1.0,
+   "mean_keyframes": 10.0,
+   "invalid": 0
+  },
+  "stack_blocks": {
+   "success": 81,
+   "episodes": 100,
+   "rate": 0.81,
+   "mean_keyframes": 16.7,
+   "invalid": 3
+  },
+  "place_cups": {
+   "success": 63,
+   "episodes": 100,
+   "rate": 0.63,
+   "mean_keyframes": 13.3,
+   "invalid": 3
+  },
+  "put_item_in_drawer": {
+   "success": 98,
+   "episodes": 100,
+   "rate": 0.98,
+   "mean_keyframes": 12.0,
+   "invalid": 15
+  }
+ },
+ "mean": 0.885
+}

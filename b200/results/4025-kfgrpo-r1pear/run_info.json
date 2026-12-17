@@ -1,0 +1,73 @@
+{
+ "run": {
+  "run": "4025-kfgrpo-r1pear",
+  "head": "joint",
+  "updates": 20,
+  "rollouts": 4760,
+  "elapsed_h": 4.06,
+  "balanced_first": 22.0,
+  "balanced_last": 19.9,
+  "balanced_max": 22.0,
+  "evals": "u0010=51.1; u0020=49.1",
+  "policy": "4020-kftrain-v6joint/final",
+  "lr": 5e-06,
+  "head_lr": 5e-06,
+  "readout_lr": "",
+  "sample_temperature": 1.0,
+  "topk": 0,
+  "ppo_epochs": 1,
+  "minibatches": 1,
+  "eps_low": 0.2,
+  "eps_high": 0.28,
+  "groups_per_rank": 4,
+  "group_size": 8,
+  "max_updates": 20,
+  "hours": 0.0,
+  "clip": 1.0
+ },
+ "evals": [
+  [
+   "u0010",
+   51.1,
+   "4026-kfeval-r1u10"
+  ],
+  [
+   "u0020",
+   49.1,
+   "4027-kfeval-r1u20"
+  ]
+ ],
+ "args": {
+  "ckpt": "/raid/mc1max/zeyu/jevbot/models/matilda-decision-v1",
+  "policy": "/raid/mc1max/zeyu/jevbot/runs/4020-kftrain-v6joint/final",
+  "tasks": "",
+  "gpus": 4,
+  "sims_per_rank": 16,
+  "group_size": 8,
+  "groups_per_rank": 4,
+  "max_keyframes": 25,
+  "init_rates": "/raid/mc1max/zeyu/jevbot/runs/4021-kfeval-v6joint/eval_summary.json",
+  "min_weight": 0.03,
+  "ema": 0.3,
+  "lr": 5e-06,
+  "head_lr": 5e-06,
+  "lora_r": 32,
+  "clip": 1.0,
+  "sample_temperature": 1.0,
+  "topk": 0,
+  "ppo_epochs": 1,
+  "minibatches": 1,
+  "eps_low": 0.2,
+  "eps_high": 0.28,
+  "infer_batch": 16,
+  "train_batch": 4,
+  "max_updates": 20,
+  "save_every": 5,
+  "curves_every": 5,
+  "hours": 0.0,
+  "seed": 0,
+  "run_dir": "/raid/mc1max/zeyu/jevbot/runs/4025-kfgrpo-r1pear",
+  "env_sh": "/raid/mc1max/zeyu/jevbot/code/sim_env.sh",
+  "init_policy": "/raid/mc1max/zeyu/jevbot/runs/4020-kftrain-v6joint/final"
+ }
+}

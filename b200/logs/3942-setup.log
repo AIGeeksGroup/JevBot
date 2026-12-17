@@ -1,0 +1,190 @@
+[setup] 2026-12-12T06:21:37Z on dgx.mc1.maincode.com job 3942
+Retrieving notices: ...working... done
+Channels:
+ - conda-forge
+Platform: linux-64
+Collecting package metadata (repodata.json): ...working... done
+Solving environment: ...working... done
+
+## Package Plan ##
+
+  environment location: /raid/mc1max/zeyu/jevbot/conda
+
+  added / updated specs:
+    - pip
+    - python=3.12
+
+
+The following packages will be downloaded:
+
+    package                    |            build
+    ---------------------------|-----------------
+    ca-certificates-2026.11.20 |       hbd8a1cb_0         121 KB  conda-forge
+    ld_impl_linux-64-2.46.1    |default_hbd61a6d_103         725 KB  conda-forge
+    libexpat-2.11.0            |       hd2095e1_0          82 KB  conda-forge
+    libffi-3.7.0               |       h81df57d_1          66 KB  conda-forge
+    libgcc-16.2.0              |       ha9f2e26_8         1.0 MB  conda-forge
+    libgomp-16.2.0             |       he0feb66_8         627 KB  conda-forge
+    liblzma-5.8.5              |       h7cc23a3_0         113 KB  conda-forge
+    libpython-3.12.16          |ha57cdbe_0_cpython         8.4 MB  conda-forge
+    libsqlite-3.55.0           |     h0737f62_100         975 KB  conda-forge
+    libuuid-2.42.4             |       hcfc3c73_1          35 KB  conda-forge
+    libzlib-1.3.2              |       hc0fcb76_4          63 KB  conda-forge
+    ncurses-6.6                |       hdb14827_1         890 KB  conda-forge
+    openssl-3.6.5              |       h781a0a9_0         3.0 MB  conda-forge
+    packaging-26.4             |     pyhc364b38_0         121 KB  conda-forge
+    pip-26.3.1                 |     pyh8b19718_0         1.1 MB  conda-forge
+    python-3.12.16             |h5f976f7_0_cpython        21.9 MB  conda-forge
+    readline-8.3               |       h45f7bd0_2         368 KB  conda-forge
+    setuptools-84.2.1          |     pyhe730653_0         554 KB  conda-forge
+    tk-8.6.13                  | noxft_h1df4ec4_4         3.4 MB  conda-forge
+    tzdata-2026e               |       h5d301ff_0         116 KB  conda-forge
+    wheel-0.48.0               |     pyhd8ed1ab_0          34 KB  conda-forge
+    zstd-1.5.7                 |       hb78ec9c_7         587 KB  conda-forge
+    ------------------------------------------------------------
+                                           Total:        44.2 MB
+
+The following NEW packages will be INSTALLED:
+
+  _openmp_mutex      conda-forge/linux-64::_openmp_mutex-4.5-20_gnu 
+  bzip2              conda-forge/linux-64::bzip2-1.0.8-hda65f42_10 
+  ca-certificates    conda-forge/noarch::ca-certificates-2026.11.20-hbd8a1cb_0 
+  ld_impl_linux-64   conda-forge/linux-64::ld_impl_linux-64-2.46.1-default_hbd61a6d_103 
+  libexpat           conda-forge/linux-64::libexpat-2.11.0-hd2095e1_0 
+  libffi             conda-forge/linux-64::libffi-3.7.0-h81df57d_1 
+  libgcc             conda-forge/linux-64::libgcc-16.2.0-ha9f2e26_8 
+  libgomp            conda-forge/linux-64::libgomp-16.2.0-he0feb66_8 
+  liblzma            conda-forge/linux-64::liblzma-5.8.5-h7cc23a3_0 
+  libnsl             conda-forge/linux-64::libnsl-2.0.1-hb9d3cd8_1 
+  libpython          conda-forge/linux-64::libpython-3.12.16-ha57cdbe_0_cpython 
+  libsqlite          conda-forge/linux-64::libsqlite-3.55.0-h0737f62_100 
+  libuuid            conda-forge/linux-64::libuuid-2.42.4-hcfc3c73_1 
+  libxcrypt          conda-forge/linux-64::libxcrypt-4.4.38-h280c20c_0 
+  libzlib            conda-forge/linux-64::libzlib-1.3.2-hc0fcb76_4 
+  ncurses            conda-forge/linux-64::ncurses-6.6-hdb14827_1 
+  openssl            conda-forge/linux-64::openssl-3.6.5-h781a0a9_0 
+  packaging          conda-forge/noarch::packaging-26.4-pyhc364b38_0 
+  pip                conda-forge/noarch::pip-26.3.1-pyh8b19718_0 
+  python             conda-forge/linux-64::python-3.12.16-h5f976f7_0_cpython 
+  readline           conda-forge/linux-64::readline-8.3-h45f7bd0_2 
+  setuptools         conda-forge/noarch::setuptools-84.2.1-pyhe730653_0 
+  tk                 conda-forge/linux-64::tk-8.6.13-noxft_h1df4ec4_4 
+  tzdata             conda-forge/noarch::tzdata-2026e-h5d301ff_0 
+  wheel              conda-forge/noarch::wheel-0.48.0-pyhd8ed1ab_0 
+  zstd               conda-forge/linux-64::zstd-1.5.7-hb78ec9c_7 
+
+
+Preparing transaction: ...working... done
+Verifying transaction: ...working... done
+Executing transaction: ...working... done
+WARNING: huggingface-hub 2.7.0 does not provide the extra 'cli'
+[setup] torch 2.10.0+cu128 cuda 12.8 transformers 5.19.0 peft 0.21.2
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+patched 1
+WARNING: Target directory /raid/mc1max/zeyu/jevbot/env/pylib/bin already exists. Specify --upgrade to force replacement.
+/raid/mc1max/zeyu/jevbot/env/CoppeliaSim/libcoppeliaSim.so
+/raid/mc1max/zeyu/jevbot/env/CoppeliaSim/libcoppeliaSim.so.1
+_cffi_backend.cpython-312-x86_64-linux-gnu.so
+annotated_types
+annotated_types-0.8.0.dist-info
+bin
+certifi
+certifi-2026.11.20.dist-info
+cffi
+cffi-2.1.1.dist-info
+charset_normalizer
+charset_normalizer-3.5.3.dist-info
+coreweave_evaluations
+cwevals-0.0.1b3.dist-info
+distro
+distro-1.9.0.dist-info
+einops
+einops-0.8.2.dist-info
+fla
+fla_core-0.5.2.dist-info
+flash_linear_attention-0.5.2.dist-info
+git
+gitdb
+gitdb-4.0.12.dist-info
+gitpython-3.2.1.dist-info
+google
+httpcore
+httpcore-1.0.9.dist-info
+httpx
+httpx-0.29.0.dist-info
+natsort
+natsort-8.4.0.dist-info
+opentelemetry
+opentelemetry_api-1.46.1.dist-info
+opentelemetry_exporter_otlp_proto_common-1.46.1.dist-info
+opentelemetry_proto-1.46.1.dist-info
+opentelemetry_sdk-1.46.1.dist-info
+opentelemetry_semantic_conventions-0.67b1.dist-info
+package_readme.md
+platformdirs
+platformdirs-4.14.10.dist-info
+protobuf-7.37.0.dist-info
+[setup] pyrep + rlbench import ok
+[90mHint: The `hf-cli` skill is not installed. Run `hf skills add -g` to teach your AI agents how to use the `hf` CLI.[0m
+Fetching 26 files:   0%|          | 0/26 [00:00<?, ?it/s]Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 26 files:   4%|▍         | 1/26 [00:00<00:12,  2.01it/s]Fetching 26 files:  35%|███▍      | 9/26 [03:09<06:10, 21.80s/it]Fetching 26 files:  38%|███▊      | 10/26 [03:12<05:06, 19.15s/it]Fetching 26 files:  42%|████▏     | 11/26 [04:35<07:27, 29.82s/it]Fetching 26 files:  46%|████▌     | 12/26 [04:47<06:08, 26.30s/it]Fetching 26 files:  50%|█████     | 13/26 [04:47<04:29, 20.73s/it]Fetching 26 files:  54%|█████▍    | 14/26 [04:48<03:11, 15.97s/it]Fetching 26 files:  58%|█████▊    | 15/26 [04:48<02:12, 12.07s/it]Fetching 26 files:  62%|██████▏   | 16/26 [05:01<02:02, 12.26s/it]Fetching 26 files:  65%|██████▌   | 17/26 [05:02<01:21,  9.04s/it]Fetching 26 files:  69%|██████▉   | 18/26 [05:02<00:52,  6.61s/it]Fetching 26 files:  73%|███████▎  | 19/26 [05:03<00:34,  4.86s/it]Fetching 26 files:  77%|███████▋  | 20/26 [05:29<01:07, 11.23s/it]Fetching 26 files:  81%|████████  | 21/26 [06:24<02:00, 24.06s/it]Fetching 26 files:  85%|████████▍ | 22/26 [06:28<01:11, 17.98s/it]Fetching 26 files:  88%|████████▊ | 23/26 [06:33<00:42, 14.14s/it]Fetching 26 files:  92%|█████████▏| 24/26 [06:43<00:26, 13.10s/it]Fetching 26 files:  96%|█████████▌| 25/26 [06:47<00:10, 10.14s/it]Fetching 26 files: 100%|██████████| 26/26 [06:48<00:00,  7.41s/it]Fetching 26 files: 100%|██████████| 26/26 [06:48<00:00, 15.70s/it]
+[32m✓ Downloaded[0m
+  path: /raid/mc1max/zeyu/jevbot/models/matilda-decision-v1
+49G	/raid/mc1max/zeyu/jevbot/models/matilda-decision-v1
+LICENSE
+README.md
+chat_template.jinja
+config.json
+decision_config.json
+matilda_decision_engine.py
+matilda_decision_runtime.py
+model-00001-of-00011.safetensors
+model-00002-of-00011.safetensors
+model-00003-of-00011.safetensors
+model-00004-of-00011.safetensors
+model-00005-of-00011.safetensors
+model-00006-of-00011.safetensors
+model-00007-of-00011.safetensors
+model-00008-of-00011.safetensors
+model-00009-of-00011.safetensors
+model-00010-of-00011.safetensors
+model-00011-of-00011.safetensors
+model.safetensors.index.json
+modeling_matilda_decision.py
+processor_config.json
+readout.safetensors
+requirements-runtime.txt
+tokenizer.json
+tokenizer_config.json
+[setup] done 2026-12-12T06:31:02Z

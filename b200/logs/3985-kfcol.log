@@ -1,0 +1,41 @@
+[job] 2026-12-13T22:25:45Z dgx.mc1.maincode.com job=3985 gpus=none display=885
+[kf_collect] 64 sims, 1800 episodes, views=['front', 'left_shoulder', 'right_shoulder', 'wrist'], exact=False, save=/raid/mc1max/zeyu/jevbot/data/kf_v1
+[kf_collect] 50/1800 episodes, 18s
+[kf_collect] 100/1800 episodes, 37s
+[kf_collect] 150/1800 episodes, 58s
+[kf_collect] 200/1800 episodes, 74s
+[kf_collect] 250/1800 episodes, 92s
+[kf_collect] 300/1800 episodes, 111s
+[kf_collect] 350/1800 episodes, 129s
+[kf_collect] 400/1800 episodes, 146s
+[kf_collect] 450/1800 episodes, 164s
+[kf_collect] 500/1800 episodes, 181s
+[kf_collect] 550/1800 episodes, 202s
+[kf_collect] 600/1800 episodes, 221s
+[kf_collect] 650/1800 episodes, 241s
+[kf_collect] 700/1800 episodes, 261s
+[kf_collect] 750/1800 episodes, 278s
+[kf_collect] 800/1800 episodes, 293s
+[kf_collect] 850/1800 episodes, 311s
+[kf_collect] 900/1800 episodes, 333s
+[kf_collect] 950/1800 episodes, 349s
+[kf_collect] 1000/1800 episodes, 367s
+[kf_collect] 1050/1800 episodes, 386s
+[kf_collect] 1100/1800 episodes, 404s
+[kf_collect] 1150/1800 episodes, 418s
+[kf_collect] 1200/1800 episodes, 436s
+[kf_collect] 1250/1800 episodes, 455s
+[kf_collect] 1300/1800 episodes, 474s
+[kf_collect] 1350/1800 episodes, 493s
+[kf_collect] 1400/1800 episodes, 510s
+[kf_collect] 1450/1800 episodes, 528s
+[kf_collect] 1500/1800 episodes, 544s
+[kf_collect] 1550/1800 episodes, 562s
+[kf_collect] 1600/1800 episodes, 583s
+[kf_collect] 1650/1800 episodes, 602s
+[kf_collect] 1700/1800 episodes, 621s
+[kf_collect] 1750/1800 episodes, 636s
+[kf_collect] 1800/1800 episodes, 733s
+[summary] {"push_buttons": {"success": 100, "episodes": 100, "rate": 1.0, "mean_keyframes": 4.0, "invalid": 0}, "slide_block_to_color_target": {"success": 97, "episodes": 100, "rate": 0.97, "mean_keyframes": 3.5, "invalid": 1}, "place_shape_in_shape_sorter": {"success": 42, "episodes": 100, "rate": 0.42, "mean_keyframes": 4.0, "invalid": 0}, "turn_tap": {"success": 87, "episodes": 100, "rate": 0.87, "mean_keyframes": 2.0, "invalid": 0}, "put_money_in_safe": {"success": 95, "episodes": 100, "rate": 0.95, "mean_keyframes": 5.0, "invalid": 0}, "reach_and_drag": {"success": 59, "episodes": 100, "rate": 0.59, "mean_keyframes": 6.0, "invalid": 0}, "close_jar": {"success": 75, "episodes": 100, "rate": 0.75, "mean_keyframes": 6.0, "invalid": 0}, "insert_onto_square_peg": {"success": 44, "episodes": 100, "rate": 0.44, "mean_keyframes": 5.0, "invalid": 5}, "sweep_to_dustpan_of_size": {"success": 29, "episodes": 100, "rate": 0.29, "mean_keyframes": 4.8, "invalid": 0}, "meat_off_grill": {"success": 99, "episodes": 100, "rate": 0.99, "mean_keyframes": 5.0, "invalid": 2}, "light_bulb_in": {"success": 77, "episodes": 100, "rate": 0.77, "mean_keyframes": 7.0, "invalid": 5}, "put_groceries_in_cupboard": {"success": 79, "episodes": 100, "rate": 0.79, "mean_keyframes": 5.0, "invalid": 3}, "place_wine_at_rack_location": {"success": 94, "episodes": 100, "rate": 0.94, "mean_keyframes": 5.0, "invalid": 0}, "stack_cups": {"success": 92, "episodes": 100, "rate": 0.92, "mean_keyframes": 10.0, "invalid": 0}, "open_drawer": {"success": 96, "episodes": 100, "rate": 0.96, "mean_keyframes": 3.0, "invalid": 1}, "stack_blocks": {"success": 75, "episodes": 100, "rate": 0.75, "mean_keyframes": 16.9, "invalid": 15}, "place_cups": {"success": 60, "episodes": 100, "rate": 0.6, "mean_keyframes": 13.6, "invalid": 3}, "put_item_in_drawer": {"success": 79, "episodes": 100, "rate": 0.79, "mean_keyframes": 12.0, "invalid": 79}}
+[summary] mean keyframe-replay success over 18 tasks: 0.766
+[job] exit 0 2026-12-13T22:38:02Z

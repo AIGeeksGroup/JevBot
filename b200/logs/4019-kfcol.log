@@ -1,0 +1,9 @@
+[job] 2026-12-14T21:46:07Z dgx.mc1.maincode.com job=4019 gpus=none display=119
+[kf_collect] 40 sims, 200 episodes, views=['front', 'left_shoulder', 'right_shoulder', 'wrist'], exact=False, save=None
+[kf_collect] 50/200 episodes, 26s
+[kf_collect] 100/200 episodes, 52s
+[kf_collect] 150/200 episodes, 81s
+[kf_collect] 200/200 episodes, 158s
+[summary] {"put_money_in_safe": {"success": 20, "episodes": 25, "rate": 0.8, "mean_keyframes": 5.0, "invalid": 0}, "close_jar": {"success": 16, "episodes": 25, "rate": 0.64, "mean_keyframes": 6.1, "invalid": 9}, "insert_onto_square_peg": {"success": 0, "episodes": 25, "rate": 0.0, "mean_keyframes": 5.0, "invalid": 12}, "place_wine_at_rack_location": {"success": 22, "episodes": 25, "rate": 0.88, "mean_keyframes": 5.0, "invalid": 0}, "stack_cups": {"success": 16, "episodes": 25, "rate": 0.64, "mean_keyframes": 10.0, "invalid": 0}, "light_bulb_in": {"success": 12, "episodes": 25, "rate": 0.48, "mean_keyframes": 7.0, "invalid": 0}, "place_cups": {"success": 6, "episodes": 25, "rate": 0.24, "mean_keyframes": 13.6, "invalid": 0}, "stack_blocks": {"success": 7, "episodes": 25, "rate": 0.28, "mean_keyframes": 16.8, "invalid": 0}}
+[summary] mean keyframe-replay success over 8 tasks: 0.495
+[job] exit 0 2026-12-14T21:48:47Z

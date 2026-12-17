@@ -1,0 +1,12 @@
+{
+ "tasks": {
+  "reach_target": {
+   "success": 0,
+   "episodes": 2,
+   "rate": 0.0
+  }
+ },
+ "mean": 0.0,
+ "policy": "",
+ "mode": "eval"
+}

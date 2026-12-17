@@ -1,0 +1,96 @@
+{
+ "tasks": {
+  "slide_block_to_color_target": {
+   "success": 10,
+   "episodes": 25,
+   "rate": 0.4
+  },
+  "place_wine_at_rack_location": {
+   "success": 5,
+   "episodes": 25,
+   "rate": 0.2
+  },
+  "turn_tap": {
+   "success": 10,
+   "episodes": 25,
+   "rate": 0.4
+  },
+  "sweep_to_dustpan_of_size": {
+   "success": 10,
+   "episodes": 25,
+   "rate": 0.4
+  },
+  "push_buttons": {
+   "success": 6,
+   "episodes": 25,
+   "rate": 0.24
+  },
+  "close_jar": {
+   "success": 1,
+   "episodes": 25,
+   "rate": 0.04
+  },
+  "reach_and_drag": {
+   "success": 3,
+   "episodes": 25,
+   "rate": 0.12
+  },
+  "insert_onto_square_peg": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "meat_off_grill": {
+   "success": 10,
+   "episodes": 25,
+   "rate": 0.4
+  },
+  "open_drawer": {
+   "success": 2,
+   "episodes": 25,
+   "rate": 0.08
+  },
+  "place_cups": {
+   "success": 1,
+   "episodes": 25,
+   "rate": 0.04
+  },
+  "put_groceries_in_cupboard": {
+   "success": 2,
+   "episodes": 25,
+   "rate": 0.08
+  },
+  "put_item_in_drawer": {
+   "success": 3,
+   "episodes": 25,
+   "rate": 0.12
+  },
+  "put_money_in_safe": {
+   "success": 4,
+   "episodes": 25,
+   "rate": 0.16
+  },
+  "light_bulb_in": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "place_shape_in_shape_sorter": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "stack_blocks": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "stack_cups": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  }
+ },
+ "mean": 0.1488888888888889,
+ "policy": "/raid/mc1max/zeyu/jevbot/runs/3987-kftrain-v1/final"
+}

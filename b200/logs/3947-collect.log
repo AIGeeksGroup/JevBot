@@ -1,0 +1,8 @@
+[job] 2026-12-12T06:37:15Z dgx.mc1.maincode.com job=3947 gpus=none display=847
+[collect] 64 sims, 1800 episodes, split=train, save=/raid/mc1max/zeyu/jevbot/data/expert_v1
+[collect] 25/1800 episodes, 28s
+[collect] 50/1800 episodes, 51s
+[collect] 75/1800 episodes, 74s
+[collect] 100/1800 episodes, 100s
+[collect] 125/1800 episodes, 116s
+slurmstepd-dgx: error: *** JOB 3947 ON dgx CANCELLED AT 2026-12-12T17:39:22 ***

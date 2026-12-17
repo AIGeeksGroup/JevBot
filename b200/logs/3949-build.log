@@ -1,0 +1,45 @@
+/var/spool/slurmd/job03949/slurm_script: line 19: nvcc: command not found
+      json_out["return_val"] = hook(**hook_input["kwargs"])
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py", line 181, in prepare_metadata_for_build_wheel
+      return hook(metadata_directory, config_settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/build_meta.py", line 380, in prepare_metadata_for_build_wheel
+      self.run_setup()
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/build_meta.py", line 317, in run_setup
+      exec(code, locals())  # noqa: S102 # exec is intentional here
+      ^^^^^^^^^^^^^^^^^^^^
+    File "<string>", line 172, in <module>
+    File "<string>", line 68, in get_cuda_bare_metal_version
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/subprocess.py", line 466, in check_output
+      return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/subprocess.py", line 548, in run
+      with Popen(*popenargs, **kwargs) as process:
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/subprocess.py", line 1026, in __init__
+      self._execute_child(args, executable, preexec_fn, close_fds,
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/subprocess.py", line 1955, in _execute_child
+      raise child_exception_type(errno_num, err_msg, err_filename)
+  FileNotFoundError: [Errno 2] No such file or directory: '/usr/local/cuda-12.8/bin/nvcc'
+  error: subprocess-exited-with-error
+  
+  × Preparing metadata (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> No available output.
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  full command: /raid/mc1max/zeyu/jevbot/conda/bin/python3.12 /raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py prepare_metadata_for_build_wheel /raid/mc1max/zeyu/jevbot/tmp/build_3949/tmpuijy7wv6
+  cwd: /raid/mc1max/zeyu/jevbot/tmp/build_3949/pip-install-q7blscb8/causal-conv1d_7035b2af82fb4b9a97d0676d5a7e8f9b
+  Preparing metadata (pyproject.toml): finished with status 'error'
+error: metadata-generation-failed
+
+× Encountered error while generating package metadata.
+╰─> causal-conv1d
+
+note: This is an issue with the package mentioned above, not pip.
+hint: See above for details.
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'causal_conv1d'
+[job] exit 1 2026-12-12T06:42:17Z

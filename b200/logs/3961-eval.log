@@ -1,0 +1,2 @@
+[job] 2026-12-12T13:13:38Z dgx.mc1.maincode.com job=3961 gpus=0,1,2,3 display=861
+slurmstepd-dgx: error: *** JOB 3961 ON dgx CANCELLED AT 2026-12-13T00:13:43 ***

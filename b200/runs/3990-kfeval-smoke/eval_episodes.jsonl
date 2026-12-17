@@ -1,0 +1,6 @@
+{"task": "turn_tap", "variation": 0, "seed": 1000000, "success": true, "rounds": 1, "invalid": 0, "seconds": 29.7}
+{"task": "push_buttons", "variation": 0, "seed": 1000000, "success": false, "rounds": 25, "invalid": 0, "seconds": 44.0}
+{"task": "close_jar", "variation": 0, "seed": 1000000, "success": false, "rounds": 25, "invalid": 0, "seconds": 42.9}
+{"task": "push_buttons", "variation": 1, "seed": 1000001, "success": false, "rounds": 25, "invalid": 0, "seconds": 42.9}
+{"task": "turn_tap", "variation": 1, "seed": 1000001, "success": false, "rounds": 25, "invalid": 0, "seconds": 43.1}
+{"task": "close_jar", "variation": 1, "seed": 1000001, "success": false, "rounds": 25, "invalid": 0, "seconds": 42.0}

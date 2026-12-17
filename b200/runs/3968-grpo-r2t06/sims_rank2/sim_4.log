@@ -1,0 +1,17 @@
+[sim] ready on /tmp/jevbot_sim_44368_4.sock
+Traceback (most recent call last):
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/sim_worker.py", line 243, in <module>
+    main()
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/sim_worker.py", line 224, in main
+    msg = conn.recv()
+          ^^^^^^^^^^^
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 250, in recv
+    buf = self._recv_bytes()
+          ^^^^^^^^^^^^^^^^^^
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 430, in _recv_bytes
+    buf = self._recv(4)
+          ^^^^^^^^^^^^^
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 399, in _recv
+    raise EOFError
+EOFError
+QMutex: destroying locked mutex

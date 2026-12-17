@@ -1,0 +1,22 @@
+{
+ "step": 1232,
+ "args": {
+  "ckpt": "/raid/mc1max/zeyu/jevbot/models/matilda-decision-v1",
+  "data": "/raid/mc1max/zeyu/jevbot/data/kf_v2",
+  "out": "/raid/mc1max/zeyu/jevbot/runs/3995-kftrain-v2b200",
+  "init_policy": "",
+  "gpus": 4,
+  "epochs": 4.0,
+  "batch": 4,
+  "accum": 2,
+  "lr": 0.0001,
+  "head_lr": 0.001,
+  "lora_r": 32,
+  "label_smoothing": 0.05,
+  "val_frac": 0.03
+ },
+ "kf_bins": [
+  200,
+  144
+ ]
+}

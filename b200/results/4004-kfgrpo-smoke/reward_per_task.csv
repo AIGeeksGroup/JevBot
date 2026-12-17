@@ -1,0 +1,16 @@
+window,updates,task,success,episodes,rate
+0,1-5,close_jar,8,16,0.5
+0,1-5,light_bulb_in,0,8,0.0
+0,1-5,meat_off_grill,0,8,0.0
+0,1-5,open_drawer,14,16,0.875
+0,1-5,place_cups,0,8,0.0
+0,1-5,place_shape_in_shape_sorter,1,24,0.0417
+0,1-5,place_wine_at_rack_location,8,32,0.25
+0,1-5,push_buttons,25,32,0.7812
+0,1-5,put_groceries_in_cupboard,14,24,0.5833
+0,1-5,put_item_in_drawer,5,8,0.625
+0,1-5,put_money_in_safe,15,24,0.625
+0,1-5,reach_and_drag,17,24,0.7083
+0,1-5,slide_block_to_color_target,5,8,0.625
+0,1-5,sweep_to_dustpan_of_size,8,8,1.0
+0,1-5,turn_tap,8,8,1.0

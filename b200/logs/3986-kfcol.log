@@ -1,0 +1,14 @@
+[job] 2026-12-13T22:25:45Z dgx.mc1.maincode.com job=3986 gpus=none display=886
+[kf_collect] 48 sims, 450 episodes, views=['front', 'left_shoulder', 'right_shoulder', 'wrist'], exact=False, save=None
+[kf_collect] 50/450 episodes, 18s
+[kf_collect] 100/450 episodes, 39s
+[kf_collect] 150/450 episodes, 58s
+[kf_collect] 200/450 episodes, 81s
+[kf_collect] 250/450 episodes, 100s
+[kf_collect] 300/450 episodes, 121s
+[kf_collect] 350/450 episodes, 145s
+[kf_collect] 400/450 episodes, 167s
+[kf_collect] 450/450 episodes, 258s
+[summary] {"slide_block_to_color_target": {"success": 21, "episodes": 25, "rate": 0.84, "mean_keyframes": 3.4, "invalid": 1}, "push_buttons": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 3.9, "invalid": 0}, "turn_tap": {"success": 23, "episodes": 25, "rate": 0.92, "mean_keyframes": 2.0, "invalid": 0}, "reach_and_drag": {"success": 15, "episodes": 25, "rate": 0.6, "mean_keyframes": 6.0, "invalid": 0}, "put_money_in_safe": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 5.0, "invalid": 0}, "insert_onto_square_peg": {"success": 9, "episodes": 25, "rate": 0.36, "mean_keyframes": 5.0, "invalid": 4}, "close_jar": {"success": 17, "episodes": 25, "rate": 0.68, "mean_keyframes": 6.2, "invalid": 3}, "meat_off_grill": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 5.0, "invalid": 0}, "put_groceries_in_cupboard": {"success": 20, "episodes": 25, "rate": 0.8, "mean_keyframes": 5.0, "invalid": 3}, "sweep_to_dustpan_of_size": {"success": 5, "episodes": 25, "rate": 0.2, "mean_keyframes": 4.8, "invalid": 0}, "place_shape_in_shape_sorter": {"success": 10, "episodes": 25, "rate": 0.4, "mean_keyframes": 4.0, "invalid": 0}, "open_drawer": {"success": 22, "episodes": 25, "rate": 0.88, "mean_keyframes": 3.0, "invalid": 0}, "place_wine_at_rack_location": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 5.0, "invalid": 0}, "stack_cups": {"success": 23, "episodes": 25, "rate": 0.92, "mean_keyframes": 10.0, "invalid": 0}, "light_bulb_in": {"success": 18, "episodes": 25, "rate": 0.72, "mean_keyframes": 7.0, "invalid": 0}, "place_cups": {"success": 11, "episodes": 25, "rate": 0.44, "mean_keyframes": 13.0, "invalid": 0}, "stack_blocks": {"success": 20, "episodes": 25, "rate": 0.8, "mean_keyframes": 16.7, "invalid": 0}, "put_item_in_drawer": {"success": 20, "episodes": 25, "rate": 0.8, "mean_keyframes": 12.0, "invalid": 18}}
+[summary] mean keyframe-replay success over 18 tasks: 0.742
+[job] exit 0 2026-12-13T22:30:05Z

@@ -1,0 +1,21 @@
+{
+ "tasks": {
+  "turn_tap": {
+   "success": 1,
+   "episodes": 2,
+   "rate": 0.5
+  },
+  "push_buttons": {
+   "success": 0,
+   "episodes": 2,
+   "rate": 0.0
+  },
+  "close_jar": {
+   "success": 0,
+   "episodes": 2,
+   "rate": 0.0
+  }
+ },
+ "mean": 0.16666666666666666,
+ "policy": "/raid/mc1max/zeyu/jevbot/runs/3989-kftrain-smoke/final"
+}

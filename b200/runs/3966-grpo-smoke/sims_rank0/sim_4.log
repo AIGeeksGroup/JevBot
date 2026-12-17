@@ -1,0 +1,29 @@
+[sim] ready on /tmp/jevbot_sim_2205329_4.sock
+Traceback (most recent call last):
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/sim_worker.py", line 231, in main
+    conn.send(("ok", worker.step(msg[1])))
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 206, in send
+    self._send_bytes(_ForkingPickler.dumps(obj))
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 421, in _send_bytes
+    self._send(buf)
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/sim_worker.py", line 243, in <module>
+    main()
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/sim_worker.py", line 238, in main
+    conn.send(("error", traceback.format_exc()))
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 206, in send
+    self._send_bytes(_ForkingPickler.dumps(obj))
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 427, in _send_bytes
+    self._send(header + buf)
+  File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/multiprocessing/connection.py", line 384, in _send
+    n = write(self._handle, buf)
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+QMutex: destroying locked mutex

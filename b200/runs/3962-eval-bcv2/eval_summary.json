@@ -1,0 +1,97 @@
+{
+ "tasks": {
+  "push_buttons": {
+   "success": 13,
+   "episodes": 25,
+   "rate": 0.52
+  },
+  "turn_tap": {
+   "success": 6,
+   "episodes": 25,
+   "rate": 0.24
+  },
+  "meat_off_grill": {
+   "success": 5,
+   "episodes": 25,
+   "rate": 0.2
+  },
+  "close_jar": {
+   "success": 6,
+   "episodes": 25,
+   "rate": 0.24
+  },
+  "open_drawer": {
+   "success": 3,
+   "episodes": 25,
+   "rate": 0.12
+  },
+  "slide_block_to_color_target": {
+   "success": 3,
+   "episodes": 25,
+   "rate": 0.12
+  },
+  "sweep_to_dustpan_of_size": {
+   "success": 2,
+   "episodes": 25,
+   "rate": 0.08
+  },
+  "reach_and_drag": {
+   "success": 4,
+   "episodes": 25,
+   "rate": 0.16
+  },
+  "place_wine_at_rack_location": {
+   "success": 1,
+   "episodes": 25,
+   "rate": 0.04
+  },
+  "place_shape_in_shape_sorter": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "put_money_in_safe": {
+   "success": 2,
+   "episodes": 25,
+   "rate": 0.08
+  },
+  "insert_onto_square_peg": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "light_bulb_in": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "stack_cups": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "put_groceries_in_cupboard": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "stack_blocks": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "place_cups": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "put_item_in_drawer": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  }
+ },
+ "mean": 0.1,
+ "policy": "/raid/mc1max/zeyu/jevbot/runs/3959-bc-v2/final",
+ "mode": "eval"
+}

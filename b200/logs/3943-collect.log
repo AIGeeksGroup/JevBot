@@ -1,0 +1,13 @@
+[job] 2026-12-12T06:31:38Z dgx.mc1.maincode.com job=3943 gpus=none display=843
+Traceback (most recent call last):
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/collect.py", line 145, in <module>
+    main()
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/collect.py", line 99, in main
+    sims = start_pool(args.sims, args.run_dir, args.env_sh)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/../rlbench_rl/simpool.py", line 80, in start_pool
+    sim.connect()
+  File "/raid/mc1max/zeyu/jevbot/code/jevbot/rlbench_rl/../rlbench_rl/simpool.py", line 42, in connect
+    raise SimError(f"sim {self.index} exited with {self.proc.returncode}; see sim_{self.index}.log")
+rlbench_rl.simpool.SimError: sim 0 exited with -6; see sim_0.log
+[job] exit 1 2026-12-12T06:31:41Z

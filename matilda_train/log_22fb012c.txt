@@ -1,0 +1,1628 @@
+11 /workspace/env/sysroot/usr/bin/Xvfb.patched :99 -screen 0 1280x1024x24 -nolisten tcp -xkbdir /workspace/env/sysroot/usr/share/X11/xkb +extension GLX +render -noreset
+GPU[0]		: Card Series: 		AMD Instinct MI355X
+[sim] 16 simulation processes ready
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   0%|          | 1/1183 [00:01<35:41,  1.81s/it]Loading weights:   1%|          | 9/1183 [00:01<03:05,  6.34it/s]Loading weights:   1%|          | 14/1183 [00:02<02:20,  8.33it/s]Loading weights:   2%|▏         | 23/1183 [00:02<01:11, 16.16it/s]Loading weights:   2%|▏         | 29/1183 [00:02<01:10, 16.44it/s]Loading weights:   3%|▎         | 37/1183 [00:02<00:48, 23.65it/s]Loading weights:   4%|▎         | 43/1183 [00:03<00:53, 21.13it/s]Loading weights:   4%|▍         | 48/1183 [00:03<01:03, 17.76it/s]Loading weights:   4%|▍         | 53/1183 [00:03<00:56, 19.86it/s]Loading weights:   5%|▌         | 61/1183 [00:03<00:43, 25.71it/s]Loading weights:   5%|▌         | 65/1183 [00:04<00:47, 23.35it/s]Loading weights:   6%|▌         | 69/1183 [00:04<00:57, 19.43it/s]Loading weights:   6%|▋         | 76/1183 [00:04<00:45, 24.51it/s]Loading weights:   7%|▋         | 80/1183 [00:05<00:58, 18.75it/s]Loading weights:   7%|▋         | 83/1183 [00:05<00:57, 19.02it/s]Loading weights:   8%|▊         | 89/1183 [00:05<00:45, 23.82it/s]Loading weights:   8%|▊         | 93/1183 [00:05<00:45, 23.75it/s]Loading weights:   8%|▊         | 96/1183 [00:05<00:56, 19.20it/s]Loading weights:   8%|▊         | 99/1183 [00:06<01:22, 13.15it/s]Loading weights:   9%|▉         | 106/1183 [00:06<00:57, 18.78it/s]Loading weights:   9%|▉         | 111/1183 [00:06<00:51, 20.84it/s]Loading weights:  10%|▉         | 117/1183 [00:06<00:48, 22.00it/s]Loading weights:  10%|█         | 120/1183 [00:07<00:57, 18.47it/s]Loading weights:  11%|█         | 129/1183 [00:07<00:38, 27.18it/s]Loading weights:  11%|█         | 133/1183 [00:07<00:54, 19.28it/s]Loading weights:  12%|█▏        | 143/1183 [00:07<00:36, 28.83it/s]Loading weights:  13%|█▎        | 148/1183 [00:08<00:42, 24.08it/s]Loading weights:  13%|█▎        | 152/1183 [00:08<00:44, 23.25it/s]Loading weights:  13%|█▎        | 155/1183 [00:08<00:42, 24.21it/s]Loading weights:  13%|█▎        | 159/1183 [00:08<00:38, 26.43it/s]Loading weights:  14%|█▍        | 168/1183 [00:08<00:28, 35.72it/s]Loading weights:  15%|█▍        | 173/1183 [00:08<00:36, 27.48it/s]Loading weights:  15%|█▌        | 183/1183 [00:09<00:30, 32.60it/s]Loading weights:  16%|█▌        | 187/1183 [00:09<00:34, 29.09it/s]Loading weights:  17%|█▋        | 198/1183 [00:09<00:24, 40.98it/s]Loading weights:  17%|█▋        | 203/1183 [00:09<00:31, 31.37it/s]Loading weights:  17%|█▋        | 207/1183 [00:10<00:38, 25.22it/s]Loading weights:  18%|█▊        | 211/1183 [00:10<00:35, 27.26it/s]Loading weights:  18%|█▊        | 218/1183 [00:10<00:28, 34.04it/s]Loading weights:  19%|█▉        | 224/1183 [00:10<00:27, 34.88it/s]Loading weights:  19%|█▉        | 229/1183 [00:10<00:32, 29.67it/s]Loading weights:  20%|█▉        | 235/1183 [00:10<00:27, 33.96it/s]Loading weights:  20%|██        | 239/1183 [00:11<00:37, 25.36it/s]Loading weights:  21%|██        | 243/1183 [00:11<00:35, 26.74it/s]Loading weights:  21%|██        | 249/1183 [00:11<00:28, 32.54it/s]Loading weights:  21%|██▏       | 253/1183 [00:11<00:37, 25.11it/s]Loading weights:  22%|██▏       | 257/1183 [00:11<00:41, 22.45it/s]Loading weights:  22%|██▏       | 260/1183 [00:12<00:47, 19.34it/s]Loading weights:  22%|██▏       | 264/1183 [00:12<00:41, 22.06it/s]Loading weights:  23%|██▎       | 274/1183 [00:12<00:25, 35.74it/s]Loading weights:  24%|██▎       | 279/1183 [00:12<00:37, 24.26it/s]Loading weights:  24%|██▍       | 288/1183 [00:12<00:26, 34.14it/s]Loading weights:  25%|██▍       | 293/1183 [00:13<00:36, 24.60it/s]Loading weights:  25%|██▌       | 301/1183 [00:13<00:30, 28.84it/s]Loading weights:  26%|██▌       | 306/1183 [00:13<00:31, 28.18it/s]Loading weights:  26%|██▌       | 310/1183 [00:13<00:33, 26.40it/s]Loading weights:  27%|██▋       | 314/1183 [00:13<00:34, 24.96it/s]Loading weights:  27%|██▋       | 317/1183 [00:14<00:33, 25.64it/s]Loading weights:  28%|██▊       | 329/1183 [00:14<00:20, 42.26it/s]Loading weights:  28%|██▊       | 334/1183 [00:14<00:26, 32.27it/s]Loading weights:  29%|██▉       | 341/1183 [00:14<00:21, 38.34it/s]Loading weights:  29%|██▉       | 346/1183 [00:14<00:27, 30.74it/s]Loading weights:  30%|███       | 357/1183 [00:14<00:18, 43.65it/s]Loading weights:  31%|███       | 363/1183 [00:15<00:27, 30.32it/s]Loading weights:  31%|███       | 368/1183 [00:15<00:28, 28.93it/s]Loading weights:  31%|███▏      | 372/1183 [00:15<00:26, 30.71it/s]Loading weights:  32%|███▏      | 382/1183 [00:15<00:19, 41.77it/s]Loading weights:  33%|███▎      | 388/1183 [00:15<00:23, 33.76it/s]Loading weights:  33%|███▎      | 393/1183 [00:16<00:22, 35.25it/s]Loading weights:  34%|███▎      | 398/1183 [00:16<00:27, 28.23it/s]Loading weights:  34%|███▍      | 402/1183 [00:16<00:27, 28.24it/s]Loading weights:  34%|███▍      | 406/1183 [00:16<00:27, 28.52it/s]Loading weights:  35%|███▍      | 411/1183 [00:17<00:36, 21.00it/s]Loading weights:  35%|███▍      | 414/1183 [00:17<00:37, 20.30it/s]Loading weights:  35%|███▌      | 417/1183 [00:17<00:47, 16.07it/s]Loading weights:  35%|███▌      | 419/1183 [00:17<00:47, 16.21it/s]Loading weights:  36%|███▌      | 422/1183 [00:17<00:44, 16.94it/s]Loading weights:  37%|███▋      | 433/1183 [00:17<00:23, 31.45it/s]Loading weights:  37%|███▋      | 437/1183 [00:18<00:33, 22.10it/s]Loading weights:  37%|███▋      | 440/1183 [00:18<00:35, 21.01it/s]Loading weights:  38%|███▊      | 447/1183 [00:18<00:26, 27.67it/s]Loading weights:  38%|███▊      | 451/1183 [00:19<00:41, 17.47it/s]Loading weights:  39%|███▉      | 461/1183 [00:19<00:26, 26.93it/s]Loading weights:  39%|███▉      | 465/1183 [00:19<00:35, 20.39it/s]Loading weights:  40%|███▉      | 469/1183 [00:19<00:37, 18.96it/s]Loading weights:  40%|███▉      | 472/1183 [00:20<00:43, 16.32it/s]Loading weights:  40%|████      | 476/1183 [00:20<00:38, 18.49it/s]Loading weights:  41%|████      | 483/1183 [00:20<00:27, 25.28it/s]Loading weights:  41%|████▏     | 489/1183 [00:20<00:30, 22.64it/s]Loading weights:  42%|████▏     | 492/1183 [00:20<00:32, 21.15it/s]Loading weights:  42%|████▏     | 497/1183 [00:21<00:29, 23.07it/s]Loading weights:  43%|████▎     | 503/1183 [00:21<00:39, 17.38it/s]Loading weights:  43%|████▎     | 514/1183 [00:21<00:24, 27.68it/s]Loading weights:  44%|████▍     | 518/1183 [00:22<00:29, 22.81it/s]Loading weights:  44%|████▍     | 522/1183 [00:22<00:35, 18.51it/s]Loading weights:  44%|████▍     | 525/1183 [00:22<00:42, 15.50it/s]Loading weights:  45%|████▍     | 530/1183 [00:22<00:34, 18.81it/s]Loading weights:  45%|████▌     | 537/1183 [00:23<00:26, 24.80it/s]Loading weights:  46%|████▌     | 542/1183 [00:23<00:25, 25.62it/s]Loading weights:  46%|████▌     | 546/1183 [00:23<00:30, 21.14it/s]Loading weights:  47%|████▋     | 552/1183 [00:23<00:23, 26.80it/s]Loading weights:  47%|████▋     | 556/1183 [00:23<00:28, 22.03it/s]Loading weights:  47%|████▋     | 559/1183 [00:24<00:37, 16.74it/s]Loading weights:  48%|████▊     | 567/1183 [00:24<00:25, 23.79it/s]Loading weights:  48%|████▊     | 571/1183 [00:24<00:29, 21.06it/s]Loading weights:  49%|████▊     | 574/1183 [00:24<00:28, 21.29it/s]Loading weights:  49%|████▉     | 577/1183 [00:25<00:38, 15.60it/s]Loading weights:  49%|████▉     | 583/1183 [00:25<00:28, 21.09it/s]Loading weights:  50%|████▉     | 590/1183 [00:25<00:20, 28.53it/s]Loading weights:  50%|█████     | 595/1183 [00:25<00:23, 25.26it/s]Loading weights:  51%|█████     | 599/1183 [00:25<00:21, 27.17it/s]Loading weights:  51%|█████     | 606/1183 [00:25<00:16, 35.39it/s]Loading weights:  52%|█████▏    | 611/1183 [00:26<00:29, 19.61it/s]Loading weights:  52%|█████▏    | 620/1183 [00:26<00:20, 27.76it/s]Loading weights:  53%|█████▎    | 625/1183 [00:27<00:28, 19.85it/s]Loading weights:  53%|█████▎    | 629/1183 [00:27<00:29, 18.61it/s]Loading weights:  53%|█████▎    | 632/1183 [00:27<00:28, 19.21it/s]Loading weights:  54%|█████▍    | 636/1183 [00:27<00:26, 20.73it/s]Loading weights:  55%|█████▍    | 645/1183 [00:27<00:17, 30.64it/s]Loading weights:  55%|█████▍    | 649/1183 [00:28<00:28, 19.00it/s]Loading weights:  55%|█████▌    | 655/1183 [00:28<00:21, 24.29it/s]Loading weights:  56%|█████▌    | 661/1183 [00:28<00:22, 22.99it/s]Loading weights:  56%|█████▌    | 665/1183 [00:28<00:27, 19.03it/s]Loading weights:  57%|█████▋    | 669/1183 [00:29<00:24, 21.35it/s]Loading weights:  57%|█████▋    | 676/1183 [00:29<00:21, 23.26it/s]Loading weights:  57%|█████▋    | 679/1183 [00:29<00:28, 17.88it/s]Loading weights:  58%|█████▊    | 682/1183 [00:30<00:40, 12.30it/s]Loading weights:  58%|█████▊    | 688/1183 [00:30<00:30, 16.11it/s]Loading weights:  59%|█████▉    | 697/1183 [00:30<00:19, 25.10it/s]Loading weights:  59%|█████▉    | 701/1183 [00:30<00:28, 17.10it/s]Loading weights:  60%|█████▉    | 704/1183 [00:31<00:28, 16.53it/s]Loading weights:  60%|██████    | 712/1183 [00:31<00:20, 23.19it/s]Loading weights:  61%|██████    | 716/1183 [00:31<00:25, 18.56it/s]Loading weights:  61%|██████    | 719/1183 [00:31<00:24, 18.83it/s]Loading weights:  61%|██████▏   | 726/1183 [00:32<00:20, 22.68it/s]Loading weights:  62%|██████▏   | 729/1183 [00:32<00:21, 21.51it/s]Loading weights:  62%|██████▏   | 732/1183 [00:32<00:26, 16.75it/s]Loading weights:  62%|██████▏   | 734/1183 [00:32<00:28, 15.99it/s]Loading weights:  62%|██████▏   | 736/1183 [00:32<00:35, 12.50it/s]Loading weights:  63%|██████▎   | 742/1183 [00:33<00:25, 17.33it/s]Loading weights:  63%|██████▎   | 747/1183 [00:33<00:19, 21.98it/s]Loading weights:  64%|██████▎   | 752/1183 [00:33<00:22, 19.38it/s]Loading weights:  64%|██████▍   | 755/1183 [00:33<00:21, 19.64it/s]Loading weights:  64%|██████▍   | 758/1183 [00:33<00:21, 19.63it/s]Loading weights:  65%|██████▍   | 764/1183 [00:33<00:15, 26.86it/s]Loading weights:  65%|██████▍   | 768/1183 [00:34<00:19, 21.41it/s]Loading weights:  65%|██████▌   | 771/1183 [00:34<00:25, 16.36it/s]Loading weights:  66%|██████▌   | 779/1183 [00:34<00:16, 24.47it/s]Loading weights:  66%|██████▌   | 783/1183 [00:35<00:25, 15.78it/s]Loading weights:  67%|██████▋   | 787/1183 [00:35<00:22, 17.72it/s]Loading weights:  67%|██████▋   | 790/1183 [00:35<00:25, 15.18it/s]Loading weights:  67%|██████▋   | 793/1183 [00:35<00:25, 15.06it/s]Loading weights:  68%|██████▊   | 801/1183 [00:36<00:16, 22.65it/s]Loading weights:  68%|██████▊   | 807/1183 [00:36<00:15, 23.79it/s]Loading weights:  68%|██████▊   | 810/1183 [00:36<00:19, 18.85it/s]Loading weights:  69%|██████▉   | 818/1183 [00:36<00:13, 26.53it/s]Loading weights:  69%|██████▉   | 822/1183 [00:37<00:17, 20.92it/s]Loading weights:  70%|██████▉   | 825/1183 [00:37<00:16, 21.80it/s]Loading weights:  70%|███████   | 830/1183 [00:37<00:13, 26.36it/s]Loading weights:  71%|███████   | 835/1183 [00:37<00:12, 27.99it/s]Loading weights:  71%|███████   | 839/1183 [00:37<00:14, 24.14it/s]Loading weights:  71%|███████   | 842/1183 [00:37<00:19, 17.61it/s]Loading weights:  72%|███████▏  | 847/1183 [00:38<00:15, 21.75it/s]Loading weights:  76%|███████▌  | 902/1183 [00:38<00:02, 114.55it/s]Loading weights:  80%|████████  | 952/1183 [00:38<00:01, 190.79it/s]Loading weights:  85%|████████▌ | 1008/1183 [00:38<00:00, 269.63it/s]Loading weights:  90%|█████████ | 1070/1183 [00:38<00:00, 350.41it/s]Loading weights:  96%|█████████▌| 1131/1183 [00:38<00:00, 411.16it/s]Loading weights: 100%|█████████▉| 1179/1183 [00:38<00:00, 394.32it/s]Loading weights: 100%|██████████| 1183/1183 [00:38<00:00, 30.52it/s] 
+[model] cuda:0 loaded in 42s temperature=1.0
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   0%|          | 1/1183 [00:02<41:31,  2.11s/it]Loading weights:   1%|          | 9/1183 [00:02<03:36,  5.42it/s]Loading weights:   1%|          | 13/1183 [00:02<02:46,  7.02it/s]Loading weights:   1%|▏         | 16/1183 [00:02<02:12,  8.80it/s]Loading weights:   2%|▏         | 22/1183 [00:02<01:22, 14.13it/s]Loading weights:   2%|▏         | 26/1183 [00:03<01:13, 15.72it/s]Loading weights:   2%|▏         | 29/1183 [00:03<01:20, 14.36it/s]Loading weights:   3%|▎         | 37/1183 [00:03<00:49, 23.09it/s]Loading weights:   3%|▎         | 41/1183 [00:03<00:59, 19.25it/s]Loading weights:   4%|▎         | 44/1183 [00:03<00:57, 19.83it/s]Loading weights:   4%|▍         | 47/1183 [00:04<01:18, 14.51it/s]Loading weights:   4%|▍         | 53/1183 [00:04<00:57, 19.49it/s]Loading weights:   5%|▌         | 61/1183 [00:04<00:40, 27.64it/s]Loading weights:   5%|▌         | 65/1183 [00:04<00:42, 26.09it/s]Loading weights:   6%|▌         | 69/1183 [00:04<00:50, 22.10it/s]Loading weights:   6%|▋         | 76/1183 [00:05<00:41, 26.85it/s]Loading weights:   7%|▋         | 80/1183 [00:05<00:48, 22.72it/s]Loading weights:   7%|▋         | 83/1183 [00:05<00:48, 22.65it/s]Loading weights:   7%|▋         | 88/1183 [00:05<00:40, 26.71it/s]Loading weights:   8%|▊         | 93/1183 [00:05<00:40, 27.14it/s]Loading weights:   8%|▊         | 96/1183 [00:06<00:51, 21.01it/s]Loading weights:   8%|▊         | 99/1183 [00:06<01:00, 17.88it/s]Loading weights:   9%|▊         | 102/1183 [00:06<00:57, 18.85it/s]Loading weights:   9%|▉         | 106/1183 [00:06<00:51, 21.05it/s]Loading weights:  10%|▉         | 115/1183 [00:06<00:31, 34.12it/s]Loading weights:  10%|█         | 120/1183 [00:07<00:43, 24.59it/s]Loading weights:  11%|█         | 131/1183 [00:07<00:28, 36.74it/s]Loading weights:  11%|█▏        | 136/1183 [00:07<00:37, 28.07it/s]Loading weights:  12%|█▏        | 143/1183 [00:07<00:30, 34.32it/s]Loading weights:  13%|█▎        | 148/1183 [00:07<00:41, 24.72it/s]Loading weights:  13%|█▎        | 152/1183 [00:08<00:47, 21.89it/s]Loading weights:  13%|█▎        | 157/1183 [00:08<00:40, 25.29it/s]Loading weights:  14%|█▍        | 167/1183 [00:08<00:29, 34.77it/s]Loading weights:  15%|█▍        | 172/1183 [00:08<00:43, 23.00it/s]Loading weights:  15%|█▌        | 182/1183 [00:09<00:30, 33.02it/s]Loading weights:  16%|█▌        | 188/1183 [00:09<00:38, 25.80it/s]Loading weights:  17%|█▋        | 196/1183 [00:09<00:30, 32.74it/s]Loading weights:  17%|█▋        | 201/1183 [00:09<00:39, 24.58it/s]Loading weights:  17%|█▋        | 205/1183 [00:10<00:48, 20.11it/s]Loading weights:  18%|█▊        | 212/1183 [00:10<00:37, 25.68it/s]Loading weights:  19%|█▊        | 219/1183 [00:10<00:30, 31.37it/s]Loading weights:  19%|█▉        | 224/1183 [00:10<00:30, 31.19it/s]Loading weights:  19%|█▉        | 228/1183 [00:10<00:36, 26.44it/s]Loading weights:  20%|█▉        | 232/1183 [00:11<00:33, 28.12it/s]Loading weights:  20%|██        | 238/1183 [00:11<00:36, 25.96it/s]Loading weights:  20%|██        | 242/1183 [00:11<00:33, 27.76it/s]Loading weights:  21%|██        | 249/1183 [00:11<00:26, 35.09it/s]Loading weights:  21%|██▏       | 254/1183 [00:11<00:38, 23.88it/s]Loading weights:  22%|██▏       | 258/1183 [00:12<00:42, 21.57it/s]Loading weights:  22%|██▏       | 261/1183 [00:12<00:42, 21.91it/s]Loading weights:  22%|██▏       | 264/1183 [00:12<00:42, 21.79it/s]Loading weights:  23%|██▎       | 273/1183 [00:12<00:27, 33.26it/s]Loading weights:  23%|██▎       | 277/1183 [00:12<00:29, 30.42it/s]Loading weights:  24%|██▍       | 281/1183 [00:12<00:36, 24.81it/s]Loading weights:  24%|██▍       | 286/1183 [00:13<00:31, 28.30it/s]Loading weights:  25%|██▍       | 291/1183 [00:13<00:37, 23.73it/s]Loading weights:  25%|██▍       | 294/1183 [00:13<00:37, 23.80it/s]Loading weights:  26%|██▌       | 302/1183 [00:13<00:26, 33.18it/s]Loading weights:  26%|██▌       | 306/1183 [00:13<00:36, 24.32it/s]Loading weights:  26%|██▌       | 310/1183 [00:14<00:40, 21.70it/s]Loading weights:  26%|██▋       | 313/1183 [00:14<00:46, 18.54it/s]Loading weights:  27%|██▋       | 318/1183 [00:14<00:39, 22.12it/s]Loading weights:  28%|██▊       | 327/1183 [00:14<00:26, 32.68it/s]Loading weights:  28%|██▊       | 332/1183 [00:15<00:36, 23.58it/s]Loading weights:  29%|██▉       | 341/1183 [00:15<00:25, 33.26it/s]Loading weights:  29%|██▉       | 346/1183 [00:15<00:34, 23.99it/s]Loading weights:  30%|███       | 355/1183 [00:15<00:24, 33.30it/s]Loading weights:  31%|███       | 361/1183 [00:15<00:31, 26.46it/s]Loading weights:  31%|███       | 366/1183 [00:16<00:35, 22.86it/s]Loading weights:  31%|███▏      | 370/1183 [00:16<00:32, 24.82it/s]Loading weights:  32%|███▏      | 379/1183 [00:16<00:22, 35.23it/s]Loading weights:  33%|███▎      | 385/1183 [00:16<00:28, 27.55it/s]Loading weights:  33%|███▎      | 394/1183 [00:16<00:22, 35.01it/s]Loading weights:  34%|███▎      | 399/1183 [00:17<00:27, 28.16it/s]Loading weights:  34%|███▍      | 408/1183 [00:17<00:21, 35.99it/s]Loading weights:  35%|███▍      | 413/1183 [00:17<00:28, 26.63it/s]Loading weights:  35%|███▌      | 417/1183 [00:18<00:36, 20.71it/s]Loading weights:  36%|███▌      | 424/1183 [00:18<00:29, 26.14it/s]Loading weights:  37%|███▋      | 433/1183 [00:18<00:21, 34.76it/s]Loading weights:  37%|███▋      | 438/1183 [00:18<00:30, 24.43it/s]Loading weights:  38%|███▊      | 447/1183 [00:18<00:22, 33.07it/s]Loading weights:  38%|███▊      | 453/1183 [00:19<00:29, 25.15it/s]Loading weights:  39%|███▉      | 460/1183 [00:19<00:23, 30.81it/s]Loading weights:  39%|███▉      | 465/1183 [00:19<00:27, 26.44it/s]Loading weights:  40%|███▉      | 469/1183 [00:19<00:30, 23.45it/s]Loading weights:  40%|███▉      | 473/1183 [00:20<00:34, 20.65it/s]Loading weights:  40%|████      | 477/1183 [00:20<00:31, 22.08it/s]Loading weights:  41%|████      | 484/1183 [00:20<00:24, 28.55it/s]Loading weights:  41%|████▏     | 489/1183 [00:20<00:23, 28.97it/s]Loading weights:  42%|████▏     | 493/1183 [00:20<00:27, 24.74it/s]Loading weights:  42%|████▏     | 500/1183 [00:20<00:21, 31.90it/s]Loading weights:  43%|████▎     | 504/1183 [00:21<00:32, 20.86it/s]Loading weights:  43%|████▎     | 514/1183 [00:21<00:20, 31.96it/s]Loading weights:  44%|████▍     | 519/1183 [00:21<00:28, 23.13it/s]Loading weights:  44%|████▍     | 523/1183 [00:22<00:30, 21.39it/s]Loading weights:  45%|████▍     | 527/1183 [00:22<00:28, 23.21it/s]Loading weights:  45%|████▍     | 531/1183 [00:22<00:26, 24.65it/s]Loading weights:  46%|████▌     | 539/1183 [00:22<00:18, 33.90it/s]Loading weights:  46%|████▌     | 544/1183 [00:22<00:27, 22.93it/s]Loading weights:  47%|████▋     | 552/1183 [00:23<00:20, 30.94it/s]Loading weights:  47%|████▋     | 557/1183 [00:23<00:27, 22.58it/s]Loading weights:  48%|████▊     | 567/1183 [00:23<00:18, 32.66it/s]Loading weights:  48%|████▊     | 572/1183 [00:24<00:27, 22.39it/s]Loading weights:  49%|████▊     | 576/1183 [00:24<00:29, 20.76it/s]Loading weights:  49%|████▉     | 580/1183 [00:24<00:26, 22.46it/s]Loading weights:  49%|████▉     | 584/1183 [00:24<00:25, 23.96it/s]Loading weights:  50%|████▉     | 591/1183 [00:24<00:18, 31.16it/s]Loading weights:  50%|█████     | 595/1183 [00:24<00:19, 29.55it/s]Loading weights:  51%|█████     | 599/1183 [00:25<00:23, 24.70it/s]Loading weights:  51%|█████     | 603/1183 [00:26<00:54, 10.64it/s]Loading weights:  51%|█████▏    | 609/1183 [00:26<00:43, 13.12it/s]Loading weights:  52%|█████▏    | 612/1183 [00:26<00:39, 14.63it/s]Loading weights:  52%|█████▏    | 620/1183 [00:26<00:24, 22.64it/s]Loading weights:  53%|█████▎    | 624/1183 [00:26<00:27, 20.55it/s]Loading weights:  53%|█████▎    | 628/1183 [00:26<00:27, 20.04it/s]Loading weights:  53%|█████▎    | 631/1183 [00:27<00:29, 18.45it/s]Loading weights:  54%|█████▍    | 636/1183 [00:27<00:23, 22.93it/s]Loading weights:  55%|█████▍    | 645/1183 [00:27<00:15, 34.87it/s]Loading weights:  55%|█████▍    | 650/1183 [00:27<00:21, 25.21it/s]Loading weights:  56%|█████▌    | 658/1183 [00:27<00:17, 30.79it/s]Loading weights:  56%|█████▌    | 663/1183 [00:28<00:18, 27.44it/s]Loading weights:  56%|█████▋    | 667/1183 [00:28<00:17, 28.79it/s]Loading weights:  57%|█████▋    | 673/1183 [00:28<00:15, 33.70it/s]Loading weights:  57%|█████▋    | 677/1183 [00:28<00:20, 24.98it/s]Loading weights:  58%|█████▊    | 681/1183 [00:28<00:22, 21.92it/s]Loading weights:  58%|█████▊    | 684/1183 [00:29<00:26, 18.54it/s]Loading weights:  58%|█████▊    | 689/1183 [00:29<00:22, 22.15it/s]Loading weights:  59%|█████▉    | 698/1183 [00:29<00:14, 32.63it/s]Loading weights:  59%|█████▉    | 703/1183 [00:29<00:21, 22.60it/s]Loading weights:  60%|██████    | 712/1183 [00:29<00:14, 31.60it/s]Loading weights:  61%|██████    | 717/1183 [00:30<00:20, 22.69it/s]Loading weights:  61%|██████▏   | 726/1183 [00:30<00:14, 31.37it/s]Loading weights:  62%|██████▏   | 731/1183 [00:30<00:19, 23.14it/s]Loading weights:  62%|██████▏   | 735/1183 [00:31<00:21, 21.30it/s]Loading weights:  62%|██████▏   | 739/1183 [00:31<00:19, 23.07it/s]Loading weights:  63%|██████▎   | 743/1183 [00:31<00:17, 24.47it/s]Loading weights:  63%|██████▎   | 750/1183 [00:31<00:13, 31.81it/s]Loading weights:  64%|██████▍   | 755/1183 [00:31<00:16, 25.82it/s]Loading weights:  64%|██████▍   | 759/1183 [00:31<00:15, 26.97it/s]Loading weights:  65%|██████▍   | 764/1183 [00:32<00:13, 30.26it/s]Loading weights:  65%|██████▍   | 768/1183 [00:32<00:14, 28.05it/s]Loading weights:  65%|██████▌   | 772/1183 [00:32<00:17, 23.17it/s]Loading weights:  66%|██████▌   | 779/1183 [00:32<00:13, 30.34it/s]Loading weights:  66%|██████▌   | 783/1183 [00:32<00:17, 23.16it/s]Loading weights:  66%|██████▋   | 786/1183 [00:33<00:17, 23.30it/s]Loading weights:  67%|██████▋   | 789/1183 [00:33<00:24, 16.20it/s]Loading weights:  67%|██████▋   | 794/1183 [00:33<00:19, 19.93it/s]Loading weights:  68%|██████▊   | 804/1183 [00:33<00:11, 31.84it/s]Loading weights:  68%|██████▊   | 809/1183 [00:34<00:16, 22.58it/s]Loading weights:  69%|██████▉   | 818/1183 [00:34<00:11, 31.78it/s]Loading weights:  70%|██████▉   | 823/1183 [00:34<00:15, 23.02it/s]Loading weights:  70%|███████   | 831/1183 [00:34<00:11, 30.11it/s]Loading weights:  71%|███████   | 836/1183 [00:34<00:13, 25.50it/s]Loading weights:  71%|███████   | 840/1183 [00:35<00:14, 22.89it/s]Loading weights:  71%|███████▏  | 844/1183 [00:35<00:16, 20.88it/s]Loading weights:  72%|███████▏  | 848/1183 [00:35<00:14, 22.46it/s]Loading weights:  76%|███████▌  | 894/1183 [00:35<00:03, 95.71it/s]Loading weights:  80%|███████▉  | 942/1183 [00:35<00:01, 168.95it/s]Loading weights:  84%|████████▎ | 989/1183 [00:35<00:00, 233.30it/s]Loading weights:  88%|████████▊ | 1046/1183 [00:36<00:00, 306.30it/s]Loading weights:  93%|█████████▎| 1097/1183 [00:36<00:00, 354.21it/s]Loading weights:  98%|█████████▊| 1154/1183 [00:36<00:00, 404.70it/s]Loading weights: 100%|██████████| 1183/1183 [00:36<00:00, 32.54it/s] 
+[model] cuda:1 loaded in 40s temperature=1.0
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   0%|          | 1/1183 [00:01<37:52,  1.92s/it]Loading weights:   1%|          | 7/1183 [00:02<04:16,  4.59it/s]Loading weights:   1%|          | 12/1183 [00:02<02:22,  8.20it/s]Loading weights:   1%|▏         | 16/1183 [00:02<01:55, 10.10it/s]Loading weights:   2%|▏         | 23/1183 [00:02<01:09, 16.76it/s]Loading weights:   2%|▏         | 27/1183 [00:02<01:12, 15.85it/s]Loading weights:   3%|▎         | 30/1183 [00:02<01:06, 17.28it/s]Loading weights:   3%|▎         | 35/1183 [00:03<00:52, 22.02it/s]Loading weights:   3%|▎         | 40/1183 [00:03<01:05, 17.52it/s]Loading weights:   4%|▍         | 45/1183 [00:03<00:53, 21.45it/s]Loading weights:   4%|▍         | 49/1183 [00:03<00:57, 19.89it/s]Loading weights:   4%|▍         | 53/1183 [00:03<00:51, 21.75it/s]Loading weights:   5%|▌         | 60/1183 [00:04<00:38, 29.12it/s]Loading weights:   5%|▌         | 64/1183 [00:04<00:39, 28.08it/s]Loading weights:   6%|▌         | 68/1183 [00:04<00:46, 24.09it/s]Loading weights:   6%|▋         | 75/1183 [00:04<00:36, 29.99it/s]Loading weights:   7%|▋         | 79/1183 [00:04<00:43, 25.15it/s]Loading weights:   7%|▋         | 82/1183 [00:05<00:43, 25.16it/s]Loading weights:   8%|▊         | 90/1183 [00:05<00:30, 35.31it/s]Loading weights:   8%|▊         | 95/1183 [00:05<00:45, 23.77it/s]Loading weights:   8%|▊         | 99/1183 [00:05<00:56, 19.25it/s]Loading weights:   9%|▉         | 105/1183 [00:05<00:44, 24.14it/s]Loading weights:  10%|▉         | 114/1183 [00:06<00:31, 33.66it/s]Loading weights:  10%|█         | 119/1183 [00:06<00:38, 27.41it/s]Loading weights:  10%|█         | 123/1183 [00:06<00:36, 28.79it/s]Loading weights:  11%|█         | 129/1183 [00:06<00:30, 34.19it/s]Loading weights:  11%|█▏        | 134/1183 [00:06<00:44, 23.43it/s]Loading weights:  12%|█▏        | 143/1183 [00:07<00:31, 33.36it/s]Loading weights:  13%|█▎        | 148/1183 [00:07<00:43, 23.80it/s]Loading weights:  13%|█▎        | 152/1183 [00:07<00:46, 22.06it/s]Loading weights:  13%|█▎        | 156/1183 [00:07<00:42, 24.02it/s]Loading weights:  14%|█▎        | 160/1183 [00:07<00:40, 25.36it/s]Loading weights:  14%|█▍        | 168/1183 [00:08<00:28, 35.14it/s]Loading weights:  15%|█▍        | 173/1183 [00:08<00:40, 24.87it/s]Loading weights:  15%|█▌        | 182/1183 [00:08<00:28, 35.41it/s]Loading weights:  16%|█▌        | 188/1183 [00:08<00:36, 27.18it/s]Loading weights:  17%|█▋        | 198/1183 [00:09<00:27, 36.35it/s]Loading weights:  17%|█▋        | 204/1183 [00:09<00:38, 25.61it/s]Loading weights:  18%|█▊        | 208/1183 [00:09<00:41, 23.51it/s]Loading weights:  18%|█▊        | 212/1183 [00:09<00:38, 24.98it/s]Loading weights:  19%|█▊        | 220/1183 [00:09<00:28, 33.34it/s]Loading weights:  19%|█▉        | 225/1183 [00:10<00:33, 28.49it/s]Loading weights:  19%|█▉        | 229/1183 [00:10<00:31, 30.18it/s]Loading weights:  20%|█▉        | 233/1183 [00:10<00:29, 32.07it/s]Loading weights:  20%|██        | 238/1183 [00:10<00:29, 32.35it/s]Loading weights:  20%|██        | 242/1183 [00:10<00:34, 27.50it/s]Loading weights:  21%|██        | 251/1183 [00:10<00:24, 37.63it/s]Loading weights:  22%|██▏       | 256/1183 [00:11<00:33, 27.36it/s]Loading weights:  22%|██▏       | 260/1183 [00:11<00:42, 21.84it/s]Loading weights:  22%|██▏       | 263/1183 [00:11<00:40, 22.59it/s]Loading weights:  23%|██▎       | 274/1183 [00:11<00:24, 37.84it/s]Loading weights:  24%|██▎       | 280/1183 [00:12<00:30, 29.26it/s]Loading weights:  25%|██▍       | 290/1183 [00:12<00:22, 39.17it/s]Loading weights:  25%|██▌       | 296/1183 [00:12<00:28, 31.55it/s]Loading weights:  26%|██▌       | 304/1183 [00:12<00:23, 37.62it/s]Loading weights:  26%|██▌       | 309/1183 [00:12<00:29, 29.44it/s]Loading weights:  26%|██▋       | 313/1183 [00:13<00:37, 23.38it/s]Loading weights:  27%|██▋       | 317/1183 [00:13<00:33, 25.49it/s]Loading weights:  28%|██▊       | 326/1183 [00:13<00:23, 36.15it/s]Loading weights:  28%|██▊       | 331/1183 [00:13<00:28, 30.40it/s]Loading weights:  28%|██▊       | 336/1183 [00:13<00:25, 33.67it/s]Loading weights:  29%|██▉       | 343/1183 [00:13<00:21, 38.29it/s]Loading weights:  29%|██▉       | 348/1183 [00:14<00:29, 28.43it/s]Loading weights:  30%|███       | 355/1183 [00:14<00:23, 35.68it/s]Loading weights:  30%|███       | 360/1183 [00:14<00:31, 25.84it/s]Loading weights:  31%|███       | 364/1183 [00:14<00:34, 23.99it/s]Loading weights:  31%|███       | 368/1183 [00:14<00:31, 25.98it/s]Loading weights:  31%|███▏      | 372/1183 [00:15<00:29, 27.67it/s]Loading weights:  32%|███▏      | 382/1183 [00:15<00:20, 39.76it/s]Loading weights:  33%|███▎      | 387/1183 [00:15<00:27, 29.15it/s]Loading weights:  33%|███▎      | 393/1183 [00:15<00:22, 34.56it/s]Loading weights:  34%|███▎      | 398/1183 [00:15<00:26, 29.31it/s]Loading weights:  34%|███▍      | 404/1183 [00:16<00:24, 31.45it/s]Loading weights:  35%|███▍      | 411/1183 [00:16<00:23, 32.98it/s]Loading weights:  35%|███▌      | 415/1183 [00:16<00:28, 26.86it/s]Loading weights:  35%|███▌      | 419/1183 [00:16<00:38, 20.01it/s]Loading weights:  36%|███▌      | 422/1183 [00:16<00:37, 20.35it/s]Loading weights:  37%|███▋      | 433/1183 [00:17<00:22, 33.91it/s]Loading weights:  37%|███▋      | 438/1183 [00:17<00:31, 24.02it/s]Loading weights:  38%|███▊      | 445/1183 [00:17<00:24, 30.26it/s]Loading weights:  38%|███▊      | 450/1183 [00:17<00:24, 30.09it/s]Loading weights:  38%|███▊      | 454/1183 [00:18<00:30, 24.28it/s]Loading weights:  39%|███▉      | 461/1183 [00:18<00:23, 30.57it/s]Loading weights:  39%|███▉      | 465/1183 [00:18<00:36, 19.78it/s]Loading weights:  40%|███▉      | 469/1183 [00:18<00:32, 21.75it/s]Loading weights:  40%|███▉      | 473/1183 [00:18<00:35, 19.90it/s]Loading weights:  40%|████      | 476/1183 [00:19<00:34, 20.36it/s]Loading weights:  41%|████      | 486/1183 [00:19<00:21, 32.86it/s]Loading weights:  42%|████▏     | 491/1183 [00:19<00:30, 22.64it/s]Loading weights:  42%|████▏     | 500/1183 [00:19<00:21, 31.76it/s]Loading weights:  43%|████▎     | 505/1183 [00:20<00:29, 22.93it/s]Loading weights:  43%|████▎     | 513/1183 [00:20<00:22, 29.92it/s]Loading weights:  44%|████▍     | 518/1183 [00:20<00:26, 25.55it/s]Loading weights:  44%|████▍     | 522/1183 [00:20<00:29, 22.78it/s]Loading weights:  44%|████▍     | 526/1183 [00:21<00:31, 20.79it/s]Loading weights:  45%|████▍     | 529/1183 [00:21<00:31, 20.97it/s]Loading weights:  46%|████▌     | 539/1183 [00:21<00:19, 32.56it/s]Loading weights:  46%|████▌     | 544/1183 [00:21<00:28, 22.18it/s]Loading weights:  47%|████▋     | 553/1183 [00:21<00:20, 31.01it/s]Loading weights:  47%|████▋     | 558/1183 [00:22<00:28, 22.16it/s]Loading weights:  48%|████▊     | 567/1183 [00:22<00:20, 30.42it/s]Loading weights:  48%|████▊     | 572/1183 [00:22<00:26, 22.82it/s]Loading weights:  49%|████▊     | 576/1183 [00:23<00:32, 18.58it/s]Loading weights:  49%|████▉     | 581/1183 [00:23<00:28, 21.36it/s]Loading weights:  50%|█████     | 592/1183 [00:23<00:18, 32.18it/s]Loading weights:  50%|█████     | 597/1183 [00:23<00:26, 22.44it/s]Loading weights:  51%|█████     | 606/1183 [00:24<00:20, 28.23it/s]Loading weights:  52%|█████▏    | 610/1183 [00:24<00:24, 23.79it/s]Loading weights:  52%|█████▏    | 614/1183 [00:24<00:23, 24.74it/s]Loading weights:  52%|█████▏    | 619/1183 [00:24<00:20, 27.42it/s]Loading weights:  53%|█████▎    | 623/1183 [00:24<00:21, 26.05it/s]Loading weights:  53%|█████▎    | 627/1183 [00:25<00:25, 22.04it/s]Loading weights:  53%|█████▎    | 630/1183 [00:25<00:35, 15.59it/s]Loading weights:  54%|█████▎    | 635/1183 [00:25<00:28, 18.94it/s]Loading weights:  55%|█████▍    | 645/1183 [00:25<00:17, 30.00it/s]Loading weights:  55%|█████▍    | 649/1183 [00:26<00:22, 23.48it/s]Loading weights:  55%|█████▌    | 653/1183 [00:26<00:21, 25.00it/s]Loading weights:  56%|█████▌    | 659/1183 [00:26<00:17, 29.97it/s]Loading weights:  56%|█████▌    | 663/1183 [00:26<00:22, 23.29it/s]Loading weights:  56%|█████▋    | 666/1183 [00:26<00:21, 23.61it/s]Loading weights:  57%|█████▋    | 673/1183 [00:26<00:16, 31.32it/s]Loading weights:  57%|█████▋    | 677/1183 [00:27<00:20, 24.36it/s]Loading weights:  58%|█████▊    | 681/1183 [00:27<00:22, 21.84it/s]Loading weights:  58%|█████▊    | 684/1183 [00:27<00:26, 18.83it/s]Loading weights:  58%|█████▊    | 688/1183 [00:27<00:23, 21.12it/s]Loading weights:  59%|█████▉    | 697/1183 [00:27<00:14, 32.53it/s]Loading weights:  59%|█████▉    | 701/1183 [00:27<00:15, 30.30it/s]Loading weights:  60%|█████▉    | 705/1183 [00:28<00:18, 25.64it/s]Loading weights:  60%|██████    | 712/1183 [00:28<00:15, 30.84it/s]Loading weights:  61%|██████    | 716/1183 [00:28<00:18, 25.89it/s]Loading weights:  61%|██████    | 719/1183 [00:28<00:17, 25.80it/s]Loading weights:  61%|██████▏   | 726/1183 [00:28<00:14, 31.07it/s]Loading weights:  62%|██████▏   | 730/1183 [00:29<00:17, 25.74it/s]Loading weights:  62%|██████▏   | 733/1183 [00:29<00:17, 25.73it/s]Loading weights:  62%|██████▏   | 736/1183 [00:29<00:25, 17.42it/s]Loading weights:  63%|██████▎   | 741/1183 [00:29<00:20, 21.41it/s]Loading weights:  63%|██████▎   | 749/1183 [00:29<00:14, 30.87it/s]Loading weights:  64%|██████▎   | 754/1183 [00:30<00:13, 31.13it/s]Loading weights:  64%|██████▍   | 758/1183 [00:30<00:16, 25.98it/s]Loading weights:  65%|██████▍   | 765/1183 [00:30<00:12, 32.96it/s]Loading weights:  65%|██████▌   | 769/1183 [00:30<00:17, 24.04it/s]Loading weights:  65%|██████▌   | 773/1183 [00:30<00:16, 25.14it/s]Loading weights:  66%|██████▌   | 779/1183 [00:30<00:13, 30.31it/s]Loading weights:  66%|██████▌   | 783/1183 [00:31<00:17, 22.43it/s]Loading weights:  66%|██████▋   | 786/1183 [00:31<00:17, 22.32it/s]Loading weights:  67%|██████▋   | 789/1183 [00:31<00:25, 15.41it/s]Loading weights:  67%|██████▋   | 793/1183 [00:31<00:22, 17.70it/s]Loading weights:  68%|██████▊   | 801/1183 [00:32<00:14, 26.38it/s]Loading weights:  68%|██████▊   | 807/1183 [00:32<00:13, 28.53it/s]Loading weights:  69%|██████▊   | 811/1183 [00:32<00:15, 23.64it/s]Loading weights:  69%|██████▉   | 817/1183 [00:32<00:12, 29.16it/s]Loading weights:  69%|██████▉   | 821/1183 [00:32<00:12, 28.24it/s]Loading weights:  70%|██████▉   | 825/1183 [00:33<00:14, 24.09it/s]Loading weights:  70%|███████   | 832/1183 [00:33<00:11, 31.71it/s]Loading weights:  71%|███████   | 836/1183 [00:33<00:16, 20.99it/s]Loading weights:  71%|███████   | 840/1183 [00:33<00:14, 23.29it/s]Loading weights:  71%|███████▏  | 844/1183 [00:33<00:16, 20.75it/s]Loading weights:  72%|███████▏  | 847/1183 [00:34<00:15, 21.06it/s]Loading weights:  76%|███████▌  | 902/1183 [00:34<00:02, 116.99it/s]Loading weights:  81%|████████  | 953/1183 [00:34<00:01, 196.53it/s]Loading weights:  85%|████████▌ | 1008/1183 [00:34<00:00, 275.80it/s]Loading weights:  89%|████████▉ | 1054/1183 [00:34<00:00, 318.97it/s]Loading weights:  93%|█████████▎| 1102/1183 [00:34<00:00, 357.37it/s]Loading weights:  98%|█████████▊| 1158/1183 [00:34<00:00, 405.15it/s]Loading weights: 100%|██████████| 1183/1183 [00:34<00:00, 34.07it/s] 
+[model] cuda:2 loaded in 38s temperature=1.0
+Loading weights:   0%|          | 0/1183 [00:00<?, ?it/s]Loading weights:   0%|          | 1/1183 [00:01<36:18,  1.84s/it]Loading weights:   1%|          | 9/1183 [00:01<03:10,  6.16it/s]Loading weights:   1%|          | 13/1183 [00:02<02:28,  7.90it/s]Loading weights:   1%|▏         | 16/1183 [00:02<01:58,  9.86it/s]Loading weights:   2%|▏         | 23/1183 [00:02<01:08, 16.83it/s]Loading weights:   2%|▏         | 27/1183 [00:02<01:22, 14.07it/s]Loading weights:   3%|▎         | 35/1183 [00:03<00:55, 20.83it/s]Loading weights:   3%|▎         | 40/1183 [00:03<00:46, 24.45it/s]Loading weights:   4%|▎         | 44/1183 [00:03<00:51, 22.20it/s]Loading weights:   4%|▍         | 48/1183 [00:03<01:04, 17.58it/s]Loading weights:   4%|▍         | 53/1183 [00:03<00:53, 21.07it/s]Loading weights:   5%|▌         | 62/1183 [00:04<00:36, 30.83it/s]Loading weights:   6%|▌         | 67/1183 [00:04<00:50, 21.98it/s]Loading weights:   6%|▋         | 75/1183 [00:04<00:37, 29.52it/s]Loading weights:   7%|▋         | 80/1183 [00:04<00:43, 25.21it/s]Loading weights:   7%|▋         | 84/1183 [00:04<00:41, 26.50it/s]Loading weights:   8%|▊         | 90/1183 [00:05<00:35, 31.13it/s]Loading weights:   8%|▊         | 94/1183 [00:05<00:45, 23.72it/s]Loading weights:   8%|▊         | 98/1183 [00:05<00:51, 21.15it/s]Loading weights:   9%|▊         | 101/1183 [00:05<00:58, 18.41it/s]Loading weights:   9%|▉         | 105/1183 [00:06<00:52, 20.61it/s]Loading weights:  10%|▉         | 114/1183 [00:06<00:33, 31.61it/s]Loading weights:  10%|▉         | 118/1183 [00:06<00:35, 30.29it/s]Loading weights:  10%|█         | 122/1183 [00:06<00:40, 26.05it/s]Loading weights:  11%|█         | 129/1183 [00:06<00:31, 33.94it/s]Loading weights:  11%|█▏        | 134/1183 [00:06<00:43, 24.03it/s]Loading weights:  12%|█▏        | 143/1183 [00:07<00:30, 34.40it/s]Loading weights:  13%|█▎        | 148/1183 [00:07<00:41, 24.86it/s]Loading weights:  13%|█▎        | 152/1183 [00:07<00:44, 23.17it/s]Loading weights:  13%|█▎        | 156/1183 [00:07<00:42, 23.96it/s]Loading weights:  14%|█▍        | 164/1183 [00:07<00:32, 31.21it/s]Loading weights:  14%|█▍        | 171/1183 [00:08<00:30, 33.69it/s]Loading weights:  15%|█▍        | 175/1183 [00:08<00:34, 29.33it/s]Loading weights:  15%|█▌        | 182/1183 [00:08<00:28, 34.87it/s]Loading weights:  16%|█▌        | 186/1183 [00:08<00:32, 30.30it/s]Loading weights:  16%|█▋        | 195/1183 [00:08<00:26, 37.90it/s]Loading weights:  17%|█▋        | 200/1183 [00:09<00:41, 23.45it/s]Loading weights:  17%|█▋        | 204/1183 [00:09<00:39, 24.77it/s]Loading weights:  18%|█▊        | 208/1183 [00:09<00:45, 21.47it/s]Loading weights:  18%|█▊        | 211/1183 [00:09<00:46, 21.13it/s]Loading weights:  19%|█▊        | 221/1183 [00:09<00:29, 32.85it/s]Loading weights:  19%|█▉        | 226/1183 [00:10<00:42, 22.63it/s]Loading weights:  20%|█▉        | 235/1183 [00:10<00:29, 32.14it/s]Loading weights:  20%|██        | 240/1183 [00:10<00:38, 24.80it/s]Loading weights:  21%|██        | 251/1183 [00:10<00:26, 35.62it/s]Loading weights:  22%|██▏       | 257/1183 [00:11<00:35, 25.90it/s]Loading weights:  22%|██▏       | 262/1183 [00:11<00:36, 25.02it/s]Loading weights:  22%|██▏       | 266/1183 [00:11<00:34, 26.49it/s]Loading weights:  23%|██▎       | 276/1183 [00:11<00:24, 36.54it/s]Loading weights:  24%|██▍       | 281/1183 [00:12<00:31, 29.09it/s]Loading weights:  25%|██▍       | 290/1183 [00:12<00:24, 36.85it/s]Loading weights:  25%|██▍       | 295/1183 [00:12<00:30, 29.02it/s]Loading weights:  26%|██▌       | 304/1183 [00:12<00:23, 36.71it/s]Loading weights:  26%|██▌       | 309/1183 [00:13<00:31, 27.77it/s]Loading weights:  26%|██▋       | 313/1183 [00:13<00:39, 22.08it/s]Loading weights:  27%|██▋       | 318/1183 [00:13<00:34, 24.97it/s]Loading weights:  27%|██▋       | 325/1183 [00:13<00:27, 31.21it/s]Loading weights:  28%|██▊       | 330/1183 [00:13<00:31, 27.13it/s]Loading weights:  28%|██▊       | 334/1183 [00:13<00:29, 28.80it/s]Loading weights:  29%|██▉       | 341/1183 [00:14<00:23, 36.03it/s]Loading weights:  29%|██▉       | 346/1183 [00:14<00:34, 24.38it/s]Loading weights:  30%|███       | 355/1183 [00:14<00:24, 34.34it/s]Loading weights:  30%|███       | 360/1183 [00:14<00:33, 24.80it/s]Loading weights:  31%|███       | 364/1183 [00:15<00:35, 23.06it/s]Loading weights:  31%|███       | 368/1183 [00:15<00:32, 24.86it/s]Loading weights:  31%|███▏      | 372/1183 [00:15<00:30, 26.44it/s]Loading weights:  32%|███▏      | 380/1183 [00:15<00:22, 36.26it/s]Loading weights:  33%|███▎      | 385/1183 [00:15<00:32, 24.92it/s]Loading weights:  33%|███▎      | 394/1183 [00:16<00:23, 33.41it/s]Loading weights:  34%|███▎      | 399/1183 [00:16<00:28, 27.19it/s]Loading weights:  35%|███▍      | 410/1183 [00:16<00:20, 38.34it/s]Loading weights:  35%|███▌      | 415/1183 [00:16<00:27, 28.08it/s]Loading weights:  35%|███▌      | 419/1183 [00:17<00:35, 21.49it/s]Loading weights:  36%|███▌      | 424/1183 [00:17<00:31, 23.91it/s]Loading weights:  36%|███▋      | 431/1183 [00:17<00:25, 29.54it/s]Loading weights:  37%|███▋      | 436/1183 [00:17<00:30, 24.83it/s]Loading weights:  37%|███▋      | 440/1183 [00:17<00:28, 26.13it/s]Loading weights:  38%|███▊      | 446/1183 [00:17<00:23, 30.87it/s]Loading weights:  38%|███▊      | 450/1183 [00:18<00:25, 28.47it/s]Loading weights:  38%|███▊      | 454/1183 [00:18<00:31, 22.94it/s]Loading weights:  39%|███▉      | 461/1183 [00:18<00:26, 27.26it/s]Loading weights:  39%|███▉      | 465/1183 [00:18<00:37, 19.25it/s]Loading weights:  40%|███▉      | 469/1183 [00:19<00:33, 21.25it/s]Loading weights:  40%|███▉      | 472/1183 [00:19<00:39, 17.97it/s]Loading weights:  40%|████      | 477/1183 [00:19<00:33, 21.36it/s]Loading weights:  41%|████      | 484/1183 [00:19<00:23, 29.31it/s]Loading weights:  41%|████▏     | 489/1183 [00:19<00:24, 28.23it/s]Loading weights:  42%|████▏     | 493/1183 [00:20<00:28, 23.83it/s]Loading weights:  42%|████▏     | 500/1183 [00:20<00:22, 30.68it/s]Loading weights:  43%|████▎     | 504/1183 [00:20<00:28, 23.50it/s]Loading weights:  43%|████▎     | 507/1183 [00:20<00:28, 23.54it/s]Loading weights:  43%|████▎     | 514/1183 [00:20<00:23, 28.62it/s]Loading weights:  44%|████▍     | 518/1183 [00:21<00:27, 24.16it/s]Loading weights:  44%|████▍     | 521/1183 [00:21<00:27, 24.20it/s]Loading weights:  44%|████▍     | 524/1183 [00:21<00:40, 16.31it/s]Loading weights:  45%|████▍     | 530/1183 [00:21<00:30, 21.57it/s]Loading weights:  46%|████▌     | 539/1183 [00:21<00:20, 31.69it/s]Loading weights:  46%|████▌     | 544/1183 [00:22<00:28, 22.09it/s]Loading weights:  47%|████▋     | 552/1183 [00:22<00:21, 29.65it/s]Loading weights:  47%|████▋     | 557/1183 [00:22<00:25, 24.92it/s]Loading weights:  47%|████▋     | 561/1183 [00:22<00:23, 26.29it/s]Loading weights:  48%|████▊     | 567/1183 [00:22<00:19, 30.94it/s]Loading weights:  48%|████▊     | 571/1183 [00:23<00:25, 23.72it/s]Loading weights:  49%|████▊     | 575/1183 [00:23<00:29, 20.90it/s]Loading weights:  49%|████▉     | 578/1183 [00:23<00:33, 18.01it/s]Loading weights:  49%|████▉     | 583/1183 [00:23<00:27, 21.79it/s]Loading weights:  50%|████▉     | 589/1183 [00:23<00:22, 26.55it/s]Loading weights:  50%|█████     | 595/1183 [00:24<00:20, 28.22it/s]Loading weights:  51%|█████     | 599/1183 [00:24<00:25, 22.56it/s]Loading weights:  51%|█████     | 606/1183 [00:24<00:21, 26.41it/s]Loading weights:  51%|█████▏    | 609/1183 [00:24<00:22, 25.14it/s]Loading weights:  52%|█████▏    | 612/1183 [00:25<00:29, 19.42it/s]Loading weights:  52%|█████▏    | 619/1183 [00:25<00:21, 26.20it/s]Loading weights:  53%|█████▎    | 623/1183 [00:25<00:22, 24.55it/s]Loading weights:  53%|█████▎    | 626/1183 [00:25<00:28, 19.36it/s]Loading weights:  53%|█████▎    | 629/1183 [00:25<00:33, 16.57it/s]Loading weights:  53%|█████▎    | 631/1183 [00:26<00:33, 16.28it/s]Loading weights:  54%|█████▍    | 636/1183 [00:26<00:26, 20.28it/s]Loading weights:  55%|█████▍    | 645/1183 [00:26<00:18, 29.05it/s]Loading weights:  55%|█████▍    | 649/1183 [00:26<00:22, 24.03it/s]Loading weights:  55%|█████▌    | 652/1183 [00:26<00:22, 23.97it/s]Loading weights:  56%|█████▌    | 659/1183 [00:26<00:16, 31.62it/s]Loading weights:  56%|█████▌    | 663/1183 [00:27<00:21, 23.87it/s]Loading weights:  56%|█████▋    | 666/1183 [00:27<00:21, 23.88it/s]Loading weights:  57%|█████▋    | 670/1183 [00:27<00:19, 26.17it/s]Loading weights:  57%|█████▋    | 676/1183 [00:27<00:17, 29.45it/s]Loading weights:  57%|█████▋    | 680/1183 [00:27<00:20, 24.26it/s]Loading weights:  58%|█████▊    | 683/1183 [00:28<00:29, 17.08it/s]Loading weights:  58%|█████▊    | 689/1183 [00:28<00:21, 22.64it/s]Loading weights:  59%|█████▉    | 698/1183 [00:28<00:14, 33.25it/s]Loading weights:  59%|█████▉    | 703/1183 [00:28<00:20, 23.35it/s]Loading weights:  60%|██████    | 712/1183 [00:28<00:14, 32.47it/s]Loading weights:  61%|██████    | 717/1183 [00:29<00:19, 23.51it/s]Loading weights:  61%|██████▏   | 726/1183 [00:29<00:14, 32.14it/s]Loading weights:  62%|██████▏   | 731/1183 [00:29<00:19, 23.69it/s]Loading weights:  62%|██████▏   | 735/1183 [00:30<00:23, 19.26it/s]Loading weights:  63%|██████▎   | 742/1183 [00:30<00:17, 24.73it/s]Loading weights:  63%|██████▎   | 748/1183 [00:30<00:14, 29.16it/s]Loading weights:  64%|██████▎   | 754/1183 [00:30<00:18, 23.35it/s]Loading weights:  65%|██████▍   | 764/1183 [00:30<00:13, 32.11it/s]Loading weights:  65%|██████▌   | 769/1183 [00:31<00:16, 25.52it/s]Loading weights:  66%|██████▌   | 779/1183 [00:31<00:11, 35.79it/s]Loading weights:  66%|██████▋   | 785/1183 [00:31<00:14, 26.96it/s]Loading weights:  67%|██████▋   | 790/1183 [00:32<00:17, 22.51it/s]Loading weights:  67%|██████▋   | 794/1183 [00:32<00:16, 23.88it/s]Loading weights:  68%|██████▊   | 803/1183 [00:32<00:11, 33.70it/s]Loading weights:  68%|██████▊   | 808/1183 [00:32<00:14, 26.40it/s]Loading weights:  69%|██████▊   | 812/1183 [00:32<00:13, 27.48it/s]Loading weights:  69%|██████▉   | 818/1183 [00:32<00:11, 32.06it/s]Loading weights:  70%|██████▉   | 823/1183 [00:33<00:16, 21.76it/s]Loading weights:  70%|███████   | 832/1183 [00:33<00:11, 30.56it/s]Loading weights:  71%|███████   | 837/1183 [00:33<00:16, 21.02it/s]Loading weights:  71%|███████   | 841/1183 [00:34<00:18, 18.73it/s]Loading weights:  71%|███████▏  | 844/1183 [00:34<00:17, 19.31it/s]Loading weights:  72%|███████▏  | 847/1183 [00:34<00:17, 19.24it/s]Loading weights:  75%|███████▌  | 892/1183 [00:34<00:03, 89.61it/s]Loading weights:  80%|███████▉  | 942/1183 [00:34<00:01, 166.07it/s]Loading weights:  84%|████████▍ | 993/1183 [00:34<00:00, 238.27it/s]Loading weights:  88%|████████▊ | 1043/1183 [00:34<00:00, 292.62it/s]Loading weights:  92%|█████████▏| 1093/1183 [00:35<00:00, 338.05it/s]Loading weights:  96%|█████████▋| 1141/1183 [00:35<00:00, 370.44it/s]Loading weights: 100%|██████████| 1183/1183 [00:35<00:00, 337.17it/s]Loading weights: 100%|██████████| 1183/1183 [00:35<00:00, 33.50it/s] 
+[model] cuda:3 loaded in 39s temperature=1.0
+[wandb] mode=offline run=45nihrr8
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+Exception in thread Thread-3 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^Exception in thread Thread-2 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+     g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+                        ^^^^^^ ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 63, in chunk_gated_delta_rule_fwd
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    g = chunk_local_cumsum(
+        ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    return fn(*processed_args, **processed_kwargs)
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+            return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cumsum.py", line 460, in chunk_local_cumsum
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return chunk_local_cumsum_scalar(
+             return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cumsum.py", line 283, in chunk_local_cumsum_scalar
+^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    chunk_local_cumsum_scalar_kernel[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return forward_call(*args, **kwargs)
+             return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                  return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^    output = forward_func(self, *args, **kwargs)
+   
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                     full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^ ^^^        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 63, in chunk_gated_delta_rule_fwd
+    g = chunk_local_cumsum(
+        ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cumsum.py", line 460, in chunk_local_cumsum
+    return chunk_local_cumsum_scalar(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cumsum.py", line 283, in chunk_local_cumsum_scalar
+    chunk_local_cumsum_scalar_kernel[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-5 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 63, in chunk_gated_delta_rule_fwd
+    g = chunk_local_cumsum(
+        ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cumsum.py", line 460, in chunk_local_cumsum
+    return chunk_local_cumsum_scalar(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cumsum.py", line 283, in chunk_local_cumsum_scalar
+    chunk_local_cumsum_scalar_kernel[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-9 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 72, in chunk_gated_delta_rule_fwd
+    w, u, A = chunk_gated_delta_rule_fwd_intra(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk_fwd.py", line 383, in chunk_gated_delta_rule_fwd_intra
+    chunk_gated_delta_rule_fwd_kkt_solve_kernel[(NT, B * HV)](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 229, in benchmark
+    timings = {config: self._bench(*args, config=config, **kwargs) for config in pruned_configs}
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 143, in _bench
+    full_nargs = {**self.nargs, **current}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-6 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 72, in chunk_gated_delta_rule_fwd
+    w, u, A = chunk_gated_delta_rule_fwd_intra(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk_fwd.py", line 416, in chunk_gated_delta_rule_fwd_intra
+    w, u = recompute_w_u_fwd(
+           ^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/wy_fast.py", line 271, in recompute_w_u_fwd
+    recompute_w_u_fwd_kernel[(NT, B*HV)](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-4 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 72, in chunk_gated_delta_rule_fwd
+    w, u, A = chunk_gated_delta_rule_fwd_intra(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk_fwd.py", line 416, in chunk_gated_delta_rule_fwd_intra
+    w, u = recompute_w_u_fwd(
+           ^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/wy_fast.py", line 271, in recompute_w_u_fwd
+    recompute_w_u_fwd_kernel[(NT, B*HV)](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-13 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 72, in chunk_gated_delta_rule_fwd
+    w, u, A = chunk_gated_delta_rule_fwd_intra(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk_fwd.py", line 416, in chunk_gated_delta_rule_fwd_intra
+    w, u = recompute_w_u_fwd(
+           ^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/wy_fast.py", line 271, in recompute_w_u_fwd
+    recompute_w_u_fwd_kernel[(NT, B*HV)](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-8 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+Exception in thread Thread-10 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+      hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 95, in chunk_gated_delta_rule_fwd
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    h, v_new, final_state = chunk_gated_delta_rule_fwd_h(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return fn(*args, **kwargs)
+     return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+            ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+         ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/common/chunk_delta_h.py", line 711, in chunk_gated_delta_rule_fwd_h
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    chunk_gated_delta_rule_fwd_kernel_h_blockdim64[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^    return self._call_impl(*args, **kwargs)
+          ^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+ ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 95, in chunk_gated_delta_rule_fwd
+    h, v_new, final_state = chunk_gated_delta_rule_fwd_h(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/common/chunk_delta_h.py", line 711, in chunk_gated_delta_rule_fwd_h
+    chunk_gated_delta_rule_fwd_kernel_h_blockdim64[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-17 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 95, in chunk_gated_delta_rule_fwd
+    h, v_new, final_state = chunk_gated_delta_rule_fwd_h(
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/common/chunk_delta_h.py", line 711, in chunk_gated_delta_rule_fwd_h
+    chunk_gated_delta_rule_fwd_kernel_h_blockdim64[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-14 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 111, in chunk_gated_delta_rule_fwd
+    o = chunk_fwd_o(
+        ^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/common/chunk_o.py", line 554, in chunk_fwd_o
+    chunk_fwd_kernel_o[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Exception in thread Thread-12 (run):
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/threading.py", line 1073, in _bootstrap_inner
+    self.run()
+  File "/usr/lib/python3.12/threading.py", line 1010, in run
+    self._target(*self._args, **self._kwargs)
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 277, in run
+    resp = mdr.system_one(models[k], state=items[i][1]["state"], questions=items[i][1]["questions"],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 405, in system_one
+    probabilities, tokens = decide(model, state, questions, images=list(images or ()), max_tokens=max_tokens,
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 395, in decide
+    probabilities = (model(prepared) / model.temperature).softmax(-1).float().cpu().tolist()
+                     ^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/models/matilda-decision-v1/matilda_decision_runtime.py", line 323, in forward
+    hidden: torch.Tensor = self.backbone(**batch.inputs, use_cache=False).last_hidden_state[:, -1]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1645, in forward
+    outputs = self.language_model(
+              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1882, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1830, in inner
+    result = forward_call(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 1282, in forward
+    hidden_states = decoder_layer(
+                    ^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/modeling_layers.py", line 110, in __call__
+    return super().__call__(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 879, in forward
+    hidden_states = self.linear_attn(
+                    ^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1776, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/nn/modules/module.py", line 1787, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/accelerate.py", line 1010, in wrapped
+    output = forward_func(self, *args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/models/qwen3_5/modeling_qwen3_5.py", line 629, in forward
+    core_attn_out, last_recurrent_state = torch_chunk_gated_delta_rule(
+                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/transformers/integrations/hub_kernels.py", line 1040, in wrapped
+    return implementation(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 567, in chunk_gated_delta_rule
+    o, final_state = ChunkGatedDeltaRuleFunction.apply(
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/autograd/function.py", line 583, in apply
+    return super().apply(*args, **kwargs)  # type: ignore[misc]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/utils/_decorators.py", line 152, in wrapper
+    return fn(*processed_args, **processed_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/amp/autocast_mode.py", line 477, in decorate_fwd
+    return fwd(*args, **kwargs)  # pyrefly: ignore [not-callable]
+           ^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 292, in forward
+    g, o, A, final_state, initial_state, g_input = chunk_gated_delta_rule_fwd(
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/gated_delta_rule/chunk.py", line 111, in chunk_gated_delta_rule_fwd
+    o = chunk_fwd_o(
+        ^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/torch/_dynamo/eval_frame.py", line 1181, in _fn
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/backends/__init__.py", line 214, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/common/chunk_o.py", line 554, in chunk_fwd_o
+    chunk_fwd_kernel_o[grid](
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/jit.py", line 370, in <lambda>
+    return lambda *args, **kwargs: self.run(grid=grid, warmup=False, *args, **kwargs)
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 459, in run
+    return self.fn.run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/env/pylib/fla/ops/utils/cache.py", line 378, in run
+    return super().run(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 238, in run
+    used_cached_result = self.check_disk_cache(key, pruned_configs, benchmark)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 202, in check_disk_cache
+    bench_fn()
+  File "/opt/venv/lib/python3.12/site-packages/triton/runtime/autotuner.py", line 233, in benchmark
+    full_nargs = {**self.nargs, **kwargs, **self.cache[key].all_kwargs()}
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not a mapping
+Traceback (most recent call last):
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 446, in <module>
+    main()
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 290, in main
+    for e in run_episodes(sims[:n], specs, args.max_rounds, choose_system_one):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code/jevbot/rlbench_rl/train_grpo.py", line 184, in run_episodes
+    e.apply(c, s.recv())
+               ^^^^^^^^
+  File "/workspace/code/jevbot/rlbench_rl/../rlbench_rl/simpool.py", line 58, in recv
+    raise SimError(f"sim {self.index}: {payload}")
+rlbench_rl.simpool.SimError: sim 0: Traceback (most recent call last):
+  File "/workspace/code/jevbot/rlbench_rl/../robot_use/protocol.py", line 183, in decode
+    return _DELTAS[choice]
+           ~~~~~~~^^^^^^^^
+KeyError: None
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/code/jevbot/rlbench_rl/sim_worker.py", line 191, in main
+    conn.send(("ok", worker.step(msg[1])))
+                     ^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code/jevbot/rlbench_rl/sim_worker.py", line 140, in step
+    delta = protocol.decode(choice)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/code/jevbot/rlbench_rl/../robot_use/protocol.py", line 185, in decode
+    raise InvalidAction(f"unknown option {choice!r}") from error
+robot_use.protocol.InvalidAction: unknown option None
+
+exit 1

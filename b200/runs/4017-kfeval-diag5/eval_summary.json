@@ -1,0 +1,46 @@
+{
+ "tasks": {
+  "place_wine_at_rack_location": {
+   "success": 20,
+   "episodes": 25,
+   "rate": 0.8
+  },
+  "put_money_in_safe": {
+   "success": 12,
+   "episodes": 25,
+   "rate": 0.48
+  },
+  "light_bulb_in": {
+   "success": 3,
+   "episodes": 25,
+   "rate": 0.12
+  },
+  "close_jar": {
+   "success": 16,
+   "episodes": 25,
+   "rate": 0.64
+  },
+  "stack_cups": {
+   "success": 2,
+   "episodes": 25,
+   "rate": 0.08
+  },
+  "place_cups": {
+   "success": 1,
+   "episodes": 25,
+   "rate": 0.04
+  },
+  "insert_onto_square_peg": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  },
+  "stack_blocks": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0
+  }
+ },
+ "mean": 0.27,
+ "policy": "/raid/mc1max/zeyu/jevbot/runs/4012-kftrain-v5b200/final"
+}

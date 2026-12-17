@@ -1,0 +1,51 @@
+
+
+Preparing transaction: ...working... done
+Verifying transaction: ...working... done
+Executing transaction: ...working... done
+Cuda compilation tools, release 12.8, V12.8.93
+Build cuda_12.8.r12.8/compiler.35583870_0
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/_distutils/dist.py", line 1047, in run_command
+      cmd_obj.run()
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/command/build_ext.py", line 108, in run
+      _build_ext.run(self)
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/_distutils/command/build_ext.py", line 382, in run
+      self.build_extensions()
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 1143, in build_extensions
+      build_ext.build_extensions(self)
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/_distutils/command/build_ext.py", line 498, in build_extensions
+      self._build_extensions_serial()
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/_distutils/command/build_ext.py", line 524, in _build_extensions_serial
+      self.build_extension(ext)
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/command/build_ext.py", line 273, in build_extension
+      _build_ext.build_extension(self, ext)
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/setuptools/_distutils/command/build_ext.py", line 585, in build_extension
+      objects = self.compiler.compile(
+                ^^^^^^^^^^^^^^^^^^^^^^
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 900, in unix_wrap_ninja_compile
+      _write_ninja_file_and_compile_objects(
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 2297, in _write_ninja_file_and_compile_objects
+      _run_ninja_build(
+    File "/raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/torch/utils/cpp_extension.py", line 2710, in _run_ninja_build
+      raise RuntimeError(message) from e
+  RuntimeError: Error compiling objects for extension
+  error: subprocess-exited-with-error
+  
+  × Building wheel for causal-conv1d (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> No available output.
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  full command: /raid/mc1max/zeyu/jevbot/conda/bin/python3.12 /raid/mc1max/zeyu/jevbot/conda/lib/python3.12/site-packages/pip/_vendor/pyproject_hooks/_in_process/_in_process.py build_wheel /raid/mc1max/zeyu/jevbot/tmp/build_3950/tmppi0i2gb6
+  cwd: /raid/mc1max/zeyu/jevbot/tmp/build_3950/pip-install-03t3ahjo/causal-conv1d_ffe356d691d24c6793ddda721971133a
+  Building wheel for causal-conv1d (pyproject.toml): finished with status 'error'
+  ERROR: Failed building wheel for causal-conv1d
+Failed to build causal-conv1d
+error: failed-wheel-build-for-install
+
+× Failed to build installable wheels for some pyproject.toml based projects
+╰─> causal-conv1d
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'causal_conv1d'
+[job] exit 1 2026-12-12T06:51:51Z

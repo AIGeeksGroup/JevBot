@@ -1,0 +1,131 @@
+{
+ "tasks": {
+  "place_shape_in_shape_sorter": {
+   "success": 51,
+   "episodes": 100,
+   "rate": 0.51,
+   "mean_rounds": 57.8,
+   "mean_seconds": 45.6
+  },
+  "push_buttons": {
+   "success": 92,
+   "episodes": 100,
+   "rate": 0.92,
+   "mean_rounds": 40.4,
+   "mean_seconds": 19.3
+  },
+  "slide_block_to_color_target": {
+   "success": 93,
+   "episodes": 100,
+   "rate": 0.93,
+   "mean_rounds": 44.0,
+   "mean_seconds": 23.0
+  },
+  "reach_and_drag": {
+   "success": 59,
+   "episodes": 100,
+   "rate": 0.59,
+   "mean_rounds": 51.8,
+   "mean_seconds": 28.5
+  },
+  "close_jar": {
+   "success": 87,
+   "episodes": 100,
+   "rate": 0.87,
+   "mean_rounds": 53.4,
+   "mean_seconds": 28.2
+  },
+  "insert_onto_square_peg": {
+   "success": 57,
+   "episodes": 100,
+   "rate": 0.57,
+   "mean_rounds": 65.7,
+   "mean_seconds": 40.0
+  },
+  "meat_off_grill": {
+   "success": 98,
+   "episodes": 100,
+   "rate": 0.98,
+   "mean_rounds": 46.3,
+   "mean_seconds": 39.2
+  },
+  "sweep_to_dustpan_of_size": {
+   "success": 86,
+   "episodes": 100,
+   "rate": 0.86,
+   "mean_rounds": 45.5,
+   "mean_seconds": 33.2
+  },
+  "put_money_in_safe": {
+   "success": 83,
+   "episodes": 100,
+   "rate": 0.83,
+   "mean_rounds": 61.1,
+   "mean_seconds": 34.2
+  },
+  "turn_tap": {
+   "success": 71,
+   "episodes": 100,
+   "rate": 0.71,
+   "mean_rounds": 58.8,
+   "mean_seconds": 64.0
+  },
+  "open_drawer": {
+   "success": 81,
+   "episodes": 100,
+   "rate": 0.81,
+   "mean_rounds": 59.6,
+   "mean_seconds": 47.1
+  },
+  "light_bulb_in": {
+   "success": 82,
+   "episodes": 100,
+   "rate": 0.82,
+   "mean_rounds": 79.0,
+   "mean_seconds": 64.8
+  },
+  "stack_cups": {
+   "success": 86,
+   "episodes": 100,
+   "rate": 0.86,
+   "mean_rounds": 86.1,
+   "mean_seconds": 63.7
+  },
+  "put_groceries_in_cupboard": {
+   "success": 89,
+   "episodes": 100,
+   "rate": 0.89,
+   "mean_rounds": 92.4,
+   "mean_seconds": 86.9
+  },
+  "stack_blocks": {
+   "success": 62,
+   "episodes": 100,
+   "rate": 0.62,
+   "mean_rounds": 160.1,
+   "mean_seconds": 110.6
+  },
+  "place_wine_at_rack_location": {
+   "success": 89,
+   "episodes": 100,
+   "rate": 0.89,
+   "mean_rounds": 94.0,
+   "mean_seconds": 81.6
+  },
+  "place_cups": {
+   "success": 33,
+   "episodes": 100,
+   "rate": 0.33,
+   "mean_rounds": 184.3,
+   "mean_seconds": 191.1
+  },
+  "put_item_in_drawer": {
+   "success": 40,
+   "episodes": 100,
+   "rate": 0.4,
+   "mean_rounds": 225.1,
+   "mean_seconds": 185.9
+  }
+ },
+ "mean": 0.7438888888888889
+}

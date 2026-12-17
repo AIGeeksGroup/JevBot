@@ -1,0 +1,2 @@
+{"task": "reach_target", "variation": 0, "seed": 1000000, "success": false, "rounds": 25, "invalid": 24, "seconds": 66.3}
+{"task": "reach_target", "variation": 1, "seed": 1000001, "success": false, "rounds": 25, "invalid": 24, "seconds": 66.0}

@@ -1,0 +1,47 @@
+{
+ "tasks": {
+  "slide_block_to_color_target": {
+   "success": 25,
+   "episodes": 25,
+   "rate": 1.0,
+   "mean_keyframes": 3.4,
+   "invalid": 0
+  },
+  "reach_and_drag": {
+   "success": 25,
+   "episodes": 25,
+   "rate": 1.0,
+   "mean_keyframes": 6.0,
+   "invalid": 0
+  },
+  "insert_onto_square_peg": {
+   "success": 25,
+   "episodes": 25,
+   "rate": 1.0,
+   "mean_keyframes": 5.0,
+   "invalid": 0
+  },
+  "close_jar": {
+   "success": 0,
+   "episodes": 25,
+   "rate": 0.0,
+   "mean_keyframes": 6.0,
+   "invalid": 0
+  },
+  "sweep_to_dustpan_of_size": {
+   "success": 25,
+   "episodes": 25,
+   "rate": 1.0,
+   "mean_keyframes": 4.8,
+   "invalid": 0
+  },
+  "light_bulb_in": {
+   "success": 24,
+   "episodes": 25,
+   "rate": 0.96,
+   "mean_keyframes": 7.0,
+   "invalid": 0
+  }
+ },
+ "mean": 0.8266666666666667
+}

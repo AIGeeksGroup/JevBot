@@ -1,0 +1,8 @@
+[job] 2026-12-13T22:33:18Z dgx.mc1.maincode.com job=3991 gpus=none display=891
+[kf_collect] 48 sims, 150 episodes, views=['front', 'left_shoulder', 'right_shoulder', 'wrist'], exact=True, save=None
+[kf_collect] 50/150 episodes, 12s
+[kf_collect] 100/150 episodes, 23s
+[kf_collect] 150/150 episodes, 45s
+[summary] {"slide_block_to_color_target": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 3.4, "invalid": 0}, "reach_and_drag": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 6.0, "invalid": 0}, "insert_onto_square_peg": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 5.0, "invalid": 0}, "close_jar": {"success": 0, "episodes": 25, "rate": 0.0, "mean_keyframes": 6.0, "invalid": 0}, "sweep_to_dustpan_of_size": {"success": 25, "episodes": 25, "rate": 1.0, "mean_keyframes": 4.8, "invalid": 0}, "light_bulb_in": {"success": 24, "episodes": 25, "rate": 0.96, "mean_keyframes": 7.0, "invalid": 0}}
+[summary] mean keyframe-replay success over 6 tasks: 0.827
+[job] exit 0 2026-12-13T22:34:05Z
