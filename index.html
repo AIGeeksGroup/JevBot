@@ -60,14 +60,18 @@ a { color: inherit; }
 /* top bar */
 .bar { position: sticky; top: 0; z-index: 10; background: transparent; transition: background-color 0.2s; }
 .bar.is-scrolled { background: rgb(11 11 11 / 0.78); backdrop-filter: saturate(1.8) blur(20px); -webkit-backdrop-filter: saturate(1.8) blur(20px); }
-.bar__in { display: flex; align-items: center; justify-content: space-between; height: 68px; }
-.mark { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 500; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; }
+.bar__in { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; height: 68px; }
+.mark { justify-self: start; display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 500; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; }
 .mark img { display: block; width: 22px; height: 22px; }
-.bar nav a { display: inline-flex; align-items: center; height: 36px; padding: 0 4px; font-size: 14px; color: var(--ink-2); text-decoration: none; transition: color 0.2s; }
+.bar nav { justify-self: center; display: flex; align-items: center; min-width: 0; }
+.bar nav a { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; font-size: 14.5px; font-weight: 450; letter-spacing: -0.008em; color: var(--ink-2); text-decoration: none; white-space: nowrap; transition: color 0.15s; }
 .bar nav a:hover { color: var(--ink); }
+.bar__links { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.pill { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 17px; border-radius: 999px; background: rgb(255 255 255 / 0.1); color: var(--ink); font-size: 14px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; transition: background-color 0.2s; }
+.pill:hover { background: rgb(255 255 255 / 0.16); }
 
 /* hero */
-.hero__in { padding: clamp(44px, 7vh, 88px) 0 0; text-align: center; }
+.hero__in { padding-top: clamp(44px, 7vh, 88px); text-align: center; }
 .logos { display: flex; align-items: center; justify-content: center; gap: clamp(22px, 2.6vw, 34px); }
 .logos a { display: block; border-radius: 8px; transition: opacity 0.2s; }
 .logos a:hover { opacity: 0.75; }
@@ -77,6 +81,43 @@ a { color: inherit; }
 .hero h1 { margin: clamp(26px, 3vw, 38px) auto 0; font-size: clamp(28px, 4.4vw, 60px); line-height: 1.06; letter-spacing: -0.035em; }
 .hero h1 span { display: block; }
 .hero h1 b { font-weight: 500; color: var(--green); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: clamp(24px, 2.6vw, 34px); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px; font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.btn span { font-size: 0.82em; }
+.btn--primary { background: var(--ink); color: #111113; }
+.btn--primary:hover { background: #e4e4e8; }
+.btn--ghost { border-color: var(--rule-strong); color: var(--ink); }
+.btn--ghost:hover { border-color: rgb(255 255 255 / 0.3); background: rgb(255 255 255 / 0.06); }
+
+/* stage: the headline numbers beside a pixel robot arm */
+.stage { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); min-height: clamp(500px, 44vw, 620px); margin-top: clamp(36px, 4.4vw, 60px); overflow: hidden; isolation: isolate; border-radius: 28px; background: var(--card); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); color: var(--ink); text-align: left; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage__words { position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; padding: clamp(32px, 3.6vw, 52px) clamp(32px, 4vw, 56px) clamp(38px, 4vw, 54px); pointer-events: none; }
+.stage__lockup { display: flex; align-items: center; gap: 10px; margin: 0; font: 600 26px/1 var(--font-sans); letter-spacing: -0.03em; color: var(--ink); }
+.stage__lockup img { display: block; width: 28px; height: 28px; }
+.stage__lockup span { color: var(--muted); }
+.stage__n { margin: 0 0 0 -0.045em; font: 600 clamp(96px, 10.5vw, 140px)/0.8 var(--font-sans); letter-spacing: -0.065em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stage__n i { font-style: normal; font-weight: 500; font-size: 0.62em; letter-spacing: 0; color: var(--green); margin-left: 0.06em; vertical-align: 0.1em; }
+.stage__t { max-width: 15em; margin: 26px 0 0; font: 600 clamp(21px, 2vw, 26px)/1.22 var(--font-sans); letter-spacing: -0.022em; color: var(--ink); text-wrap: balance; }
+.stage__t span { white-space: nowrap; }
+.stage__k { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; max-width: 520px; margin: 26px 0 0; padding: 18px 0 0; border-top: 1.5px solid rgb(245 245 247 / 0.3); }
+.stage__k div { min-width: 0; }
+.stage__k dt { font: 600 clamp(22px, 2.1vw, 28px)/1.05 var(--font-sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.stage__k dd { margin: 7px 0 0; font: 500 13.5px/1.35 var(--font-sans); letter-spacing: -0.004em; color: var(--muted); }
+.stage__chip { position: absolute; top: clamp(26px, 3.2vw, 46px); right: clamp(26px, 3.4vw, 48px); padding: 6px 10px 5px; border-radius: 7px; background: rgb(255 255 255 / 0.08); color: var(--ink); font: 500 12px/1 var(--font-code); letter-spacing: 0; font-variant-numeric: tabular-nums; pointer-events: none; transition: background-color 0.2s, color 0.2s; }
+.stage__chip.is-ok { background: var(--green); color: #04130c; }
+@media (max-width: 760px) {
+  .stage { grid-template-columns: minmax(0, 1fr); min-height: 0; border-radius: 24px; }
+  .stage__words { gap: 34px; padding: 26px 26px min(80vw, 300px); }
+  .stage__lockup { font-size: 22px; }
+  .stage__lockup img { width: 24px; height: 24px; }
+  .stage__n { font-size: clamp(88px, 27vw, 124px); }
+  .stage__t { margin-top: 24px; font-size: 22px; }
+  .stage__k { grid-template-columns: 0.8fr 1fr 1fr; gap: 0 14px; margin-top: 20px; padding-top: 14px; }
+  .stage__k dt { font-size: 18px; }
+  .stage__k dd { font-size: 12.5px; }
+  .stage__chip { top: auto; right: 22px; bottom: calc(min(80vw, 300px) - 34px); }
+}
 
 /* section */
 .section { padding: clamp(56px, 7vw, 96px) 0 clamp(72px, 8vw, 120px); }
@@ -108,7 +149,7 @@ footer { padding: 0 0 48px; }
 .foot img { display: block; flex: none; width: 20px; height: 20px; }
 
 @media (max-width: 1080px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .task--wide { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px; } .hero h1 span { display: inline; } }
+@media (max-width: 680px) { .bar__in { grid-template-columns: minmax(0, 1fr) auto; } .bar nav { display: none; } .bar__links { gap: 6px; } .pill { height: 34px; padding: 0 12px; font-size: 13px; } .grid { grid-template-columns: 1fr; } .task--wide { grid-column: auto; flex-direction: column; align-items: flex-start; gap: 10px; padding: 22px; } .hero h1 span { display: inline; } }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 </style>
 </head>
@@ -116,7 +157,12 @@ footer { padding: 0 0 48px; }
 <div class="bar">
   <div class="wrap bar__in">
     <a class="mark" href="#top"><img src="logos/jevbot.svg" alt="" width="22" height="22">JevBot</a>
-    <nav><a href="#simulation">Simulation</a></nav>
+    <nav aria-label="Sections"><a href="#simulation">Simulation</a></nav>
+    <div class="bar__links">
+      <a class="pill" href="https://arxiv.org/" target="_blank" rel="noopener">Paper</a>
+      <a class="pill" href="https://github.com/AIGeeksGroup/JevBot" target="_blank" rel="noopener">Code</a>
+      <a class="pill" href="https://huggingface.co/AIGeeksGroup/JevBot" target="_blank" rel="noopener">Model</a>
+    </div>
   </div>
 </div>
 
@@ -127,6 +173,27 @@ footer { padding: 0 0 48px; }
       <a href="https://maincode.com/" target="_blank" rel="noopener"><img class="mc" src="logos/maincode.svg" alt="Maincode" width="192" height="28"></a>
     </div>
     <h1><span><b>JevBot</b>: Embodied Decision Models</span> <span>as Efficient Robot-Use Agents</span></h1>
+    <div class="actions">
+      <a class="btn btn--primary" href="https://arxiv.org/" target="_blank" rel="noopener">Paper <span aria-hidden="true">&nearr;</span></a>
+      <a class="btn btn--ghost" href="https://github.com/AIGeeksGroup/JevBot" target="_blank" rel="noopener">Code <span aria-hidden="true">&nearr;</span></a>
+      <a class="btn btn--ghost" href="https://huggingface.co/AIGeeksGroup/JevBot" target="_blank" rel="noopener">Model <span aria-hidden="true">&nearr;</span></a>
+    </div>
+    <section class="stage" data-arm-stage aria-label="JevBot, the headline results">
+      <canvas role="img" aria-label="A robot arm drawn in pixels picks up blocks and stacks them on a table"></canvas>
+      <div class="stage__words">
+        <p class="stage__lockup"><img src="logos/jevbot.svg" alt="" width="28" height="28">JevBot <span>Robot-Use Agent</span></p>
+        <div>
+          <p class="stage__n" aria-label="165 times"><span aria-hidden="true"><span data-arm-num>165</span><i>&times;</i></span></p>
+          <p class="stage__t">Faster per round than PEAR <span>at low effort.</span></p>
+          <dl class="stage__k">
+            <div><dt>0</dt><dd>tokens generated per round</dd></div>
+            <div><dt>0.331 s</dt><dd>per round on one A800</dd></div>
+            <div><dt>59.1%</dt><dd>average success on RLBench-18</dd></div>
+          </dl>
+        </div>
+      </div>
+      <span class="stage__chip" data-arm-chip aria-hidden="true">kf 1 of 16</span>
+    </section>
   </div>
 </header>
 
@@ -409,6 +476,314 @@ footer { padding: 0 0 48px; }
     });
   }, { rootMargin: '200px 0px', threshold: 0.1 });
   vids.forEach(function (v) { io.observe(v); });
+})();
+</script>
+<script>
+/* Pixel robot arm: it picks blocks from the feeder on the right and stacks them.
+   Each move goes to one keyframe; the pointer picks the column of the next block. */
+(function () {
+  'use strict';
+  var stage = document.querySelector('[data-arm-stage]');
+  if (!stage) return;
+  var canvas = stage.querySelector('canvas');
+  var ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+  var numEl = stage.querySelector('[data-arm-num]');
+  var chipEl = stage.querySelector('[data-arm-chip]');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var score = numEl ? numEl.textContent : '';
+
+  var TONES = [null, '#f5f5f7', '#8e8e93', '#48484a', '#2a2a2c', '#00c47c', '#0b7a50'];
+  var L1 = 27, L2 = 25, SX = 0, SY = 12, B = 7, HY = 37, SUP = 42, COLS = [14, 22, 30], NB = 4;
+  var THINK = 331, SPEED = 62, GRIP = 170;
+
+  var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var hash = function (a, b) { var s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+  var ease = function (k) { return k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; };
+
+  /* ---- grid buffer, in scene cells: x to the right, y up, the table top is y = 0 ---- */
+  var buf = new Uint8Array(0), cols = 0, rows = 0, c0 = 0, r0 = 0;
+  var put = function (x, y, t) {
+    var c = c0 + x, r = r0 - y;
+    if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+    buf[r * cols + c] = t;
+  };
+  var rect = function (x0, y0, x1, y1, t) { for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) put(x, y, t); };
+  /* a lit shape: a solid rim, a solid lit side, a dithered shadow side */
+  var shade = function (x, y, nx, ny, rim, tone) {
+    if (rim) return tone;
+    var lit = nx * -0.6 + ny * 0.8;
+    if (lit > 0.15) return tone;
+    if (lit > -0.45) return ((x + y) & 1) ? tone : 0;
+    return ((x & 1) === 0 && (y & 1) === 0) ? tone : 0;
+  };
+  var capsule = function (ax, ay, bx, by, rad, tone) {
+    var x0 = Math.floor(Math.min(ax, bx) - rad), x1 = Math.ceil(Math.max(ax, bx) + rad);
+    var y0 = Math.floor(Math.min(ay, by) - rad), y1 = Math.ceil(Math.max(ay, by) + rad);
+    var dx = bx - ax, dy = by - ay, ll = dx * dx + dy * dy || 1;
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var h = clamp(((x - ax) * dx + (y - ay) * dy) / ll, 0, 1);
+      var px = x - (ax + dx * h), py = y - (ay + dy * h), d = Math.sqrt(px * px + py * py);
+      if (d > rad) continue;
+      put(x, y, shade(x, y, px / (d || 1), py / (d || 1), d > rad - 1.05, tone));
+    }
+  };
+  var disc = function (cx, cy, rad, tone, dot) {
+    for (var y = Math.floor(cy - rad); y <= Math.ceil(cy + rad); y++) for (var x = Math.floor(cx - rad); x <= Math.ceil(cx + rad); x++) {
+      var px = x - cx, py = y - cy, d = Math.sqrt(px * px + py * py);
+      if (d > rad) continue;
+      put(x, y, d <= dot ? 5 : (d > rad - 1.05 || d > dot + 1.2 ? tone : 0));
+    }
+  };
+  /* a block: its style sets the fill; rows above `grow` are not printed yet; `fade` dissolves it */
+  var block = function (bx, by, style, grow, fade, seed) {
+    for (var j = 0; j < B; j++) {
+      if (j >= grow * B) break;
+      for (var i = 0; i < B; i++) {
+        if (fade > 0 && hash(i + seed * 7.3, j + seed * 3.1) < fade) { put(bx + i, by + j, 0); continue; }
+        var rim = i === 0 || j === 0 || i === B - 1 || j === B - 1, t;
+        if (style === 0) t = rim || ((i + j) & 1) ? 1 : 0;
+        else if (style === 1) t = rim ? 1 : (((i + j) & 1) ? 5 : 6);
+        else if (style === 2) t = rim ? 1 : ((i & 1) === 0 && (j & 1) === 0 ? 1 : 0);
+        else t = rim ? 2 : (((i + j) & 1) ? 2 : 0);
+        put(bx + i, by + j, t);
+      }
+    }
+  };
+
+  /* ---- the episode ---- */
+  var blocks, heights, placed, kf, held, wrist, grip, phase, phaseT, path, pathLen, target, col, fade, okUntil;
+  var ptr = { x: 0, y: 0, on: false }, look = [0, 0];
+  var narrow = window.matchMedia('(max-width: 760px)');
+  var wide = true, q = 8, ox = 0, oy = 0, W = 0, H = 0;
+  var pointerCol = function () {
+    if (!ptr.on) return 22;
+    var sx = (ptr.x - ox) / q, best = COLS[0];
+    for (var i = 1; i < COLS.length; i++) if (Math.abs(COLS[i] - sx) < Math.abs(best - sx)) best = COLS[i];
+    return best;
+  };
+  var freeCol = function (want) {
+    var best = want, score = 1e9;
+    for (var i = 0; i < COLS.length; i++) {
+      var c = COLS[i], s = Math.abs(c - want) + (heights[c] >= NB ? 1000 : 0);
+      if (s < score) { score = s; best = c; }
+    }
+    return best;
+  };
+  var spawn = function (now, n) { blocks.push({ x: SUP - 3, y: 0, style: n % 4, state: 'supply', born: now, seed: n + 1 }); };
+  var reset = function (now) {
+    blocks = []; heights = {}; COLS.forEach(function (c) { heights[c] = 0; });
+    placed = 0; kf = 0; held = null; grip = 2; fade = 0; okUntil = 0; col = 22;
+    wrist = wrist || [22, HY];
+    spawn(now - 1000, 0);
+    think(now);
+  };
+  var setPath = function (pts) {
+    path = pts; pathLen = 0;
+    for (var i = 1; i < pts.length; i++) pathLen += Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]);
+  };
+  var along = function (s) {
+    for (var i = 1; i < path.length; i++) {
+      var a = path[i - 1], b = path[i], l = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+      if (s <= l || i === path.length - 1) { var k = l ? clamp(s / l, 0, 1) : 1; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+      s -= l;
+    }
+    return path[path.length - 1];
+  };
+  /* the decision: pick the next keyframe, then the planner's path to it (up, across, down) */
+  var think = function (now) {
+    var step = kf % 4;
+    kf++;
+    if (step === 0) target = [SUP, HY];
+    else if (step === 1) target = [SUP, B + 4];
+    else if (step === 2) { col = freeCol(pointerCol()); target = [col, HY]; }
+    else target = [col, heights[col] * B + B + 4];
+    phase = 'think'; phaseT = now;
+  };
+  var go = function (now) {
+    var pts = [[wrist[0], wrist[1]]];
+    if (target[0] !== wrist[0] && wrist[1] !== HY) pts.push([wrist[0], HY]);
+    if (target[0] !== wrist[0]) pts.push([target[0], HY]);
+    pts.push([target[0], target[1]]);
+    setPath(pts);
+    phase = 'move'; phaseT = now;
+    if ((kf - 1) % 4 === 2 && placed + 1 < NB) spawn(now, placed + 1);
+  };
+  var tick = function (now) {
+    var dt = now - phaseT;
+    if (phase === 'think') { if (dt >= THINK) go(now); return; }
+    if (phase === 'move') {
+      var T = Math.max(260, pathLen / SPEED * 1000), k = clamp(dt / T, 0, 1);
+      wrist = along(ease(k) * pathLen);
+      if (k < 1) return;
+      wrist = [target[0], target[1]];
+      var step = (kf - 1) % 4;
+      if (step === 1 || step === 3) { phase = 'grip'; phaseT = now; }
+      else think(now);
+      return;
+    }
+    if (phase === 'retreat') {
+      var k2 = clamp(dt / Math.max(260, pathLen / SPEED * 1000), 0, 1);
+      wrist = along(ease(k2) * pathLen);
+      if (k2 >= 1) { wrist = [col, HY]; phase = 'ok'; phaseT = now; }
+      return;
+    }
+    if (phase === 'grip') {
+      var closing = (kf - 1) % 4 === 1, g = clamp(dt / GRIP, 0, 1);
+      grip = closing ? 2 * (1 - g) : 2 * g;
+      if (g < 1) return;
+      if (closing) {
+        for (var i = 0; i < blocks.length; i++) if (blocks[i].state === 'supply') { held = blocks[i]; held.state = 'held'; break; }
+        think(now);
+      } else {
+        if (held) { held.state = 'placed'; held.x = col - 3; held.y = heights[col] * B; held = null; }
+        heights[col]++; placed++;
+        if (placed >= NB) { setPath([[wrist[0], wrist[1]], [col, HY]]); phase = 'retreat'; phaseT = now; }
+        else think(now);
+      }
+      return;
+    }
+    if (phase === 'ok') { if (dt >= 1500) { phase = 'fade'; phaseT = now; } return; }
+    if (phase === 'fade') { fade = clamp(dt / 900, 0, 1); if (fade >= 1) reset(now); }
+  };
+
+  /* ---- drawing ---- */
+  var arm = function () {
+    var wx = Math.round(wrist[0]), wy = Math.round(wrist[1]);
+    var dx = wx - SX, dy = wy - SY, d = clamp(Math.sqrt(dx * dx + dy * dy), Math.abs(L1 - L2) + 1, L1 + L2 - 0.5);
+    var a = Math.atan2(dy, dx), b = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1));
+    var ex = SX + L1 * Math.cos(a + b), ey = SY + L1 * Math.sin(a + b);
+    rect(-9, 0, 9, 1, 2);
+    for (var y = 2; y <= 8; y++) for (var x = -5; x <= 5; x++) put(x, y, Math.abs(x) === 5 || y === 8 ? 2 : (((x + y) & 1) ? 3 : 0));
+    capsule(SX, SY, ex, ey, 3.3, 1);
+    capsule(ex, ey, wx, wy, 2.7, 1);
+    disc(SX, SY, 4.6, 1, 1.6);
+    disc(ex, ey, 3.8, 1, 1.4);
+    disc(wx, wy, 2.4, 1, 0);
+    var o = Math.round(grip);
+    rect(wx - 1, wy - 2, wx + 1, wy - 1, 1);
+    rect(wx - 5 - o, wy - 4, wx + 5 + o, wy - 3, 1);
+    if (held) block(wx - 3, wy - 11, held.style, 1, 0, held.seed);
+    rect(wx - 5 - o, wy - 10, wx - 4 - o, wy - 5, 5);
+    rect(wx + 4 + o, wy - 10, wx + 5 + o, wy - 5, 5);
+  };
+  var ghost = function (now) {
+    if (phase !== 'think' && phase !== 'move') return;
+    if (phase === 'think' && Math.floor((now - phaseT) / 83) % 2) return;
+    var gx = target[0], gy = target[1];
+    if (Math.abs(wrist[0] - gx) + Math.abs(wrist[1] - gy) < 5) return;
+    for (var x = gx - 6; x <= gx + 6; x++) for (var y = gy - 11; y <= gy - 2; y++) {
+      var edge = x === gx - 6 || x === gx + 6 || y === gy - 11 || y === gy - 2;
+      if (edge && ((x + y) & 1) === 0) put(x, y, 6);
+    }
+  };
+  var scene = function (now) {
+    var x, i;
+    for (x = -16; x <= 48; x++) put(x, -1, 3);
+    /* the column of the next block: fixed once the arm carries the block, else it follows the pointer */
+    var marker = (kf - 1) % 4 >= 2 ? col : freeCol(pointerCol());
+    if (phase !== 'ok' && phase !== 'fade' && phase !== 'retreat') for (x = marker - 3; x <= marker + 3; x++) put(x, -1, ptr.on ? 5 : 6);
+    rect(SUP - 5, -1, SUP + 5, -1, 2);
+    for (i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      if (b.state === 'held') continue;
+      block(b.x, b.y, b.style, clamp((now - b.born) / 520, 0, 1), b.state === 'placed' ? fade : 0, b.seed);
+    }
+    ghost(now);
+    arm();
+  };
+  var draw = function (now) {
+    var r = stage.getBoundingClientRect();
+    W = r.width; H = r.height;
+    if (!W || !H) return;
+    var d = Math.min(2, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(W * d) || canvas.height !== Math.round(H * d)) { canvas.width = Math.round(W * d); canvas.height = Math.round(H * d); }
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    wide = !narrow.matches;
+    q = wide ? clamp(Math.floor(Math.min(W * 0.5 / 62, H * 0.86 / 58)), 4, 10) : clamp(Math.floor(Math.min(W * 0.94 / 66, 330 / 58)), 3, 7);
+    cols = Math.ceil(W / q) + 1; rows = Math.ceil(H / q) + 1;
+    if (buf.length !== cols * rows) buf = new Uint8Array(cols * rows); else buf.fill(0);
+    c0 = Math.round((wide ? W * 0.715 : W * 0.5) / q) - 15;
+    r0 = Math.round(H / q) - (wide ? 10 : 8);
+    ox = c0 * q + q / 2; oy = r0 * q;
+    look[0] += ((ptr.on ? clamp((ptr.x - W * 0.7) / (W * 0.5), -1, 1) : 0) - look[0]) * 0.12;
+    look[1] += ((ptr.on ? clamp((ptr.y - H * 0.5) / (H * 0.5), -1, 1) : 0) - look[1]) * 0.12;
+
+    var u = still ? 1e9 : now - t0, grow = still ? 1 : clamp(u / 1300, 0, 1);
+    /* backdrop: a dot grid that brightens under the pointer and shifts a little against it */
+    var left = wide ? W * 0.4 : 0, top = wide ? 0 : H - Math.min(H * 0.55, 400), step = q * 5, s = Math.max(2, Math.round(q * 0.32));
+    for (var Y = top + step / 2 - look[1] * 5; Y < H; Y += step) for (var X = left + step / 2 - look[0] * 8; X < W; X += step) {
+      var edge = wide ? clamp((X - left) / (W * 0.12), 0, 1) : clamp((Y - top) / 70, 0, 1);
+      var near = ptr.on ? clamp(1 - Math.hypot(X - ptr.x, Y - ptr.y) / 170, 0, 1) : 0;
+      ctx.globalAlpha = edge * grow * (0.5 + near * 0.5);
+      ctx.fillStyle = near > 0.72 ? TONES[5] : (near > 0.05 ? TONES[3] : TONES[4]);
+      ctx.fillRect(Math.round(X - s / 2), Math.round(Y - s / 2), s, s);
+    }
+    ctx.globalAlpha = 1;
+    scene(now);
+    /* floor: dots under the table that lift and light up near the pointer */
+    for (var fy = 1; fy <= 3; fy++) for (var fx = -16; fx <= 48; fx += fy + 1) {
+      var PX = ox + (fx + (fy & 1)) * q, PY = oy + (fy * 2 + 1) * q;
+      var n = ptr.on ? clamp(1 - Math.hypot(PX - ptr.x, PY - ptr.y) / 120, 0, 1) : 0;
+      put(fx + (fy & 1), -(fy * 2 + 1) + (n > 0.45 ? 1 : 0), n > 0.6 ? 5 : (n > 0.15 ? 2 : 4));
+    }
+    var dot = Math.max(2, Math.round(q * 0.74)), off = Math.floor((q - dot) / 2);
+    for (var rr = 0; rr < rows; rr++) for (var cc = 0; cc < cols; cc++) {
+      var t = buf[rr * cols + cc];
+      if (!t) continue;
+      if (grow < 1 && hash(cc, rr) > grow) continue;
+      if (wide && cc * q < W * 0.4) continue;
+      ctx.fillStyle = TONES[t];
+      ctx.fillRect(cc * q + off, rr * q + off, dot, dot);
+    }
+    if (numEl && !still) {
+      var k = clamp((u - 400) / 1500, 0, 1), text = k >= 1 ? score : String(Math.round(parseFloat(score) * (1 - Math.pow(1 - k, 4))));
+      if (numEl.textContent !== text) numEl.textContent = text;
+    }
+    if (chipEl) {
+      var ok = phase === 'ok' || phase === 'fade';
+      var label = ok ? 'success' : 'kf ' + Math.min(kf, NB * 4) + ' of ' + NB * 4;
+      if (chipEl.textContent !== label) chipEl.textContent = label;
+      chipEl.classList.toggle('is-ok', ok);
+    }
+  };
+
+  var t0 = null, visible = true, broken = false, last = 0;
+  var frame = function (now) {
+    if (t0 === null) { t0 = now; reset(now); }
+    tick(now);
+    draw(now);
+  };
+  var safely = function (now) { try { frame(now); } catch (e) { broken = true; canvas.style.display = 'none'; if (numEl) numEl.textContent = score; } };
+  if (still) {
+    var pose = function () {
+      t0 = 0; wrist = [22, HY]; reset(0);
+      blocks = [{ x: 19, y: 0, style: 0, state: 'placed', born: -1e4, seed: 1 }, { x: 19, y: 7, style: 1, state: 'placed', born: -1e4, seed: 2 }, { x: SUP - 3, y: 0, style: 3, state: 'supply', born: -1e4, seed: 4 }];
+      held = { style: 2, seed: 3 }; grip = 0; kf = 11; col = 22; target = [22, HY]; phase = 'still'; wrist = [22, 30];
+      try { draw(0); } catch (e) { canvas.style.display = 'none'; }
+    };
+    pose();
+    if ('ResizeObserver' in window) new ResizeObserver(pose).observe(stage);
+    return;
+  }
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType === 'touch') return;
+    var r = stage.getBoundingClientRect();
+    ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+    ptr.on = ptr.x > (wide ? r.width * 0.4 : 0) && ptr.x < r.width && ptr.y > 0 && ptr.y < r.height;
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', function () { ptr.on = false; });
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }).observe(stage);
+  var loop = function (now) {
+    if (broken) return;
+    if (visible && !document.hidden && now - last >= 31) {
+      if (last && now - last > 400 && t0 !== null) { phaseT += now - last; t0 += now - last; blocks.forEach(function (b) { b.born += now - last; }); }
+      last = now; safely(now);
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 })();
 </script>
 </body>
