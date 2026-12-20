@@ -81,6 +81,14 @@ a { color: inherit; }
 .hero h1 { margin: clamp(26px, 3vw, 38px) auto 0; font-size: clamp(28px, 4.4vw, 60px); line-height: 1.06; letter-spacing: -0.035em; }
 .hero h1 span { display: block; }
 .hero h1 b { font-weight: 500; color: var(--green); }
+.authors { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 28px; max-width: 920px; margin: clamp(26px, 3vw, 38px) auto 0; font-size: clamp(16px, 1.5vw, 19px); font-weight: 500; color: var(--ink); }
+.authors a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.2s, border-color 0.2s; }
+.authors a:hover { color: var(--green); border-color: rgb(var(--green-rgb) / 0.5); }
+.authors sup { margin-left: 2px; color: var(--green); font: 500 0.62em/0 var(--font-code); }
+.affiliations sup, .notes sup { margin: 0 1px 0 0; color: var(--muted); font: 500 0.62em/0 var(--font-code); }
+.affiliations { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; margin: 16px auto 0; color: var(--muted); font-size: 15px; }
+.notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 16px auto 0; font: 400 12.5px/1.6 var(--font-code); letter-spacing: 0.02em; color: var(--muted); opacity: 0.8; }
+@media (max-width: 680px) { .affiliations { flex-direction: column; gap: 4px; } .notes { flex-direction: column; gap: 2px; } }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: clamp(24px, 2.6vw, 34px); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 44px; padding: 0 22px; border: 1px solid transparent; border-radius: 999px; font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
 .btn span { font-size: 0.82em; }
@@ -144,6 +152,27 @@ a { color: inherit; }
 .clip video { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--paper-2); box-shadow: 0 0 0 1px var(--hair); }
 .clip figcaption { margin: 8px 2px 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 
+/* A front-camera and a wrist-camera view in one video file, so the two views cannot drift apart. */
+.duo { margin: 0; }
+.duo__views { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow: hidden; border-radius: 8px; }
+.duo__views video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; background: var(--paper-2); }
+.duo__views i { position: relative; aspect-ratio: 1 / 1; border-radius: 8px; box-shadow: 0 0 0 12px var(--card), inset 0 0 0 1px var(--hair); pointer-events: none; }
+.duo figcaption { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 8px 2px 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.tag { flex: none; color: var(--muted); font-size: 12.5px; }
+/* A trial in which the object slips out of the gripper: a soft red border. */
+.task--fail { box-shadow: inset 0 0 0 1px rgb(255 105 97 / 0.4); }
+.task--fail:hover { box-shadow: inset 0 0 0 1px rgb(255 105 97 / 0.5); }
+/* Four views in one video file: MuJoCo front and wrist, then real front and wrist. The file has gaps of 40/2040 of its width between the views. */
+.grid.grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.quad { margin: 0; }
+.quad__views { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1.9608%; overflow: hidden; border-radius: 8px; }
+.quad__views video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; background: var(--paper-2); }
+.quad__views i { position: relative; aspect-ratio: 1 / 1; border-radius: 8px; box-shadow: 0 0 0 12px var(--card), inset 0 0 0 1px var(--hair); pointer-events: none; }
+.quad__label { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.9608%; margin: 0 2px 8px; font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.quad__label b { font-weight: 500; color: var(--green); }
+.quad figcaption { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1.9608%; margin: 8px 2px 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+@media (max-width: 1080px) { .grid.grid--2 { grid-template-columns: 1fr; } }
+
 footer { padding: 0 0 48px; }
 .foot { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); letter-spacing: -0.01em; }
 .foot img { display: block; flex: none; width: 20px; height: 20px; }
@@ -157,7 +186,7 @@ footer { padding: 0 0 48px; }
 <div class="bar">
   <div class="wrap bar__in">
     <a class="mark" href="#top"><img src="logos/jevbot.svg" alt="" width="22" height="22">JevBot</a>
-    <nav aria-label="Sections"><a href="#simulation">Simulation</a></nav>
+    <nav aria-label="Sections"><a href="#simulation">Simulation</a><a href="#sim2real">Sim-to-Real</a><a href="#real">Real Robot</a></nav>
     <div class="bar__links">
       <a class="pill" href="https://arxiv.org/" target="_blank" rel="noopener">Paper</a>
       <a class="pill" href="https://github.com/AIGeeksGroup/JevBot" target="_blank" rel="noopener">Code</a>
@@ -173,6 +202,20 @@ footer { padding: 0 0 48px; }
       <a href="https://maincode.com/" target="_blank" rel="noopener"><img class="mc" src="logos/maincode.svg" alt="Maincode" width="192" height="28"></a>
     </div>
     <h1><span><b>JevBot</b>: Embodied Decision Models</span> <span>as Efficient Robot-Use Agents</span></h1>
+    <div class="authors" aria-label="Authors">
+      <span><a href="https://neptune-t.github.io/" target="_blank" rel="noopener">Tianshan Zhang</a><sup>1</sup></span>
+      <span><a href="https://au.linkedin.com/in/yue-yang-982714286" target="_blank" rel="noopener">Yue Yang</a><sup>2*</sup></span>
+      <span><a href="https://ha0tang.github.io/" target="_blank" rel="noopener">Hao Tang</a><sup>1*</sup></span>
+      <span><a href="https://steve-zeyu-zhang.github.io/" target="_blank" rel="noopener">Zeyu Zhang</a><sup>2&dagger;</sup></span>
+    </div>
+    <div class="affiliations" aria-label="Affiliations">
+      <span><sup>1</sup>School of Computer Science, Peking University</span>
+      <span><sup>2</sup>Maincode Research</span>
+    </div>
+    <p class="notes">
+      <span><sup>*</sup>Corresponding authors.</span>
+      <span><sup>&dagger;</sup>Project lead.</span>
+    </p>
     <div class="actions">
       <a class="btn btn--primary" href="https://arxiv.org/" target="_blank" rel="noopener">Paper <span aria-hidden="true">&nearr;</span></a>
       <a class="btn btn--ghost" href="https://github.com/AIGeeksGroup/JevBot" target="_blank" rel="noopener">Code <span aria-hidden="true">&nearr;</span></a>
@@ -445,6 +488,188 @@ footer { padding: 0 0 48px; }
           <figcaption>Put the ring on the cyan spoke</figcaption>
         </figure>
       </div>
+    </article>
+    </div>
+  </div>
+</section>
+<section class="section" id="sim2real">
+  <div class="wrap">
+    <div class="section__head">
+      <h2><span class="num">2.</span> Sim-to-Real</h2>
+      <p class="lede">JevBot grasps and lifts four objects in MuJoCo and on a real RM75 arm. Each object shows a replay in MuJoCo on the left and a real-robot trial on the right, from the front camera and the wrist camera.</p>
+      <p class="note">MuJoCo replays play at their original speed. Each real-robot clip is sped up to the length of its replay, about 13 to 16 times.</p>
+    </div>
+    <div class="grid grid--2">
+    <article class="task">
+      <header class="task__head">
+        <h3>Cube</h3>
+      </header>
+      <figure class="quad">
+        <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_cube.jpg" src="videos/real/s2r_cube.mp4" aria-label="Cube: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Carrot</h3>
+      </header>
+      <figure class="quad">
+        <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_carrot.jpg" src="videos/real/s2r_carrot.mp4" aria-label="Carrot: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Banana</h3>
+      </header>
+      <figure class="quad">
+        <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_banana.jpg" src="videos/real/s2r_banana.mp4" aria-label="Banana: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Chili</h3>
+      </header>
+      <figure class="quad">
+        <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_chili.jpg" src="videos/real/s2r_chili.mp4" aria-label="Chili: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
+      </figure>
+    </article>
+    </div>
+  </div>
+</section>
+<section class="section" id="real">
+  <div class="wrap">
+    <div class="section__head">
+      <h2><span class="num">3.</span> More Real-Robot Trials</h2>
+      <p class="lede">JevBot on a real RM75 arm, grasping and lifting one object per trial. Each video shows the front camera on the left and the wrist camera on the right, at 4&times; speed.</p>
+      <p class="note">The clips are selected, so their number does not indicate a success rate. In the two trials with a red border, the object slips out of the gripper.</p>
+    </div>
+    <div class="grid">
+    <article class="task">
+      <header class="task__head">
+        <h3>Cube</h3>
+        <span class="tag">Trial 1</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/cube_1.jpg" src="videos/real/cube_1.mp4" aria-label="Cube, trial 1: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Cube</h3>
+        <span class="tag">Trial 2</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/cube_3.jpg" src="videos/real/cube_3.mp4" aria-label="Cube, trial 2: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Banana</h3>
+        <span class="tag">Trial 1</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/banana_1.jpg" src="videos/real/banana_1.mp4" aria-label="Banana, trial 1: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Banana</h3>
+        <span class="tag">Trial 2</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/banana_2.jpg" src="videos/real/banana_2.mp4" aria-label="Banana, trial 2: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Carrot</h3>
+        <span class="tag">Trial 1</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/carrot_1.jpg" src="videos/real/carrot_1.mp4" aria-label="Carrot, trial 1: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Carrot</h3>
+        <span class="tag">Trial 2</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/carrot_2.jpg" src="videos/real/carrot_2.mp4" aria-label="Carrot, trial 2: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Carrot</h3>
+        <span class="tag">Trial 3</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/carrot_3.jpg" src="videos/real/carrot_3.mp4" aria-label="Carrot, trial 3: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Chili</h3>
+        <span class="tag">Trial 1</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/chili_2.jpg" src="videos/real/chili_2.mp4" aria-label="Chili, trial 1: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Chili</h3>
+        <span class="tag">Trial 2</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/chili_3.jpg" src="videos/real/chili_3.mp4" aria-label="Chili, trial 2: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task">
+      <header class="task__head">
+        <h3>Chili</h3>
+        <span class="tag">Trial 3</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/chili_4.jpg" src="videos/real/chili_4.mp4" aria-label="Chili, trial 3: front and wrist cameras"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task task--fail">
+      <header class="task__head">
+        <h3>Banana</h3>
+        <span class="tag">Trial 3 &middot; slips after the lift</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/banana_3.jpg" src="videos/real/banana_3.mp4" aria-label="Banana, trial 3: front and wrist cameras; the banana slips out of the gripper after the lift"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
+    </article>
+    <article class="task task--fail">
+      <header class="task__head">
+        <h3>Cube</h3>
+        <span class="tag">Trial 3 &middot; slips during the lift</span>
+      </header>
+      <figure class="duo">
+        <div class="duo__views"><video muted loop playsinline preload="none" width="960" height="480" poster="videos/real/cube_2.jpg" src="videos/real/cube_2.mp4" aria-label="Cube, trial 3: front and wrist cameras; the cube slips out of the gripper during the lift"></video><i></i><i></i></div>
+        <figcaption><span>Front camera</span><span>Wrist camera</span></figcaption>
+      </figure>
     </article>
     </div>
   </div>
