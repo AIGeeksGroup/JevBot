@@ -127,6 +127,12 @@ a { color: inherit; }
   .stage__chip { top: auto; right: 22px; bottom: calc(min(80vw, 300px) - 34px); }
 }
 
+/* promo: the narrated overview video, played only on click */
+.intro { width: min(100%, 760px); margin: clamp(40px, 4.6vw, 64px) auto 0; font-size: clamp(17px, 1.5vw, 21px); line-height: 1.45; letter-spacing: -0.01em; color: var(--ink-2); text-wrap: balance; }
+.intro b { font-weight: 500; color: var(--ink); }
+.promo { width: min(100%, 760px); margin: clamp(22px, 2.4vw, 30px) auto 0; }
+.promo video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--radius); background: #000; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 0 0 1px rgb(255 255 255 / 0.07); }
+
 /* section */
 .section { padding: clamp(56px, 7vw, 96px) 0 clamp(72px, 8vw, 120px); }
 .section__head { display: grid; gap: 14px; max-width: 760px; margin-bottom: clamp(36px, 4vw, 52px); }
@@ -173,6 +179,238 @@ a { color: inherit; }
 .quad figcaption { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 1.9608%; margin: 8px 2px 2px; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
 @media (max-width: 1080px) { .grid.grid--2 { grid-template-columns: 1fr; } }
 
+/* method: HTML versions of the paper's figures */
+.fig { margin: 0; }
+.fig + .fig { margin-top: clamp(44px, 5.4vw, 72px); }
+.fig__title { margin: 0 0 18px; font-size: 18px; letter-spacing: -0.015em; }
+.fig figcaption { margin: 18px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+@media (min-width: 761px) { .fig figcaption { text-align: justify; } }
+.fig--narrow { max-width: 900px; margin-left: auto; margin-right: auto; }
+.fig__scroll { overflow-x: auto; scrollbar-width: thin; }
+.chip { display: inline-block; padding: 7px 10px; border-radius: 7px; background: #26262a; color: var(--ink); font: 500 12px/1.45 var(--font-code); letter-spacing: 0; white-space: nowrap; text-align: left; }
+.kf-svg { display: block; }
+.kf-svg text, #kfhead text { fill: #a8a8ad; font: 500 10px var(--font-code); text-anchor: middle; dominant-baseline: central; }
+
+/* one round of robot use */
+.loop { --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 10'%3E%3Cpath d='M0 5h15M11.5 1.5L16 5l-4.5 3.5' fill='none' stroke='%23000' stroke-width='1.3'/%3E%3C/svg%3E"); --cols: 104px minmax(0, 1fr) minmax(0, 2.05fr) minmax(0, 1.15fr) minmax(0, 1fr); --gap: 32px; min-width: 940px; display: grid; gap: 10px; }
+.loop__steps, .loop__row { display: grid; grid-template-columns: var(--cols); column-gap: var(--gap); align-items: center; }
+.loop__steps { padding: 0 18px; }
+.loop__steps b { height: 30px; display: grid; place-items: center; margin: 0 -11px; background: #2e2e32; color: var(--ink); font-size: 13px; font-weight: 500; clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 50%, calc(100% - 11px) 100%, 0 100%, 11px 50%); }
+.loop__steps b.is-key { background: var(--green); color: #04130c; }
+.loop__row { position: relative; padding: 18px 18px 42px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+.loop__row--ours { background: rgb(var(--green-rgb) / 0.05); box-shadow: inset 0 0 0 1.5px rgb(var(--green-rgb) / 0.75); }
+.loop__who { font-size: 15px; font-weight: 500; line-height: 1.25; color: var(--ink-2); }
+.loop__row--ours .loop__who { color: var(--green); }
+.loop__who small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.loop__cell { position: relative; min-width: 0; min-height: 132px; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.loop__cell + .loop__cell::before { content: ''; position: absolute; left: calc(var(--gap) / -2 - 9px); top: 50%; width: 18px; height: 10px; margin-top: -5px; background: #8e8e93; -webkit-mask: var(--arrow) no-repeat center / 18px 10px; mask: var(--arrow) no-repeat center / 18px 10px; }
+.loop__cell[data-via]::after { content: attr(data-via); position: absolute; left: calc(var(--gap) / -2 - 30px); top: calc(50% - 42px); width: 60px; text-align: center; font-size: 11.5px; color: var(--muted); }
+.loop__obs img { width: 96px; height: 96px; border-radius: 6px; box-shadow: 0 0 0 1px var(--hair-2); }
+.loop__scene { width: min(100%, 150px); height: auto; }
+.loop__think { flex-direction: column; align-items: stretch; gap: 10px; padding-left: 14px; border-left: 2px solid #4a4a50; }
+.loop__think p { font-size: 13.5px; line-height: 1.45; font-style: italic; color: var(--ink-2); }
+.loop__ribbon { position: relative; }
+.loop__ribbon svg { display: block; width: 100%; height: auto; }
+.loop__ribbon i { display: none; }
+.loop__ribbon rect { fill: rgb(255 255 255 / 0.2); }
+.loop__think span { align-self: flex-end; font-size: 12.5px; color: var(--muted); }
+.loop__cell--model { flex-wrap: wrap; row-gap: 10px; }
+.loop__model { flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 10px; border-radius: 10px; background: #0b0b0b; box-shadow: inset 0 0 0 1px var(--hair-2); }
+.loop__model > b { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 500; letter-spacing: 0; color: var(--ink); white-space: nowrap; }
+.loop__model svg { width: 158px; height: auto; }
+.loop__facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; max-width: 110px; font-size: 13.5px; font-weight: 500; line-height: 1.3; color: var(--green); white-space: nowrap; }
+.loop__next { position: absolute; left: calc(18px + 104px + var(--gap) + 48px); right: 84px; bottom: 14px; height: 16px; border: 1px dashed rgb(255 255 255 / 0.26); border-top: 0; border-radius: 0 0 8px 8px; }
+.loop__next::before { content: ''; position: absolute; left: -4.5px; top: -5px; border: 4px solid transparent; border-top: 0; border-bottom: 6px solid rgb(255 255 255 / 0.4); }
+.loop__next span { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); padding: 0 8px; background: var(--card); font-size: 11.5px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+.loop__row--ours .loop__next span { background: #0d1410; }
+
+/* architecture and training */
+.arch { display: grid; grid-template-columns: 26px minmax(0, 1.08fr) 34px minmax(0, 1fr); gap: 14px 0; align-items: stretch; }
+.arch__loop { grid-column: 1; grid-row: 1 / 5; position: relative; margin: 38px 0 51.5px 6px; border: 1px dashed rgb(255 255 255 / 0.26); border-right: 0; border-radius: 10px 0 0 10px; }
+.arch__loop::before { content: ''; position: absolute; right: -2px; top: -4.5px; border: 4px solid transparent; border-right: 0; border-left: 6px solid rgb(255 255 255 / 0.4); }
+.arch__loop span { position: absolute; left: -8px; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl; padding: 8px 0; background: var(--paper); font-size: 11.5px; line-height: 16px; color: var(--muted); white-space: nowrap; }
+.arch__in, .arch__block, .arch__out { grid-column: 2; position: relative; }
+.arch__in { grid-row: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; justify-items: center; padding-bottom: 12px; }
+.arch__in div { display: grid; gap: 8px; justify-items: center; font-size: 12.5px; color: var(--muted); }
+.arch__views { position: relative; width: 66px; height: 46px; margin: 0 8px 8px 0; }
+.arch__views img, .arch__views i { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; object-fit: cover; }
+.arch__views i { background: #55555b; }
+.arch__views i:nth-child(1) { transform: translate(9px, 9px); opacity: 0.45; }
+.arch__views i:nth-child(2) { transform: translate(6px, 6px); opacity: 0.65; }
+.arch__views i:nth-child(3) { transform: translate(3px, 3px); opacity: 0.85; }
+.arch__views img { box-shadow: 0 0 0 1px var(--hair-2); }
+.arch__in .chip { min-height: 34px; display: grid; place-items: center; }
+.arch__block { padding: 14px 16px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); color: var(--ink); font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; }
+.arch__block small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.arch__block::before { content: ''; position: absolute; left: 50%; top: -13px; width: 10px; height: 12px; margin-left: -5px; background: no-repeat center / 10px 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 0v10M1.5 6.5L5 10.5l3.5-4' fill='none' stroke='%238e8e93' stroke-width='1.3'/%3E%3C/svg%3E"); }
+.arch__backbone { grid-row: 2; text-align: center; }
+.arch__head { grid-row: 3; }
+.arch__head div { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
+.arch__head svg { flex: none; width: 168px; height: auto; }
+.arch__head ul { margin: 0; padding: 0; list-style: none; font-size: 12.5px; font-weight: 400; line-height: 1.6; color: var(--ink-2); }
+.arch__head li b { font-weight: 500; color: var(--ink); font-family: var(--font-code); font-size: 12px; }
+.arch__head li.is-key { margin-top: 6px; font-weight: 500; color: var(--green); }
+.arch__out { grid-row: 4; display: flex; align-items: center; gap: 12px; }
+.arch__dash { flex: 1 0 34px; height: 0; margin-right: -6px; border-top: 1px dashed rgb(255 255 255 / 0.26); }
+.arch__dash--go { flex: 1 0 0; height: 1.3px; margin: 0 0 0 -8px; border: 0; background: repeating-linear-gradient(90deg, var(--green) 0 3px, transparent 3px 5.4px); }
+.arch__out .chip { position: relative; }
+.arch__out .chip::before { content: ''; position: absolute; left: 50%; top: -49px; width: 10px; height: 46px; margin-left: -5px; background: no-repeat center bottom / 10px 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M5 0v10M1.5 6.5L5 10.5l3.5-4' fill='none' stroke='%238e8e93' stroke-width='1.3'/%3E%3C/svg%3E"), no-repeat center top / 1.3px calc(100% - 6px) linear-gradient(#8e8e93, #8e8e93); }
+.arch__out em { position: relative; flex: none; width: 74px; height: 10px; font-style: normal; background: no-repeat center / 74px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 74 10'%3E%3Cpath d='M0 5h71M67.5 1.5L72 5l-4.5 3.5' fill='none' stroke='%238e8e93' stroke-width='1.3'/%3E%3C/svg%3E"); }
+.arch__out em::after { content: 'planner'; position: absolute; left: 0; right: 0; top: -19px; text-align: center; font-size: 11.5px; color: var(--muted); }
+.arch__out img { width: 104px; height: auto; }
+.arch__link { grid-column: 3; align-self: center; justify-self: center; width: 34px; height: 12px; fill: none; stroke: var(--green); stroke-width: 1.3; }
+.arch__link--1 { grid-row: 2; }
+.arch__link--2 { grid-row: 3; }
+.arch__link--3 { grid-row: 4; }
+.arch__stage { grid-column: 4; padding: 16px; border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+.arch__stage--1 { grid-row: 1 / 3; }
+.arch__stage--2 { grid-row: 3 / 5; background: rgb(var(--green-rgb) / 0.05); box-shadow: inset 0 0 0 1.5px rgb(var(--green-rgb) / 0.75); }
+.arch__stage h4 { margin: 0 0 14px; font-size: 14.5px; font-weight: 500; letter-spacing: -0.01em; color: var(--ink); }
+.arch__stage h4 i { margin-right: 8px; font-style: normal; color: var(--green); }
+.arch__stage h4 small { font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.arch__tiles { display: grid; gap: 26px; }
+.arch__tiles--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.arch__tiles--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.arch__tiles div { position: relative; display: grid; gap: 4px; justify-items: center; padding: 12px 6px 9px; border-radius: 9px; background: #0b0b0b; box-shadow: inset 0 0 0 1px var(--hair-2); font-size: 12.5px; line-height: 1.3; color: var(--ink-2); text-align: center; }
+.arch__tiles svg { width: min(100%, 92px); height: auto; }
+.arch__tiles div[data-to]::after { content: ''; position: absolute; width: 18px; height: 10px; background: no-repeat center / 18px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 10'%3E%3Cpath d='M0 5h15M11.5 1.5L16 5l-4.5 3.5' fill='none' stroke='%238e8e93' stroke-width='1.3'/%3E%3C/svg%3E"); }
+.arch__tiles div[data-to="right"]::after { right: -22px; top: 50%; margin-top: -5px; }
+.arch__tiles div[data-to="left"]::after { left: -22px; top: 50%; margin-top: -5px; transform: rotate(180deg); }
+.arch__tiles div[data-to="up"]::after { left: 50%; top: -18px; margin-left: -9px; transform: rotate(-90deg); }
+@media (max-width: 760px) {
+  .arch { grid-template-columns: 26px minmax(0, 1fr); }
+  .arch__link { display: none; }
+  .arch__stage { grid-column: 1 / -1; grid-row: auto; }
+  .arch__head div { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .arch__dash { flex: 0 0 22px; }
+  .arch__dash--go { display: none; }
+}
+/* method: motion. The script adds .is-anim only when motion is allowed, so without it the figures are static. */
+.fig.is-anim [data-rv] { opacity: 0; transform: translateY(12px); transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); transition-delay: calc(var(--i, 0) * 90ms); }
+.fig.is-anim.is-in [data-rv] { opacity: 1; transform: none; }
+.fig.is-anim:not(.is-live) *, .fig.is-anim:not(.is-live) *::before, .fig.is-anim:not(.is-live) *::after { animation-play-state: paused !important; }
+.fig.is-anim .loop__row--rua { --cyc: 9s; --hl: 255 255 255; --hla: 0.3; --hlc: #f5f5f7; --hlb: rgb(255 255 255 / 0.7); }
+.fig.is-anim .loop__row--ours { --cyc: 3s; --hl: var(--green-rgb); --hla: 0.6; --hlc: var(--green); --hlb: rgb(var(--green-rgb) / 0.9); }
+@keyframes rua-o { 0%, 10% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 12%, 98% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 100% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } }
+.fig.is-anim .loop__row--rua [data-st="o"] > * { animation: rua-o var(--cyc) linear infinite; }
+@keyframes rua-d { 0%, 8% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 10%, 80% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 82%, 100% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } }
+@keyframes rua-think { 0%, 8% { border-left-color: #4a4a50; } 10%, 80% { border-left-color: #d6d6da; } 82%, 100% { border-left-color: #4a4a50; } }
+.fig.is-anim .loop__row--rua [data-st="d"] { animation: rua-think var(--cyc) linear infinite; }
+@keyframes rua-ar-d { 0%, 6% { background-color: #8e8e93; transform: translateX(0); } 8%, 14% { background-color: var(--hlc); transform: translateX(2px); } 16%, 100% { background-color: #8e8e93; transform: translateX(0); } }
+.fig.is-anim .loop__row--rua [data-st="d"]::before { animation: rua-ar-d var(--cyc) linear infinite; }
+@keyframes rua-a { 0%, 78% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 80%, 90% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 92%, 100% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } }
+.fig.is-anim .loop__row--rua [data-st="a"] > * { animation: rua-a var(--cyc) linear infinite; }
+@keyframes rua-ar-a { 0%, 76% { background-color: #8e8e93; transform: translateX(0); } 78%, 84% { background-color: var(--hlc); transform: translateX(2px); } 86%, 100% { background-color: #8e8e93; transform: translateX(0); } }
+.fig.is-anim .loop__row--rua [data-st="a"]::before { animation: rua-ar-a var(--cyc) linear infinite; }
+@keyframes rua-e { 0%, 88% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 90%, 98% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 100%, 100% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } }
+.fig.is-anim .loop__row--rua [data-st="e"] > * { animation: rua-e var(--cyc) linear infinite; }
+@keyframes rua-ar-e { 0%, 86% { background-color: #8e8e93; transform: translateX(0); } 88%, 94% { background-color: var(--hlc); transform: translateX(2px); } 96%, 100% { background-color: #8e8e93; transform: translateX(0); } }
+.fig.is-anim .loop__row--rua [data-st="e"]::before { animation: rua-ar-e var(--cyc) linear infinite; }
+@keyframes rua-next { 0%, 94% { border-color: rgb(255 255 255 / 0.26); } 96%, 98% { border-color: var(--hlb); } 100%, 100% { border-color: rgb(255 255 255 / 0.26); } }
+.fig.is-anim .loop__row--rua .loop__next { animation: rua-next var(--cyc) linear infinite; }
+@keyframes ours-o { 0%, 20% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 25%, 95% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 100% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } }
+.fig.is-anim .loop__row--ours [data-st="o"] > * { animation: ours-o var(--cyc) linear infinite; }
+@keyframes ours-d { 0%, 15% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 20%, 40% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 45%, 100% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } }
+.fig.is-anim .loop__row--ours [data-st="d"] > * { animation: ours-d var(--cyc) linear infinite; }
+@keyframes ours-ar-d { 0%, 10% { background-color: #8e8e93; transform: translateX(0); } 15%, 30% { background-color: var(--hlc); transform: translateX(2px); } 35%, 100% { background-color: #8e8e93; transform: translateX(0); } }
+.fig.is-anim .loop__row--ours [data-st="d"]::before { animation: ours-ar-d var(--cyc) linear infinite; }
+@keyframes ours-a { 0%, 35% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 40%, 60% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 65%, 100% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } }
+.fig.is-anim .loop__row--ours [data-st="a"] > * { animation: ours-a var(--cyc) linear infinite; }
+@keyframes ours-ar-a { 0%, 30% { background-color: #8e8e93; transform: translateX(0); } 35%, 50% { background-color: var(--hlc); transform: translateX(2px); } 55%, 100% { background-color: #8e8e93; transform: translateX(0); } }
+.fig.is-anim .loop__row--ours [data-st="a"]::before { animation: ours-ar-a var(--cyc) linear infinite; }
+@keyframes ours-e { 0%, 55% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } 60%, 86% { filter: drop-shadow(0 0 8px rgb(var(--hl) / var(--hla))) brightness(1.12); } 91%, 100% { filter: drop-shadow(0 0 0 rgb(var(--hl) / 0)) brightness(1); } }
+.fig.is-anim .loop__row--ours [data-st="e"] > * { animation: ours-e var(--cyc) linear infinite; }
+@keyframes ours-ar-e { 0%, 50% { background-color: #8e8e93; transform: translateX(0); } 55%, 70% { background-color: var(--hlc); transform: translateX(2px); } 75%, 100% { background-color: #8e8e93; transform: translateX(0); } }
+.fig.is-anim .loop__row--ours [data-st="e"]::before { animation: ours-ar-e var(--cyc) linear infinite; }
+@keyframes ours-next { 0%, 81% { border-color: rgb(255 255 255 / 0.26); } 86%, 95% { border-color: var(--hlb); } 100%, 100% { border-color: rgb(255 255 255 / 0.26); } }
+.fig.is-anim .loop__row--ours .loop__next { animation: ours-next var(--cyc) linear infinite; }
+.fig.is-anim .loop__ribbon i { display: block; position: absolute; left: -1px; right: -1px; height: 50%; background: var(--card); transform-origin: right center; }
+.fig.is-anim .loop__ribbon i:nth-of-type(1) { top: -1px; animation: rib-1 9s linear infinite; }
+.fig.is-anim .loop__ribbon i:nth-of-type(2) { bottom: -1px; animation: rib-2 9s linear infinite; }
+.fig.is-anim .loop__ribbon svg { animation: rib-fade 9s linear infinite; }
+@keyframes rib-1 { 0%, 10% { transform: scaleX(1); } 45%, 99.9% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+@keyframes rib-2 { 0%, 45% { transform: scaleX(1); } 80%, 99.9% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+@keyframes rib-fade { 0%, 96% { opacity: 1; } 99%, 100% { opacity: 0; } }
+.fig.is-anim .loop__model .kf-row { animation: kf-scan 3s linear infinite backwards; animation-delay: calc(var(--r) * 40ms); }
+@keyframes kf-scan { 0%, 19% { opacity: 0.28; } 23%, 84% { opacity: 1; } 92%, 100% { opacity: 0.28; } }
+.fig.is-anim .arch__link path[stroke-dasharray] { animation: march 0.8s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -5.4; } }
+.fig.is-anim .arch__dash--go { animation: march-bg 0.8s linear infinite; }
+@keyframes march-bg { to { background-position-x: 5.4px; } }
+.fig.is-anim .arch__tiles { --step: 1.5s; }
+.fig.is-anim .arch__tiles--3 { --cyc: 4.5s; --tile: tile-3; --ring: rgb(255 255 255 / 0.6); }
+.fig.is-anim .arch__tiles--4 { --cyc: 6s; --tile: tile-4; --ring: rgb(var(--green-rgb) / 0.9); }
+.fig.is-anim .arch__tiles div { animation: var(--tile) var(--cyc) linear infinite; animation-delay: calc(var(--k) * var(--step) - var(--cyc)); }
+@keyframes tile-3 { 0%, 30% { box-shadow: inset 0 0 0 1px var(--ring); color: var(--ink); } 36%, 96% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); color: var(--ink-2); } 100% { box-shadow: inset 0 0 0 1px var(--ring); color: var(--ink); } }
+@keyframes tile-4 { 0%, 22% { box-shadow: inset 0 0 0 1px var(--ring); color: var(--ink); } 28%, 96% { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16); color: var(--ink-2); } 100% { box-shadow: inset 0 0 0 1px var(--ring); color: var(--ink); } }
+.fig.is-anim .arch__tiles .g-draw, .fig.is-anim .arch__tiles .g-pop, .fig.is-anim .arch__tiles .g-grow { animation: var(--cyc) linear infinite; animation-delay: calc(var(--k) * var(--step) - var(--cyc) + var(--j, 0) * 45ms); }
+.fig.is-anim .arch__tiles .g-draw { stroke-dasharray: 1; animation-name: g-draw; }
+.fig.is-anim .arch__tiles .g-pop { transform-box: fill-box; transform-origin: center; animation-name: g-pop; }
+.fig.is-anim .arch__tiles .g-grow { transform-box: fill-box; transform-origin: center bottom; animation-name: g-grow; }
+.fig.is-anim .arch__tiles .g-grow--down { transform-origin: center top; }
+@keyframes g-draw { 0% { stroke-dashoffset: 1; } 16%, 100% { stroke-dashoffset: 0; } }
+@keyframes g-pop { 0% { transform: scale(0); } 9% { transform: scale(1.3); } 14%, 100% { transform: scale(1); } }
+@keyframes g-grow { 0% { transform: scaleY(0); } 12%, 100% { transform: scaleY(1); } }
+/* performance: bar charts */
+.charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 20px); }
+.chart { margin: 0; padding: clamp(18px, 2vw, 26px); border-radius: var(--radius); background: var(--card); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+.chart--wide { grid-column: 1 / -1; }
+.chart figcaption { margin-bottom: 20px; }
+.chart h3 { margin: 0; font-size: 18px; letter-spacing: -0.015em; }
+.chart figcaption p { margin-top: 5px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.charts__note { margin-top: 18px; }
+.bars { --name: 118px; --val: 58px; display: grid; }
+.bars__group { margin: 12px 0 4px; font-size: 11.5px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.bars__group:first-child { margin-top: 0; }
+.bar, .bars__axis { display: grid; grid-template-columns: var(--name) minmax(0, 1fr) var(--val); column-gap: 12px; align-items: center; }
+.bar { min-height: 26px; border-radius: 6px; outline: 0; cursor: default; }
+.bar__name { font-size: 13px; line-height: 1.2; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color 0.15s; }
+.bar__name small { font-size: 11.5px; color: var(--muted); }
+.bar__track { position: relative; align-self: stretch; display: flex; align-items: center; background: linear-gradient(90deg, rgb(255 255 255 / 0.07) 1px, transparent 1px) 0 0 / 25% 100%; box-shadow: 1px 0 0 rgb(255 255 255 / 0.07); }
+.bars--log .bar__track { background-size: calc(100% / 6) 100%; }
+.bar__track i { display: block; width: calc(var(--v) * 1%); min-width: 2px; height: 14px; border-radius: 0 4px 4px 0; background: var(--c, var(--green)); transition: opacity 0.15s, background-color 0.15s, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--n) * 28ms); transform-origin: left center; }
+.bar__val { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; color: var(--ink-2); white-space: nowrap; transition: color 0.15s; }
+.bar.is-ours .bar__name, .bar.is-ours .bar__val { font-weight: 500; color: var(--ink); }
+.bars__axis { margin-top: 6px; }
+.bars__ticks { position: relative; height: 16px; }
+.bars__ticks b { position: absolute; left: calc(var(--x) * 1%); transform: translateX(-50%); font: 400 11.5px/16px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.bars__ticks b:first-child { transform: none; }
+.bars__ticks b:last-child { transform: translateX(-100%); }
+/* the bar under the pointer brightens and the others dim */
+.is-hot .bar .bar__track i, .is-hot .col i { opacity: 0.28; }
+.is-hot .bar .bar__name, .is-hot .bar .bar__val, .is-hot .col b, .is-hot .col__name { color: var(--muted); }
+.is-hot .bar.is-hot .bar__track i, .is-hot .col.is-hot i { opacity: 1; background: var(--ch, #35e6a4); }
+.is-hot .bar.is-hot .bar__name, .is-hot .bar.is-hot .bar__val, .is-hot .col.is-hot b, .is-hot .col.is-hot .col__name { color: var(--ink); }
+.bar:focus-visible, .col:focus-visible { box-shadow: 0 0 0 1.5px rgb(var(--green-rgb) / 0.7); }
+/* columns: JevBot on each task */
+.cols { --h: 230px; position: relative; display: grid; grid-template-columns: repeat(18, minmax(0, 1fr)); padding-left: 34px; }
+.cols__grid { position: absolute; left: 34px; right: 0; top: 22px; height: var(--h); }
+.cols__grid b { position: absolute; left: 0; right: 0; bottom: calc(var(--y) * 1%); height: 1px; background: rgb(255 255 255 / 0.07); }
+.cols__grid em { position: absolute; left: -34px; top: -7px; width: 26px; text-align: right; font: 400 11.5px/14px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--muted); }
+.col { position: relative; display: grid; grid-template-rows: auto auto; justify-items: center; padding-top: 22px; border-radius: 6px; outline: 0; cursor: default; }
+.col__plot { position: relative; width: 100%; height: var(--h); display: flex; align-items: flex-end; justify-content: center; }
+.col i { display: block; width: min(24px, 58%); height: calc(var(--v) * 1%); min-height: 2px; border-radius: 4px 4px 0 0; background: var(--green); transition: opacity 0.15s, background-color 0.15s, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--n) * 28ms); transform-origin: center bottom; }
+.col b { position: absolute; left: 0; right: 0; bottom: calc(var(--v) * 1% + 6px); text-align: center; font: 500 12.5px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--ink); transition: color 0.15s; }
+.col__name { margin-top: 10px; padding: 0 1px; font-size: 11px; line-height: 1.3; letter-spacing: -0.01em; text-align: center; overflow-wrap: anywhere; color: var(--ink-2); text-wrap: balance; transition: color 0.15s; }
+.bars--tasks { display: none; }
+/* bars grow when the chart scrolls into view; the script adds .is-anim only when motion is allowed */
+.chart.is-anim:not(.is-in) .bar__track i { transform: scaleX(0); }
+.chart.is-anim:not(.is-in) .col i { transform: scaleY(0); }
+.tip { position: fixed; z-index: 60; left: 0; top: 0; max-width: 280px; padding: 9px 11px; border-radius: 9px; background: #1d1d1f; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 12px 32px rgb(0 0 0 / 0.5); pointer-events: none; opacity: 0; transition: opacity 0.12s; }
+.tip.is-on { opacity: 1; }
+.tip b { display: block; font: 600 15px/1.2 var(--font-sans); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tip span { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); }
+.tip small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
+@media (max-width: 900px) { .charts { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1179px) {
+  .cols { display: none; }
+  .bars--tasks { display: grid; --name: 126px; }
+}
+@media (max-width: 760px) {
+  .bars { --name: 104px; --val: 54px; }
+  .bars--tasks { --name: 126px; }
+  .bars--log .bars__ticks b:nth-child(even) { display: none; }
+}
 footer { padding: 0 0 48px; }
 .foot { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--ink-2); letter-spacing: -0.01em; }
 .foot img { display: block; flex: none; width: 20px; height: 20px; }
@@ -186,7 +424,7 @@ footer { padding: 0 0 48px; }
 <div class="bar">
   <div class="wrap bar__in">
     <a class="mark" href="#top"><img src="logos/jevbot.svg" alt="" width="22" height="22">JevBot</a>
-    <nav aria-label="Sections"><a href="#simulation">Simulation</a><a href="#sim2real">Sim-to-Real</a><a href="#real">Real Robot</a></nav>
+    <nav aria-label="Sections"><a href="#method">Method</a><a href="#simulation">Simulation</a><a href="#sim2real">Sim-to-Real</a><a href="#real">Real Robot</a><a href="#performance">Performance</a></nav>
     <div class="bar__links">
       <a class="pill" href="https://arxiv.org/" target="_blank" rel="noopener">Paper</a>
       <a class="pill" href="https://github.com/AIGeeksGroup/JevBot" target="_blank" rel="noopener">Code</a>
@@ -204,6 +442,7 @@ footer { padding: 0 0 48px; }
     <h1><span><b>JevBot</b>: Embodied Decision Models</span> <span>as Efficient Robot-Use Agents</span></h1>
     <div class="authors" aria-label="Authors">
       <span><a href="https://neptune-t.github.io/" target="_blank" rel="noopener">Tianshan Zhang</a><sup>1</sup></span>
+      <span><a href="https://www.linkedin.com/in/arsh-chawla-7a58b8247" target="_blank" rel="noopener">Arsh Chawla</a><sup>2</sup></span>
       <span><a href="https://au.linkedin.com/in/yue-yang-982714286" target="_blank" rel="noopener">Yue Yang</a><sup>2*</sup></span>
       <span><a href="https://ha0tang.github.io/" target="_blank" rel="noopener">Hao Tang</a><sup>1*</sup></span>
       <span><a href="https://steve-zeyu-zhang.github.io/" target="_blank" rel="noopener">Zeyu Zhang</a><sup>2&dagger;</sup></span>
@@ -237,14 +476,98 @@ footer { padding: 0 0 48px; }
       </div>
       <span class="stage__chip" data-arm-chip aria-hidden="true">kf 1 of 16</span>
     </section>
+    <p class="intro"><b>JevBot</b> is a robot-use agent built on a decision model that generates no text. In each round, it decides the next keyframe of the arm in one forward pass.</p>
+    <figure class="promo">
+      <video data-manual controls playsinline preload="none" width="1920" height="1080" poster="videos/JevBot.jpg" src="videos/JevBot.mp4" aria-label="JevBot overview video, 2 minutes 24 seconds, with sound"></video>
+    </figure>
   </div>
 </header>
 
 <main>
+<section class="section" id="method">
+  <div class="wrap">
+    <div class="section__head">
+      <h2><span class="num">1.</span> Method</h2>
+      <p class="lede">JevBot keeps the observe, decide, act and execute loop of a robot-use agent. The decision is one forward pass of a decision model, not a chain of thought: the model answers eight choice questions about the next keyframe of the arm, and a motion planner moves the arm there.</p>
+    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="kfhead" viewBox="0 0 174 144"><g class="kf-row" style="--r:0"><rect x="18.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="70.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="83.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="96.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="109.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="122.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="135.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="148.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="6.7">x</text></g><g class="kf-row" style="--r:1"><rect x="18.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="57.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="70.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="83.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="96.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="109.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="122.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="135.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="148.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="24.7">y</text></g><g class="kf-row" style="--r:2"><rect x="18.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="31.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="44.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="57.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="70.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="83.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="96.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="109.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="122.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="135.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="148.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="42.7">z</text></g><g class="kf-row" style="--r:3"><rect x="18.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="70.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="83.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="96.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="109.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="122.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="135.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="148.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="161.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><text x="12" y="60.7">φ</text></g><g class="kf-row" style="--r:4"><rect x="18.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="70.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="83.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="96.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="109.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="122.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="135.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="148.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="78.7">θ</text></g><g class="kf-row" style="--r:5"><rect x="18.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="70.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="83.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="96.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="109.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="122.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="135.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="148.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="161.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="96.7">ψ</text></g><g class="kf-row" style="--r:6"><rect x="18.0" y="108.0" width="75.4" height="13.3" rx="1.6" fill="#2e4542"/><rect x="96.0" y="108.0" width="75.4" height="13.3" rx="1.6" fill="#00c47c"/><text x="12" y="114.7">g</text></g><g class="kf-row" style="--r:7"><rect x="18.0" y="126.0" width="75.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="96.0" y="126.0" width="75.4" height="13.3" rx="1.6" fill="#2e4542"/><text x="12" y="132.7">c</text></g></symbol></defs></svg>
+    <figure class="fig">
+      <h3 class="fig__title">One round of robot use</h3>
+      <div class="fig__scroll">
+        <div class="loop" role="img" aria-label="One round of a reasoning robot-use agent compared with one round of JevBot: observe, decide, act, execute">
+          <div class="loop__steps"><span></span><b data-rv style="--i:0">Observe</b><b class="is-key" data-rv style="--i:1">Decide</b><b data-rv style="--i:2">Act</b><b data-rv style="--i:3">Execute</b></div>
+          <div class="loop__row loop__row--rua">
+            <div class="loop__who" data-rv style="--i:1">Reasoning RUA</div>
+            <div data-st="o" data-rv style="--i:2" class="loop__cell loop__obs"><img src="figures/obs_turn_tap.jpg" alt="" width="96" height="96" loading="lazy"><code class="chip">{ }</code></div>
+            <div data-st="d" data-rv style="--i:3" class="loop__cell loop__think"><p>&ldquo;The tap is to the left of the gripper, so I first move left and then lower the gripper&hellip;&rdquo;</p><div class="loop__ribbon" aria-hidden="true"><svg viewBox="0 0 364 26"><rect x="0" y="0" width="16" height="8" rx="2"/><rect x="20" y="0" width="9" height="8" rx="2"/><rect x="34" y="0" width="9" height="8" rx="2"/><rect x="47" y="0" width="16" height="8" rx="2"/><rect x="68" y="0" width="5" height="8" rx="2"/><rect x="77" y="0" width="12" height="8" rx="2"/><rect x="94" y="0" width="7" height="8" rx="2"/><rect x="105" y="0" width="5" height="8" rx="2"/><rect x="115" y="0" width="7" height="8" rx="2"/><rect x="126" y="0" width="5" height="8" rx="2"/><rect x="136" y="0" width="9" height="8" rx="2"/><rect x="149" y="0" width="12" height="8" rx="2"/><rect x="166" y="0" width="7" height="8" rx="2"/><rect x="177" y="0" width="12" height="8" rx="2"/><rect x="194" y="0" width="16" height="8" rx="2"/><rect x="214" y="0" width="5" height="8" rx="2"/><rect x="224" y="0" width="16" height="8" rx="2"/><rect x="244" y="0" width="7" height="8" rx="2"/><rect x="256" y="0" width="5" height="8" rx="2"/><rect x="266" y="0" width="7" height="8" rx="2"/><rect x="277" y="0" width="12" height="8" rx="2"/><rect x="293" y="0" width="9" height="8" rx="2"/><rect x="307" y="0" width="7" height="8" rx="2"/><rect x="318" y="0" width="12" height="8" rx="2"/><rect x="335" y="0" width="7" height="8" rx="2"/><rect x="346" y="0" width="5" height="8" rx="2"/><rect x="356" y="0" width="7" height="8" rx="2"/><rect x="0" y="18" width="16" height="8" rx="2"/><rect x="20" y="18" width="16" height="8" rx="2"/><rect x="41" y="18" width="12" height="8" rx="2"/><rect x="57" y="18" width="7" height="8" rx="2"/><rect x="69" y="18" width="7" height="8" rx="2"/><rect x="81" y="18" width="5" height="8" rx="2"/><rect x="90" y="18" width="5" height="8" rx="2"/><rect x="99" y="18" width="7" height="8" rx="2"/><rect x="111" y="18" width="7" height="8" rx="2"/><rect x="123" y="18" width="7" height="8" rx="2"/><rect x="134" y="18" width="7" height="8" rx="2"/><rect x="146" y="18" width="9" height="8" rx="2"/><rect x="159" y="18" width="9" height="8" rx="2"/><rect x="173" y="18" width="7" height="8" rx="2"/><rect x="184" y="18" width="16" height="8" rx="2"/><rect x="205" y="18" width="7" height="8" rx="2"/><rect x="216" y="18" width="7" height="8" rx="2"/><rect x="228" y="18" width="7" height="8" rx="2"/><rect x="239" y="18" width="12" height="8" rx="2"/><rect x="256" y="18" width="9" height="8" rx="2"/><rect x="269" y="18" width="5" height="8" rx="2"/><rect x="279" y="18" width="9" height="8" rx="2"/><rect x="292" y="18" width="12" height="8" rx="2"/><rect x="308" y="18" width="7" height="8" rx="2"/><rect x="320" y="18" width="7" height="8" rx="2"/><rect x="332" y="18" width="9" height="8" rx="2"/><rect x="345" y="18" width="5" height="8" rx="2"/></svg><i></i><i></i></div><span>&times; thousands of tokens</span></div>
+            <div data-st="a" data-rv style="--i:4" class="loop__cell"><code class="chip">{"x": 0.0, "y": 3.5,<br>&nbsp;"z": -2.0, ...}</code></div>
+            <div data-st="e" data-rv style="--i:5" class="loop__cell"><img class="loop__scene" src="figures/scene_turn_tap.png" alt="" width="384" height="384" loading="lazy"></div>
+            <div class="loop__next"><span>next round</span></div>
+          </div>
+          <div class="loop__row loop__row--ours">
+            <div class="loop__who" data-rv style="--i:3">JevBot<small>(ours)</small></div>
+            <div data-st="o" data-rv style="--i:4" class="loop__cell loop__obs"><img src="figures/obs_turn_tap.jpg" alt="" width="96" height="96" loading="lazy"><code class="chip">{ }</code></div>
+            <div data-st="d" data-rv style="--i:5" class="loop__cell loop__cell--model"><div class="loop__model"><b>Decision model</b><svg class="kf-svg" viewBox="0 0 174 144"><g class="kf-row" style="--r:0"><rect x="18.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="70.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="83.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="96.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="109.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="122.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="135.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="148.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="0.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="6.7">x</text></g><g class="kf-row" style="--r:1"><rect x="18.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="57.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="70.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="83.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="96.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="109.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="122.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="135.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="148.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="18.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="24.7">y</text></g><g class="kf-row" style="--r:2"><rect x="18.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="31.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="44.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="57.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="70.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="83.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="96.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="109.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="122.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="135.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="148.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="36.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="42.7">z</text></g><g class="kf-row" style="--r:3"><rect x="18.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="70.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="83.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="96.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="109.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="122.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="135.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="148.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="161.0" y="54.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><text x="12" y="60.7">φ</text></g><g class="kf-row" style="--r:4"><rect x="18.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="70.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="83.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="96.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="109.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="122.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="135.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="148.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="161.0" y="72.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="78.7">θ</text></g><g class="kf-row" style="--r:5"><rect x="18.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="31.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="44.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="57.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="70.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="83.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><rect x="96.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="109.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="122.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="135.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#226550"/><rect x="148.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#2a5147"/><rect x="161.0" y="90.0" width="10.4" height="13.3" rx="1.6" fill="#313d3e"/><text x="12" y="96.7">ψ</text></g><g class="kf-row" style="--r:6"><rect x="18.0" y="108.0" width="75.4" height="13.3" rx="1.6" fill="#2e4542"/><rect x="96.0" y="108.0" width="75.4" height="13.3" rx="1.6" fill="#00c47c"/><text x="12" y="114.7">g</text></g><g class="kf-row" style="--r:7"><rect x="18.0" y="126.0" width="75.4" height="13.3" rx="1.6" fill="#00c47c"/><rect x="96.0" y="126.0" width="75.4" height="13.3" rx="1.6" fill="#2e4542"/><text x="12" y="132.7">c</text></g></svg></div><div class="loop__facts"><span>1 forward pass</span><span>0 tokens</span></div></div>
+            <div data-st="a" data-rv style="--i:6" class="loop__cell"><code class="chip">x 118 y 96 z 64<br>&phi; 72 &theta; 71 &psi; 9 g 1 c 0</code></div>
+            <div data-st="e" data-rv style="--i:7" class="loop__cell" data-via="planner"><img class="loop__scene" src="figures/scene_turn_tap.png" alt="" width="384" height="384" loading="lazy"></div>
+            <div class="loop__next"><span>next round</span></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>A reasoning RUA observes the camera views and the arm's state ({ }), reasons in a chain of thought, and writes the next change of every quantity of the arm. Its context holds every earlier round. JevBot observes four camera views (one shown), the measured pose and its last three keyframes, and its decision model answers eight choice questions in one forward pass. Rows are the bins of the next keyframe's x, y, z, roll (&phi;), pitch (&theta;) and yaw (&psi;), the gripper state (g) and whether the motion may ignore collisions (c). Brighter tiles have higher probability, and 12 of the 200 or 144 bins are shown.</figcaption>
+    </figure>
+    <figure class="fig fig--narrow">
+      <h3 class="fig__title">Architecture and training</h3>
+      <div class="arch">
+        <div class="arch__loop" data-rv style="--i:6"><span>next round</span></div>
+        <div class="arch__in" data-rv style="--i:0">
+          <div><span class="arch__views"><i></i><i></i><i></i><img src="figures/obs_turn_tap.jpg" alt="" width="66" height="46" loading="lazy"></span>4 views</div>
+          <div><code class="chip">{ }</code>state</div>
+          <div><code class="chip">next keyframe?</code>question</div>
+        </div>
+        <div class="arch__block arch__backbone" data-rv style="--i:1">VLM backbone + LoRA <small>(Qwen3.8-27B)</small></div>
+        <div class="arch__block arch__head" data-rv style="--i:2">Keyframe head
+          <div>
+            <svg class="kf-svg" viewBox="0 0 174 144" role="img" aria-label="Eight rows of answer options, one chosen in each row"><use href="#kfhead"/></svg>
+            <ul>
+              <li><b>x, y, z</b>: 200 bins</li>
+              <li><b>&phi;, &theta;, &psi;</b>: 144 bins</li>
+              <li><b>g</b>: gripper open</li>
+              <li><b>c</b>: ignore collisions</li>
+              <li class="is-key">1 pass, 0 tokens</li>
+            </ul>
+          </div>
+        </div>
+        <div class="arch__out" data-rv style="--i:3"><i class="arch__dash"></i><code class="chip">keyframe</code><em></em><img src="figures/scene_turn_tap.png" alt="" width="384" height="384" loading="lazy"><i class="arch__dash arch__dash--go"></i></div>
+        <svg class="arch__link arch__link--1" data-rv style="--i:5" viewBox="0 0 34 12" aria-hidden="true"><path d="M33,6 H7" stroke-dasharray="3 2.4"/><path d="M8,2.2 L2,6 L8,9.8" /></svg>
+        <svg class="arch__link arch__link--2" data-rv style="--i:5" viewBox="0 0 34 12" aria-hidden="true"><path d="M33,6 H7" stroke-dasharray="3 2.4"/><path d="M8,2.2 L2,6 L8,9.8" /></svg>
+        <svg class="arch__link arch__link--3" data-rv style="--i:5" viewBox="0 0 34 12" aria-hidden="true"><path d="M1,6 H27" stroke-dasharray="3 2.4"/><path d="M26,2.2 L32,6 L26,9.8" /></svg>
+        <div class="arch__stage arch__stage--1" data-rv style="--i:3">
+          <h4><i>1</i>Learning from demos</h4>
+          <div class="arch__tiles arch__tiles--3">
+            <div data-to="right" style="--k:0"><svg viewBox="0 0 64 40" aria-hidden="true"><path class="g-draw" pathLength="1" d="M6,32 C22,-4 44,46 58,8" fill="none" stroke="#5c5c62" stroke-width="1"/><circle cx="6.0" cy="32.0" r="1.6" fill="#9a9aa0"/><circle cx="11.0" cy="23.6" r="1.6" fill="#9a9aa0"/><circle cx="16.2" cy="19.3" r="1.6" fill="#9a9aa0"/><circle cx="21.6" cy="18.1" r="1.6" fill="#9a9aa0"/><circle cx="27.2" cy="18.9" r="1.6" fill="#9a9aa0"/><circle cx="32.8" cy="20.8" r="1.6" fill="#9a9aa0"/><circle cx="38.3" cy="22.5" r="1.6" fill="#9a9aa0"/><circle cx="43.6" cy="23.1" r="1.6" fill="#9a9aa0"/><circle cx="48.8" cy="21.6" r="1.6" fill="#9a9aa0"/><circle cx="53.6" cy="16.9" r="1.6" fill="#9a9aa0"/><circle cx="58.0" cy="8.0" r="1.6" fill="#9a9aa0"/></svg>demos</div>
+            <div data-to="right" style="--k:1"><svg viewBox="0 0 64 40" aria-hidden="true"><path d="M6,32 C22,-4 44,46 58,8" fill="none" stroke="#45454b" stroke-width="1"/><circle class="g-pop" style="--j:0" cx="6.0" cy="32.0" r="3.6" fill="#00c47c" stroke="#04130c" stroke-width="1"/><circle class="g-pop" style="--j:1" cx="33.9" cy="21.1" r="3.6" fill="#00c47c" stroke="#04130c" stroke-width="1"/><circle class="g-pop" style="--j:2" cx="58.0" cy="8.0" r="3.6" fill="#00c47c" stroke="#04130c" stroke-width="1"/></svg>keyframes</div>
+            <div style="--k:2"><svg viewBox="0 0 64 40" aria-hidden="true"><rect class="g-grow" style="--j:0" x="11" y="28" width="6.5" height="6" rx="1" fill="#6c6c72"/><rect class="g-grow" style="--j:1" x="20" y="21" width="6.5" height="13" rx="1" fill="#6c6c72"/><rect class="g-grow" style="--j:2" x="29" y="7" width="6.5" height="27" rx="1" fill="#00c47c"/><rect class="g-grow" style="--j:3" x="38" y="18" width="6.5" height="16" rx="1" fill="#6c6c72"/><rect class="g-grow" style="--j:4" x="47" y="26" width="6.5" height="8" rx="1" fill="#6c6c72"/><path d="M8,34.5 H56" stroke="#8e8e93" stroke-width="1"/></svg>CE loss</div>
+          </div>
+        </div>
+        <div class="arch__stage arch__stage--2" data-rv style="--i:5">
+          <h4><i>2</i>Robot-use RL <small>(GRPO)</small></h4>
+          <div class="arch__tiles arch__tiles--4">
+            <div style="--k:3"><svg viewBox="0 0 72 44" aria-hidden="true"><path d="M8,36.5 H64" stroke="#5c5c62" stroke-width="1"/><path d="M25,36 V8 M47,36 V8" stroke="#5c5c62" stroke-width="1" stroke-dasharray="2 2"/><path class="g-draw" pathLength="1" d="M8,30 H25 L47,11 H64" fill="none" stroke="#00c47c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>DAPO update</div>
+            <div data-to="left" style="--k:2"><svg viewBox="0 0 72 44" aria-hidden="true"><path d="M4,24.5 H68" stroke="#8e8e93" stroke-width="1"/><rect class="g-grow g-grow--down" style="--j:0" x="6" y="25" width="4.5" height="8" rx="1" fill="#6c6c72"/><rect class="g-grow" style="--j:1" x="14" y="9" width="4.5" height="15" rx="1" fill="#00c47c"/><rect class="g-grow g-grow--down" style="--j:2" x="22" y="25" width="4.5" height="8" rx="1" fill="#6c6c72"/><rect class="g-grow g-grow--down" style="--j:3" x="30" y="25" width="4.5" height="8" rx="1" fill="#6c6c72"/><rect class="g-grow" style="--j:4" x="38" y="9" width="4.5" height="15" rx="1" fill="#00c47c"/><rect class="g-grow g-grow--down" style="--j:5" x="46" y="25" width="4.5" height="8" rx="1" fill="#6c6c72"/><rect class="g-grow" style="--j:6" x="54" y="9" width="4.5" height="15" rx="1" fill="#00c47c"/><rect class="g-grow g-grow--down" style="--j:7" x="62" y="25" width="4.5" height="8" rx="1" fill="#6c6c72"/></svg>advantage</div>
+            <div data-to="right" style="--k:0"><svg viewBox="0 0 72 44" aria-hidden="true"><path class="g-draw" pathLength="1" style="--j:0" d="M9,22 C30,22 38,5.5 60,5.5" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="5.5" r="1.7" fill="#8e8e93"/><path class="g-draw" pathLength="1" style="--j:1" d="M9,22 C30,22 38,10.2 60,10.2" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="10.2" r="1.7" fill="#8e8e93"/><path class="g-draw" pathLength="1" style="--j:2" d="M9,22 C30,22 38,14.9 60,14.9" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="14.9" r="1.7" fill="#8e8e93"/><path class="g-draw" pathLength="1" style="--j:3" d="M9,22 C30,22 38,19.6 60,19.6" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="19.6" r="1.7" fill="#8e8e93"/><path class="g-draw" pathLength="1" style="--j:4" d="M9,22 C30,22 38,24.3 60,24.3" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="24.3" r="1.7" fill="#8e8e93"/><path class="g-draw" pathLength="1" style="--j:5" d="M9,22 C30,22 38,29.0 60,29.0" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="29.0" r="1.7" fill="#8e8e93"/><path class="g-draw" pathLength="1" style="--j:6" d="M9,22 C30,22 38,33.7 60,33.7" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="33.7" r="1.7" fill="#8e8e93"/><path class="g-draw" pathLength="1" style="--j:7" d="M9,22 C30,22 38,38.4 60,38.4" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="60" cy="38.4" r="1.7" fill="#8e8e93"/><circle cx="9" cy="22" r="3" fill="#d6d6da"/></svg>8 rollouts</div>
+            <div data-to="up" style="--k:1"><svg viewBox="0 0 72 44" aria-hidden="true"><circle cx="8" cy="22" r="2.6" fill="none" stroke="#8e8e93" stroke-width="1"/><circle class="g-pop" style="--j:1" cx="16" cy="22" r="3" fill="#00c47c"/><circle cx="24" cy="22" r="2.6" fill="none" stroke="#8e8e93" stroke-width="1"/><circle cx="32" cy="22" r="2.6" fill="none" stroke="#8e8e93" stroke-width="1"/><circle class="g-pop" style="--j:4" cx="40" cy="22" r="3" fill="#00c47c"/><circle cx="48" cy="22" r="2.6" fill="none" stroke="#8e8e93" stroke-width="1"/><circle class="g-pop" style="--j:6" cx="56" cy="22" r="3" fill="#00c47c"/><circle cx="64" cy="22" r="2.6" fill="none" stroke="#8e8e93" stroke-width="1"/></svg>reward 0 / 1</div>
+          </div>
+        </div>
+      </div>
+      <figcaption>The decision model reads four camera views, the JSON state and a question, and its keyframe head answers eight choice questions about the next keyframe in one forward pass. A motion planner moves the arm to the keyframe, and the next round starts from the new observation. JevBot is first trained with a cross-entropy loss on keyframes from demonstrations. It is then trained with robot-use RL on its own rollouts in simulation: groups of eight rollouts from one initial state, a binary reward, the group-normalized advantage of GRPO and the clipped update of DAPO.</figcaption>
+    </figure>
+  </div>
+</section>
 <section class="section" id="simulation">
   <div class="wrap">
     <div class="section__head">
-      <h2><span class="num">1.</span> Simulation on RLBench-18</h2>
+      <h2><span class="num">2.</span> Simulation on RLBench-18</h2>
       <p class="lede">JevBot on 15 tasks of RLBench-18, two episodes per task. Each video is one full episode from the front camera at real-time speed, and the caption is its language instruction.</p>
       <p class="note">Only successful episodes are shown. The number next to a task is its average success rate over four evaluations of 25 episodes. Place Cups (2%), Stack Blocks (2%) and Stack Cups (0%) have no video.</p>
     </div>
@@ -256,11 +579,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sweep_to_dustpan_of_size_1.jpg" src="videos/sweep_to_dustpan_of_size_1.mp4" aria-label="Sweep to Dustpan: Sweep dirt to the tall dustpan"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/sweep_to_dustpan_of_size_1.jpg" src="videos/sim/sweep_to_dustpan_of_size_1.mp4" aria-label="Sweep to Dustpan: Sweep dirt to the tall dustpan"></video>
           <figcaption>Sweep dirt to the tall dustpan</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sweep_to_dustpan_of_size_2.jpg" src="videos/sweep_to_dustpan_of_size_2.mp4" aria-label="Sweep to Dustpan: Sweep dirt to the short dustpan"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/sweep_to_dustpan_of_size_2.jpg" src="videos/sim/sweep_to_dustpan_of_size_2.mp4" aria-label="Sweep to Dustpan: Sweep dirt to the short dustpan"></video>
           <figcaption>Sweep dirt to the short dustpan</figcaption>
         </figure>
       </div>
@@ -272,11 +595,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/put_item_in_drawer_1.jpg" src="videos/put_item_in_drawer_1.mp4" aria-label="Put in Drawer: Put the item in the bottom drawer"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/put_item_in_drawer_1.jpg" src="videos/sim/put_item_in_drawer_1.mp4" aria-label="Put in Drawer: Put the item in the bottom drawer"></video>
           <figcaption>Put the item in the bottom drawer</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/put_item_in_drawer_2.jpg" src="videos/put_item_in_drawer_2.mp4" aria-label="Put in Drawer: Put the item in the middle drawer"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/put_item_in_drawer_2.jpg" src="videos/sim/put_item_in_drawer_2.mp4" aria-label="Put in Drawer: Put the item in the middle drawer"></video>
           <figcaption>Put the item in the middle drawer</figcaption>
         </figure>
       </div>
@@ -288,11 +611,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/slide_block_to_color_target_1.jpg" src="videos/slide_block_to_color_target_1.mp4" aria-label="Slide Block: Slide the block to green target"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/slide_block_to_color_target_1.jpg" src="videos/sim/slide_block_to_color_target_1.mp4" aria-label="Slide Block: Slide the block to green target"></video>
           <figcaption>Slide the block to green target</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/slide_block_to_color_target_2.jpg" src="videos/slide_block_to_color_target_2.mp4" aria-label="Slide Block: Slide the block to pink target"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/slide_block_to_color_target_2.jpg" src="videos/sim/slide_block_to_color_target_2.mp4" aria-label="Slide Block: Slide the block to pink target"></video>
           <figcaption>Slide the block to pink target</figcaption>
         </figure>
       </div>
@@ -304,11 +627,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/push_buttons_1.jpg" src="videos/push_buttons_1.mp4" aria-label="Push Buttons: Push the maroon button"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/push_buttons_1.jpg" src="videos/sim/push_buttons_1.mp4" aria-label="Push Buttons: Push the maroon button"></video>
           <figcaption>Push the maroon button</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/push_buttons_2.jpg" src="videos/push_buttons_2.mp4" aria-label="Push Buttons: Push the maroon button, then push the green button"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/push_buttons_2.jpg" src="videos/sim/push_buttons_2.mp4" aria-label="Push Buttons: Push the maroon button, then push the green button"></video>
           <figcaption>Push the maroon button, then push the green button</figcaption>
         </figure>
       </div>
@@ -320,11 +643,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/open_drawer_1.jpg" src="videos/open_drawer_1.mp4" aria-label="Open Drawer: Open the middle drawer"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/open_drawer_1.jpg" src="videos/sim/open_drawer_1.mp4" aria-label="Open Drawer: Open the middle drawer"></video>
           <figcaption>Open the middle drawer</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/open_drawer_2.jpg" src="videos/open_drawer_2.mp4" aria-label="Open Drawer: Open the top drawer"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/open_drawer_2.jpg" src="videos/sim/open_drawer_2.mp4" aria-label="Open Drawer: Open the top drawer"></video>
           <figcaption>Open the top drawer</figcaption>
         </figure>
       </div>
@@ -336,11 +659,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/meat_off_grill_1.jpg" src="videos/meat_off_grill_1.mp4" aria-label="Meat off Grill: Take the chicken off the grill"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/meat_off_grill_1.jpg" src="videos/sim/meat_off_grill_1.mp4" aria-label="Meat off Grill: Take the chicken off the grill"></video>
           <figcaption>Take the chicken off the grill</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/meat_off_grill_2.jpg" src="videos/meat_off_grill_2.mp4" aria-label="Meat off Grill: Take the steak off the grill"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/meat_off_grill_2.jpg" src="videos/sim/meat_off_grill_2.mp4" aria-label="Meat off Grill: Take the steak off the grill"></video>
           <figcaption>Take the steak off the grill</figcaption>
         </figure>
       </div>
@@ -352,11 +675,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/reach_and_drag_1.jpg" src="videos/reach_and_drag_1.mp4" aria-label="Drag Stick: Use the stick to drag the cube onto the red target"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/reach_and_drag_1.jpg" src="videos/sim/reach_and_drag_1.mp4" aria-label="Drag Stick: Use the stick to drag the cube onto the red target"></video>
           <figcaption>Use the stick to drag the cube onto the red target</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/reach_and_drag_2.jpg" src="videos/reach_and_drag_2.mp4" aria-label="Drag Stick: Use the stick to drag the cube onto the maroon target"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/reach_and_drag_2.jpg" src="videos/sim/reach_and_drag_2.mp4" aria-label="Drag Stick: Use the stick to drag the cube onto the maroon target"></video>
           <figcaption>Use the stick to drag the cube onto the maroon target</figcaption>
         </figure>
       </div>
@@ -368,11 +691,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/turn_tap_1.jpg" src="videos/turn_tap_1.mp4" aria-label="Turn Tap: Turn left tap"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/turn_tap_1.jpg" src="videos/sim/turn_tap_1.mp4" aria-label="Turn Tap: Turn left tap"></video>
           <figcaption>Turn left tap</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/turn_tap_2.jpg" src="videos/turn_tap_2.mp4" aria-label="Turn Tap: Turn right tap"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/turn_tap_2.jpg" src="videos/sim/turn_tap_2.mp4" aria-label="Turn Tap: Turn right tap"></video>
           <figcaption>Turn right tap</figcaption>
         </figure>
       </div>
@@ -384,11 +707,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/place_wine_at_rack_location_1.jpg" src="videos/place_wine_at_rack_location_1.mp4" aria-label="Place Wine: Stack the wine bottle to the middle of the rack"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/place_wine_at_rack_location_1.jpg" src="videos/sim/place_wine_at_rack_location_1.mp4" aria-label="Place Wine: Stack the wine bottle to the middle of the rack"></video>
           <figcaption>Stack the wine bottle to the middle of the rack</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/place_wine_at_rack_location_2.jpg" src="videos/place_wine_at_rack_location_2.mp4" aria-label="Place Wine: Stack the wine bottle to the left of the rack"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/place_wine_at_rack_location_2.jpg" src="videos/sim/place_wine_at_rack_location_2.mp4" aria-label="Place Wine: Stack the wine bottle to the left of the rack"></video>
           <figcaption>Stack the wine bottle to the left of the rack</figcaption>
         </figure>
       </div>
@@ -400,11 +723,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/close_jar_1.jpg" src="videos/close_jar_1.mp4" aria-label="Close Jar: Close the red jar"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/close_jar_1.jpg" src="videos/sim/close_jar_1.mp4" aria-label="Close Jar: Close the red jar"></video>
           <figcaption>Close the red jar</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/close_jar_2.jpg" src="videos/close_jar_2.mp4" aria-label="Close Jar: Close the maroon jar"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/close_jar_2.jpg" src="videos/sim/close_jar_2.mp4" aria-label="Close Jar: Close the maroon jar"></video>
           <figcaption>Close the maroon jar</figcaption>
         </figure>
       </div>
@@ -416,11 +739,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/put_money_in_safe_1.jpg" src="videos/put_money_in_safe_1.mp4" aria-label="Put in Safe: Put the money away in the safe on the middle shelf"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/put_money_in_safe_1.jpg" src="videos/sim/put_money_in_safe_1.mp4" aria-label="Put in Safe: Put the money away in the safe on the middle shelf"></video>
           <figcaption>Put the money away in the safe on the middle shelf</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/put_money_in_safe_2.jpg" src="videos/put_money_in_safe_2.mp4" aria-label="Put in Safe: Put the money away in the safe on the top shelf"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/put_money_in_safe_2.jpg" src="videos/sim/put_money_in_safe_2.mp4" aria-label="Put in Safe: Put the money away in the safe on the top shelf"></video>
           <figcaption>Put the money away in the safe on the top shelf</figcaption>
         </figure>
       </div>
@@ -432,11 +755,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/put_groceries_in_cupboard_1.jpg" src="videos/put_groceries_in_cupboard_1.mp4" aria-label="Put in Cupboard: Put the chocolate jello in the cupboard"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/put_groceries_in_cupboard_1.jpg" src="videos/sim/put_groceries_in_cupboard_1.mp4" aria-label="Put in Cupboard: Put the chocolate jello in the cupboard"></video>
           <figcaption>Put the chocolate jello in the cupboard</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/put_groceries_in_cupboard_2.jpg" src="videos/put_groceries_in_cupboard_2.mp4" aria-label="Put in Cupboard: Put the strawberry jello in the cupboard"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/put_groceries_in_cupboard_2.jpg" src="videos/sim/put_groceries_in_cupboard_2.mp4" aria-label="Put in Cupboard: Put the strawberry jello in the cupboard"></video>
           <figcaption>Put the strawberry jello in the cupboard</figcaption>
         </figure>
       </div>
@@ -448,11 +771,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/place_shape_in_shape_sorter_1.jpg" src="videos/place_shape_in_shape_sorter_1.mp4" aria-label="Sort Shape: Put the star in the shape sorter"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/place_shape_in_shape_sorter_1.jpg" src="videos/sim/place_shape_in_shape_sorter_1.mp4" aria-label="Sort Shape: Put the star in the shape sorter"></video>
           <figcaption>Put the star in the shape sorter</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/place_shape_in_shape_sorter_2.jpg" src="videos/place_shape_in_shape_sorter_2.mp4" aria-label="Sort Shape: Put the cylinder in the shape sorter"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/place_shape_in_shape_sorter_2.jpg" src="videos/sim/place_shape_in_shape_sorter_2.mp4" aria-label="Sort Shape: Put the cylinder in the shape sorter"></video>
           <figcaption>Put the cylinder in the shape sorter</figcaption>
         </figure>
       </div>
@@ -464,11 +787,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/light_bulb_in_1.jpg" src="videos/light_bulb_in_1.mp4" aria-label="Screw Bulb: Screw in the olive light bulb"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/light_bulb_in_1.jpg" src="videos/sim/light_bulb_in_1.mp4" aria-label="Screw Bulb: Screw in the olive light bulb"></video>
           <figcaption>Screw in the olive light bulb</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/light_bulb_in_2.jpg" src="videos/light_bulb_in_2.mp4" aria-label="Screw Bulb: Screw in the rose light bulb"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/light_bulb_in_2.jpg" src="videos/sim/light_bulb_in_2.mp4" aria-label="Screw Bulb: Screw in the rose light bulb"></video>
           <figcaption>Screw in the rose light bulb</figcaption>
         </figure>
       </div>
@@ -480,11 +803,11 @@ footer { padding: 0 0 48px; }
       </header>
       <div class="task__clips">
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/insert_onto_square_peg_1.jpg" src="videos/insert_onto_square_peg_1.mp4" aria-label="Insert Peg: Put the ring on the green spoke"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/insert_onto_square_peg_1.jpg" src="videos/sim/insert_onto_square_peg_1.mp4" aria-label="Insert Peg: Put the ring on the green spoke"></video>
           <figcaption>Put the ring on the green spoke</figcaption>
         </figure>
         <figure class="clip">
-          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/insert_onto_square_peg_2.jpg" src="videos/insert_onto_square_peg_2.mp4" aria-label="Insert Peg: Put the ring on the cyan spoke"></video>
+          <video muted loop playsinline preload="none" width="512" height="512" poster="videos/sim/insert_onto_square_peg_2.jpg" src="videos/sim/insert_onto_square_peg_2.mp4" aria-label="Insert Peg: Put the ring on the cyan spoke"></video>
           <figcaption>Put the ring on the cyan spoke</figcaption>
         </figure>
       </div>
@@ -495,7 +818,7 @@ footer { padding: 0 0 48px; }
 <section class="section" id="sim2real">
   <div class="wrap">
     <div class="section__head">
-      <h2><span class="num">2.</span> Sim-to-Real</h2>
+      <h2><span class="num">3.</span> Sim-to-Real</h2>
       <p class="lede">JevBot grasps and lifts four objects in MuJoCo and on a real RM75 arm. Each object shows a replay in MuJoCo on the left and a real-robot trial on the right, from the front camera and the wrist camera.</p>
       <p class="note">MuJoCo replays play at their original speed. Each real-robot clip is sped up to the length of its replay, about 13 to 16 times.</p>
     </div>
@@ -506,7 +829,7 @@ footer { padding: 0 0 48px; }
       </header>
       <figure class="quad">
         <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
-        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_cube.jpg" src="videos/real/s2r_cube.mp4" aria-label="Cube: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/sim2real/cube.jpg" src="videos/sim2real/cube.mp4" aria-label="Cube: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
         <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
       </figure>
     </article>
@@ -516,7 +839,7 @@ footer { padding: 0 0 48px; }
       </header>
       <figure class="quad">
         <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
-        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_carrot.jpg" src="videos/real/s2r_carrot.mp4" aria-label="Carrot: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/sim2real/carrot.jpg" src="videos/sim2real/carrot.mp4" aria-label="Carrot: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
         <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
       </figure>
     </article>
@@ -526,7 +849,7 @@ footer { padding: 0 0 48px; }
       </header>
       <figure class="quad">
         <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
-        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_banana.jpg" src="videos/real/s2r_banana.mp4" aria-label="Banana: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/sim2real/banana.jpg" src="videos/sim2real/banana.mp4" aria-label="Banana: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
         <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
       </figure>
     </article>
@@ -536,7 +859,7 @@ footer { padding: 0 0 48px; }
       </header>
       <figure class="quad">
         <p class="quad__label"><span>MuJoCo</span><span><b>Real robot</b></span></p>
-        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/real/s2r_chili.jpg" src="videos/real/s2r_chili.mp4" aria-label="Chili: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
+        <div class="quad__views"><video muted loop playsinline preload="none" width="2040" height="480" poster="videos/sim2real/chili.jpg" src="videos/sim2real/chili.mp4" aria-label="Chili: replay in MuJoCo and real-robot trial, front and wrist cameras"></video><i></i><i></i><i></i><i></i></div>
         <figcaption><span>Front</span><span>Wrist</span><span>Front</span><span>Wrist</span></figcaption>
       </figure>
     </article>
@@ -546,7 +869,7 @@ footer { padding: 0 0 48px; }
 <section class="section" id="real">
   <div class="wrap">
     <div class="section__head">
-      <h2><span class="num">3.</span> More Real-Robot Trials</h2>
+      <h2><span class="num">4.</span> More Real-Robot Trials</h2>
       <p class="lede">JevBot on a real RM75 arm, grasping and lifting one object per trial. Each video shows the front camera on the left and the wrist camera on the right, at 4&times; speed.</p>
       <p class="note">The clips are selected, so their number does not indicate a success rate. In the two trials with a red border, the object slips out of the gripper.</p>
     </div>
@@ -674,6 +997,120 @@ footer { padding: 0 0 48px; }
     </div>
   </div>
 </section>
+<section class="section" id="performance">
+  <div class="wrap">
+    <div class="section__head">
+      <h2><span class="num">5.</span> Performance</h2>
+      <p class="lede">On RLBench-18, JevBot reaches 59.1% average success from RGB images only. It is above the image-to-action policies and the other robot-use agents, and below the strongest 3D keyframe policies and the vision-language-action models with 3D inputs. One round takes 0.331 s on one A800.</p>
+    </div>
+    <div class="charts">
+      <figure class="chart">
+        <figcaption><h3>Average success rate on RLBench-18</h3><p>Percent of successful episodes over the 18 tasks. Higher is better. JevBot in green, the other policies in grey.</p></figcaption>
+        <div class="bars" role="list" aria-label="Average success rate on RLBench-18, in percent">
+          <div class="bars__group">Image-to-action policies</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:1.30;--n:0;--c:#636369;--ch:#f0f0f3" data-tip-n="Image-BC (CNN)" data-tip-v="1.3%" data-tip-x="Image-to-action policy"><span class="bar__name">Image-BC (CNN)</span><span class="bar__track"><i></i></span><span class="bar__val">1.3</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:1.30;--n:1;--c:#636369;--ch:#f0f0f3" data-tip-n="Image-BC (ViT)" data-tip-v="1.3%" data-tip-x="Image-to-action policy"><span class="bar__name">Image-BC (ViT)</span><span class="bar__track"><i></i></span><span class="bar__val">1.3</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:17.33;--n:2;--c:#636369;--ch:#f0f0f3" data-tip-n="DP" data-tip-v="17.33%" data-tip-x="Image-to-action policy"><span class="bar__name">DP</span><span class="bar__track"><i></i></span><span class="bar__val">17.3</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:24.44;--n:3;--c:#636369;--ch:#f0f0f3" data-tip-n="ACT" data-tip-v="24.44%" data-tip-x="Image-to-action policy"><span class="bar__name">ACT</span><span class="bar__track"><i></i></span><span class="bar__val">24.4</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:37.33;--n:4;--c:#636369;--ch:#f0f0f3" data-tip-n="CoA" data-tip-v="37.33%" data-tip-x="Image-to-action policy"><span class="bar__name">CoA</span><span class="bar__track"><i></i></span><span class="bar__val">37.3</span></div>
+          <div class="bars__group">3D keyframe policies</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:20.10;--n:5;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="C2F-ARM-BC" data-tip-v="20.1%" data-tip-x="3D keyframe policy"><span class="bar__name">C2F-ARM-BC</span><span class="bar__track"><i></i></span><span class="bar__val">20.1</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:45.30;--n:6;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="HiveFormer" data-tip-v="45.3%" data-tip-x="3D keyframe policy"><span class="bar__name">HiveFormer</span><span class="bar__track"><i></i></span><span class="bar__val">45.3</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:46.40;--n:7;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="PolarNet" data-tip-v="46.4%" data-tip-x="3D keyframe policy"><span class="bar__name">PolarNet</span><span class="bar__track"><i></i></span><span class="bar__val">46.4</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:49.40;--n:8;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="PerAct" data-tip-v="49.4%" data-tip-x="3D keyframe policy"><span class="bar__name">PerAct</span><span class="bar__track"><i></i></span><span class="bar__val">49.4</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:65.00;--n:9;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="Act3D" data-tip-v="65.0%" data-tip-x="3D keyframe policy"><span class="bar__name">Act3D</span><span class="bar__track"><i></i></span><span class="bar__val">65.0</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:62.90;--n:10;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="RVT" data-tip-v="62.9%" data-tip-x="3D keyframe policy"><span class="bar__name">RVT</span><span class="bar__track"><i></i></span><span class="bar__val">62.9</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:81.30;--n:11;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="3D DA" data-tip-v="81.3%" data-tip-x="3D keyframe policy"><span class="bar__name">3D DA</span><span class="bar__track"><i></i></span><span class="bar__val">81.3</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:81.40;--n:12;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="RVT-2" data-tip-v="81.4%" data-tip-x="3D keyframe policy"><span class="bar__name">RVT-2</span><span class="bar__track"><i></i></span><span class="bar__val">81.4</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:86.80;--n:13;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="SAM2Act" data-tip-v="86.8%" data-tip-x="3D keyframe policy"><span class="bar__name">SAM2Act</span><span class="bar__track"><i></i></span><span class="bar__val">86.8</span></div>
+          <div class="bars__group">Vision-language-action models</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:88.20;--n:14;--c:#9b9ba1;--ch:#f0f0f3" data-tip-n="BridgeVLA" data-tip-v="88.2%" data-tip-x="Vision-language-action model"><span class="bar__name">BridgeVLA</span><span class="bar__track"><i></i></span><span class="bar__val">88.2</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:91.80;--n:15;--c:#9b9ba1;--ch:#f0f0f3" data-tip-n="ActiveVLA" data-tip-v="91.8%" data-tip-x="Vision-language-action model"><span class="bar__name">ActiveVLA</span><span class="bar__track"><i></i></span><span class="bar__val">91.8</span></div>
+          <div class="bars__group">Robot-use agents</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:19.56;--n:16;--c:#b9b9bf;--ch:#f0f0f3" data-tip-n="PEAR" data-tip-v="19.56%" data-tip-x="Robot-use agent"><span class="bar__name">PEAR</span><span class="bar__track"><i></i></span><span class="bar__val">19.6</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:18.22;--n:17;--c:#b9b9bf;--ch:#f0f0f3" data-tip-n="Fast-RUA" data-tip-v="18.22%" data-tip-x="Robot-use agent"><span class="bar__name">Fast-RUA</span><span class="bar__track"><i></i></span><span class="bar__val">18.2</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:59.10;--n:18" data-tip-n="JevBot" data-tip-v="59.10%" data-tip-x="Robot-use agent · mean of four evaluations, ±1.6"><span class="bar__name">JevBot <small>(ours)</small></span><span class="bar__track"><i></i></span><span class="bar__val">59.1</span></div>
+          <div class="bars__axis" aria-hidden="true"><span></span><span class="bars__ticks"><b style="--x:0.000">0</b><b style="--x:25.000">25</b><b style="--x:50.000">50</b><b style="--x:75.000">75</b><b style="--x:100.000">100%</b></span><span></span></div>
+        </div>
+      </figure>
+      <figure class="chart">
+        <figcaption><h3>Time per round</h3><p>Time of one decision on one A800, on a log scale. Lower is better. JevBot in green, the other policies in grey.</p></figcaption>
+        <div class="bars bars--log" role="list" aria-label="Time per round on one A800, in seconds">
+          <div class="bars__group">Image-to-action policies</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:3.58;--n:0;--c:#636369;--ch:#f0f0f3" data-tip-n="Image-BC (CNN)" data-tip-v="0.00164 s per round" data-tip-x="Published architecture at its initial parameters · 0 generated tokens · 77 input tokens"><span class="bar__name">Image-BC (CNN)</span><span class="bar__track"><i></i></span><span class="bar__val">1.64 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:6.06;--n:1;--c:#636369;--ch:#f0f0f3" data-tip-n="Image-BC (ViT)" data-tip-v="0.00231 s per round" data-tip-x="Published architecture at its initial parameters · 0 generated tokens · 77 input tokens"><span class="bar__name">Image-BC (ViT)</span><span class="bar__track"><i></i></span><span class="bar__val">2.31 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:32.77;--n:2;--c:#636369;--ch:#f0f0f3" data-tip-n="DP" data-tip-v="0.0925 s per round" data-tip-x="Published architecture at its initial parameters · 0 generated tokens · 0 input tokens"><span class="bar__name">DP</span><span class="bar__track"><i></i></span><span class="bar__val">92.5 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:9.39;--n:3;--c:#636369;--ch:#f0f0f3" data-tip-n="ACT" data-tip-v="0.00366 s per round" data-tip-x="Published architecture at its initial parameters · 0 generated tokens · 0 input tokens"><span class="bar__name">ACT</span><span class="bar__track"><i></i></span><span class="bar__val">3.66 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:34.59;--n:4;--c:#636369;--ch:#f0f0f3" data-tip-n="CoA" data-tip-v="0.119 s per round" data-tip-x="Released weights on one fixed observation · 73 generated tokens · 65 input tokens"><span class="bar__name">CoA</span><span class="bar__track"><i></i></span><span class="bar__val">0.119 s</span></div>
+          <div class="bars__group">3D keyframe policies</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:16.35;--n:5;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="C2F-ARM-BC" data-tip-v="0.00957 s per round" data-tip-x="Published architecture at its initial parameters · 0 generated tokens · 77 input tokens"><span class="bar__name">C2F-ARM-BC</span><span class="bar__track"><i></i></span><span class="bar__val">9.57 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:2.74;--n:6;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="HiveFormer" data-tip-v="0.00146 s per round" data-tip-x="Published architecture at its initial parameters · 0 generated tokens · 77 input tokens"><span class="bar__name">HiveFormer</span><span class="bar__track"><i></i></span><span class="bar__val">1.46 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:11.12;--n:7;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="PolarNet" data-tip-v="0.00465 s per round" data-tip-x="Published architecture at its initial parameters · 0 generated tokens · 77 input tokens"><span class="bar__name">PolarNet</span><span class="bar__track"><i></i></span><span class="bar__val">4.65 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:35.51;--n:8;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="PerAct" data-tip-v="0.135 s per round" data-tip-x="Released weights on one fixed observation · 0 generated tokens · 77 input tokens"><span class="bar__name">PerAct</span><span class="bar__track"><i></i></span><span class="bar__val">0.135 s</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:18.84;--n:9;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="Act3D" data-tip-v="0.0135 s per round" data-tip-x="Released weights in RLBench · 0 generated tokens · 53 input tokens"><span class="bar__name">Act3D</span><span class="bar__track"><i></i></span><span class="bar__val">13.5 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:28.30;--n:10;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="RVT" data-tip-v="0.0499 s per round" data-tip-x="Released weights in RLBench · 0 generated tokens · 77 input tokens"><span class="bar__name">RVT</span><span class="bar__track"><i></i></span><span class="bar__val">49.9 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:44.91;--n:11;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="3D DA" data-tip-v="0.495 s per round" data-tip-x="Released weights on one fixed observation · 0 generated tokens · 53 input tokens"><span class="bar__name">3D DA</span><span class="bar__track"><i></i></span><span class="bar__val">0.495 s</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:21.97;--n:12;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="RVT-2" data-tip-v="0.0208 s per round" data-tip-x="Released weights in RLBench · 0 generated tokens · 77 input tokens"><span class="bar__name">RVT-2</span><span class="bar__track"><i></i></span><span class="bar__val">20.8 ms</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:30.05;--n:13;--c:#7f7f85;--ch:#f0f0f3" data-tip-n="SAM2Act" data-tip-v="0.0635 s per round" data-tip-x="Released weights on one fixed observation · 0 generated tokens · 77 input tokens"><span class="bar__name">SAM2Act</span><span class="bar__track"><i></i></span><span class="bar__val">63.5 ms</span></div>
+          <div class="bars__group">Vision-language-action models</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:33.82;--n:14;--c:#9b9ba1;--ch:#f0f0f3" data-tip-n="BridgeVLA" data-tip-v="0.107 s per round" data-tip-x="Released weights in RLBench · 0 generated tokens · 1552 input tokens"><span class="bar__name">BridgeVLA</span><span class="bar__track"><i></i></span><span class="bar__val">0.107 s</span></div>
+          <div class="bars__group">Robot-use agents</div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:88.94;--n:15;--c:#b9b9bf;--ch:#f0f0f3" data-tip-n="PEAR, xhigh" data-tip-v="217 s per round" data-tip-x="Released weights on one fixed observation · 2445 generated tokens · 807 input tokens"><span class="bar__name">PEAR, xhigh</span><span class="bar__track"><i></i></span><span class="bar__val">217 s</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:78.94;--n:16;--c:#b9b9bf;--ch:#f0f0f3" data-tip-n="PEAR, low" data-tip-v="54.5 s per round" data-tip-x="Released weights on one fixed observation · 618 generated tokens · 795 input tokens"><span class="bar__name">PEAR, low</span><span class="bar__track"><i></i></span><span class="bar__val">54.5 s</span></div>
+          <div class="bar" role="listitem" tabindex="0" style="--v:65.24;--n:17;--c:#b9b9bf;--ch:#f0f0f3" data-tip-n="Fast-RUA" data-tip-v="8.21 s per round" data-tip-x="Released weights on one fixed observation · 54 generated tokens · 8419 input tokens"><span class="bar__name">Fast-RUA</span><span class="bar__track"><i></i></span><span class="bar__val">8.21 s</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:42.00;--n:18" data-tip-n="JevBot" data-tip-v="0.331 s per round" data-tip-x="Released weights on one fixed observation · 0 generated tokens · 601 input tokens"><span class="bar__name">JevBot <small>(ours)</small></span><span class="bar__track"><i></i></span><span class="bar__val">0.331 s</span></div>
+          <div class="bars__axis" aria-hidden="true"><span></span><span class="bars__ticks"><b style="--x:0.000">1 ms</b><b style="--x:16.667">10 ms</b><b style="--x:33.333">100 ms</b><b style="--x:50.000">1 s</b><b style="--x:66.667">10 s</b><b style="--x:83.333">100 s</b><b style="--x:100.000"></b></span><span></span></div>
+        </div>
+      </figure>
+      <figure class="chart chart--wide">
+        <figcaption><h3>JevBot on each task</h3><p>Success rate of JevBot on the 18 tasks of RLBench-18, in percent, highest first.</p></figcaption>
+        <div class="cols" role="list" aria-label="Success rate of JevBot on each task, in percent">
+          <div class="cols__grid" aria-hidden="true"><b style="--y:100"><em>100</em></b><b style="--y:50"><em>50</em></b><b style="--y:0"><em>0</em></b></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:100.0;--n:0" data-tip-n="Sweep to Dustpan" data-tip-v="100.0 ± 0.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>100</b></span><span class="col__name">Sweep to Dustpan</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:99.0;--n:1" data-tip-n="Put in Drawer" data-tip-v="99.0 ± 2.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>99</b></span><span class="col__name">Put in Drawer</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:97.0;--n:2" data-tip-n="Slide Block" data-tip-v="97.0 ± 6.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>97</b></span><span class="col__name">Slide Block</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:96.0;--n:3" data-tip-n="Meat off Grill" data-tip-v="96.0 ± 3.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>96</b></span><span class="col__name">Meat off Grill</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:96.0;--n:4" data-tip-n="Open Drawer" data-tip-v="96.0 ± 5.7%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>96</b></span><span class="col__name">Open Drawer</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:96.0;--n:5" data-tip-n="Push Buttons" data-tip-v="96.0 ± 3.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>96</b></span><span class="col__name">Push Buttons</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:95.0;--n:6" data-tip-n="Drag Stick" data-tip-v="95.0 ± 2.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>95</b></span><span class="col__name">Drag Stick</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:93.0;--n:7" data-tip-n="Turn Tap" data-tip-v="93.0 ± 6.8%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>93</b></span><span class="col__name">Turn Tap</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:74.0;--n:8" data-tip-n="Place Wine" data-tip-v="74.0 ± 12.4%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>74</b></span><span class="col__name">Place Wine</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:70.0;--n:9" data-tip-n="Close Jar" data-tip-v="70.0 ± 8.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>70</b></span><span class="col__name">Close Jar</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:67.0;--n:10" data-tip-n="Put in Safe" data-tip-v="67.0 ± 8.2%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>67</b></span><span class="col__name">Put in Safe</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:40.0;--n:11" data-tip-n="Put in Cupboard" data-tip-v="40.0 ± 5.7%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>40</b></span><span class="col__name">Put in Cupboard</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:19.0;--n:12" data-tip-n="Sort Shape" data-tip-v="19.0 ± 3.8%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>19</b></span><span class="col__name">Sort Shape</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:16.0;--n:13" data-tip-n="Screw Bulb" data-tip-v="16.0 ± 3.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>16</b></span><span class="col__name">Screw Bulb</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:2.0;--n:14" data-tip-n="Insert Peg" data-tip-v="2.0 ± 4.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>2</b></span><span class="col__name">Insert Peg</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:2.0;--n:15" data-tip-n="Place Cups" data-tip-v="2.0 ± 4.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>2</b></span><span class="col__name">Place Cups</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:2.0;--n:16" data-tip-n="Stack Blocks" data-tip-v="2.0 ± 2.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>2</b></span><span class="col__name">Stack Blocks</span></div>
+          <div class="col" role="listitem" tabindex="0" style="--v:0.0;--n:17" data-tip-n="Stack Cups" data-tip-v="0.0 ± 0.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="col__plot"><i></i><b>0</b></span><span class="col__name">Stack Cups</span></div>
+        </div>
+        <div class="bars bars--tasks" role="list" aria-label="Success rate of JevBot on each task, in percent">
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:100.00;--n:0" data-tip-n="Sweep to Dustpan" data-tip-v="100.0 ± 0.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Sweep to Dustpan</span><span class="bar__track"><i></i></span><span class="bar__val">100</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:99.00;--n:1" data-tip-n="Put in Drawer" data-tip-v="99.0 ± 2.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Put in Drawer</span><span class="bar__track"><i></i></span><span class="bar__val">99</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:97.00;--n:2" data-tip-n="Slide Block" data-tip-v="97.0 ± 6.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Slide Block</span><span class="bar__track"><i></i></span><span class="bar__val">97</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:96.00;--n:3" data-tip-n="Meat off Grill" data-tip-v="96.0 ± 3.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Meat off Grill</span><span class="bar__track"><i></i></span><span class="bar__val">96</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:96.00;--n:4" data-tip-n="Open Drawer" data-tip-v="96.0 ± 5.7%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Open Drawer</span><span class="bar__track"><i></i></span><span class="bar__val">96</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:96.00;--n:5" data-tip-n="Push Buttons" data-tip-v="96.0 ± 3.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Push Buttons</span><span class="bar__track"><i></i></span><span class="bar__val">96</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:95.00;--n:6" data-tip-n="Drag Stick" data-tip-v="95.0 ± 2.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Drag Stick</span><span class="bar__track"><i></i></span><span class="bar__val">95</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:93.00;--n:7" data-tip-n="Turn Tap" data-tip-v="93.0 ± 6.8%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Turn Tap</span><span class="bar__track"><i></i></span><span class="bar__val">93</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:74.00;--n:8" data-tip-n="Place Wine" data-tip-v="74.0 ± 12.4%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Place Wine</span><span class="bar__track"><i></i></span><span class="bar__val">74</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:70.00;--n:9" data-tip-n="Close Jar" data-tip-v="70.0 ± 8.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Close Jar</span><span class="bar__track"><i></i></span><span class="bar__val">70</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:67.00;--n:10" data-tip-n="Put in Safe" data-tip-v="67.0 ± 8.2%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Put in Safe</span><span class="bar__track"><i></i></span><span class="bar__val">67</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:40.00;--n:11" data-tip-n="Put in Cupboard" data-tip-v="40.0 ± 5.7%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Put in Cupboard</span><span class="bar__track"><i></i></span><span class="bar__val">40</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:19.00;--n:12" data-tip-n="Sort Shape" data-tip-v="19.0 ± 3.8%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Sort Shape</span><span class="bar__track"><i></i></span><span class="bar__val">19</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:16.00;--n:13" data-tip-n="Screw Bulb" data-tip-v="16.0 ± 3.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Screw Bulb</span><span class="bar__track"><i></i></span><span class="bar__val">16</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:2.00;--n:14" data-tip-n="Insert Peg" data-tip-v="2.0 ± 4.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Insert Peg</span><span class="bar__track"><i></i></span><span class="bar__val">2</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:2.00;--n:15" data-tip-n="Place Cups" data-tip-v="2.0 ± 4.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Place Cups</span><span class="bar__track"><i></i></span><span class="bar__val">2</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:2.00;--n:16" data-tip-n="Stack Blocks" data-tip-v="2.0 ± 2.3%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Stack Blocks</span><span class="bar__track"><i></i></span><span class="bar__val">2</span></div>
+          <div class="bar is-ours" role="listitem" tabindex="0" style="--v:0.00;--n:17" data-tip-n="Stack Cups" data-tip-v="0.0 ± 0.0%" data-tip-x="Mean ± std over four evaluations, 25 episodes each"><span class="bar__name">Stack Cups</span><span class="bar__track"><i></i></span><span class="bar__val">0</span></div>
+          <div class="bars__axis" aria-hidden="true"><span></span><span class="bars__ticks"><b style="--x:0.000">0</b><b style="--x:25.000">25</b><b style="--x:50.000">50</b><b style="--x:75.000">75</b><b style="--x:100.000">100%</b></span><span></span></div>
+        </div>
+      </figure>
+    </div>
+    <p class="note charts__note">Numbers are those of the paper's tables. The success rates of the other policies are as reported by their authors or in BridgeVLA's comparison. JevBot's are the mean of four evaluations with different test seeds, 25 episodes per task. The time of one decision excludes the simulator and the motion planner. ActiveVLA has not released its weights, so it is not timed; policies marked as initial parameters are timed with their published architecture.</p>
+  </div>
+</section>
 </main>
 
 <footer>
@@ -687,7 +1124,7 @@ footer { padding: 0 0 48px; }
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 })();
 (function () {
-  var vids = Array.prototype.slice.call(document.querySelectorAll('video'));
+  var vids = Array.prototype.slice.call(document.querySelectorAll('video:not([data-manual])'));
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still || !('IntersectionObserver' in window)) {
     vids.forEach(function (v) { v.controls = true; v.preload = 'metadata'; });
@@ -1009,6 +1446,69 @@ footer { padding: 0 0 48px; }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
+})();
+</script>
+<script data-method-motion>
+/* Method figures: parts fade in when a figure scrolls into view, and its animations run only while it is on screen. */
+(function () {
+  var figs = Array.prototype.slice.call(document.querySelectorAll('.fig'));
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!figs.length || still || !('IntersectionObserver' in window)) return;
+  figs.forEach(function (f) { f.classList.add('is-anim'); });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      e.target.classList.toggle('is-live', e.isIntersecting);
+      if (e.isIntersecting) e.target.classList.add('is-in');
+    });
+  }, { threshold: 0.12 });
+  figs.forEach(function (f) { io.observe(f); });
+})();
+</script>
+<script data-perf-charts>
+/* Performance charts: the bar under the pointer (or with keyboard focus) brightens, the others dim, and a tooltip gives its exact value. */
+(function () {
+  var charts = Array.prototype.slice.call(document.querySelectorAll('.chart'));
+  if (!charts.length) return;
+  var tip = document.createElement('div');
+  tip.className = 'tip'; tip.setAttribute('role', 'status');
+  var tv = document.createElement('b'), tn = document.createElement('span'), tx = document.createElement('small');
+  tip.appendChild(tv); tip.appendChild(tn); tip.appendChild(tx);
+  document.body.appendChild(tip);
+  var place = function (x, y) {
+    var w = tip.offsetWidth, h = tip.offsetHeight, vw = document.documentElement.clientWidth;
+    var left = Math.max(8, Math.min(x + 14, vw - w - 8));
+    var top = y - h - 14; if (top < 8) top = y + 18;
+    tip.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px)';
+  };
+  var show = function (el, x, y) {
+    var list = el.parentNode;
+    Array.prototype.forEach.call(list.children, function (c) { c.classList.toggle('is-hot', c === el); });
+    list.classList.add('is-hot');
+    tv.textContent = el.getAttribute('data-tip-v') || '';
+    tn.textContent = el.getAttribute('data-tip-n') || '';
+    tx.textContent = el.getAttribute('data-tip-x') || '';
+    tip.classList.add('is-on'); place(x, y);
+  };
+  var hide = function (el) {
+    el.classList.remove('is-hot'); el.parentNode.classList.remove('is-hot'); tip.classList.remove('is-on');
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.chart .bar, .chart .col'), function (el) {
+    el.addEventListener('pointerenter', function (ev) { show(el, ev.clientX, ev.clientY); });
+    el.addEventListener('pointermove', function (ev) { place(ev.clientX, ev.clientY); });
+    el.addEventListener('pointerleave', function () { hide(el); });
+    el.addEventListener('focus', function () {
+      var m = el.querySelector('i').getBoundingClientRect();
+      show(el, m.right, m.top);
+    });
+    el.addEventListener('blur', function () { hide(el); });
+  });
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (still || !('IntersectionObserver' in window)) return;
+  charts.forEach(function (c) { c.classList.add('is-anim'); });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); } });
+  }, { threshold: 0.15 });
+  charts.forEach(function (c) { io.observe(c); });
 })();
 </script>
 </body>
