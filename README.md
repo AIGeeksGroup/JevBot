@@ -4,7 +4,7 @@ This is the official repository for the paper
 
 > **JevBot: Embodied Decision Models as Efficient Robot-Use Agents**
 >
-> [Tianshan Zhang](https://neptune-t.github.io/), [Arsh Chawla](https://www.linkedin.com/in/arsh-chawla-7a58b8247), [Yue Yang](https://au.linkedin.com/in/yue-yang-982714286)\*, [Hao Tang](https://ha0tang.github.io/)\*, and [Zeyu Zhang](https://steve-zeyu-zhang.github.io/)<sup>†</sup>
+> [Tianshan Zhang](https://neptune-t.github.io/), [Arsh Chawla](https://www.linkedin.com/in/arsh-chawla-7a58b8247), [Akira Zhao](https://www.linkedin.com/in/akira-zhao/), [Yue Yang](https://au.linkedin.com/in/yue-yang-982714286)\*, [Hao Tang](https://ha0tang.github.io/)\*, and [Zeyu Zhang](https://steve-zeyu-zhang.github.io/)<sup>†</sup>
 >
 > Peking University · Maincode Research
 >
