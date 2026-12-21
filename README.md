@@ -1,5 +1,17 @@
 # JevBot: Embodied Decision Models as Efficient Robot-Use Agents
 
+This is the official repository for the paper
+
+> **JevBot: Embodied Decision Models as Efficient Robot-Use Agents**
+>
+> [Tianshan Zhang](https://neptune-t.github.io/), [Arsh Chawla](https://www.linkedin.com/in/arsh-chawla-7a58b8247), [Yue Yang](https://au.linkedin.com/in/yue-yang-982714286)\*, [Hao Tang](https://ha0tang.github.io/)\*, and [Zeyu Zhang](https://steve-zeyu-zhang.github.io/)<sup>†</sup>
+>
+> Peking University · Maincode Research
+>
+> \*[Corresponding authors](mailto:yue@maincode.com,bjdxtanghao@gmail.com). <sup>†</sup>Project lead.
+>
+> ### [Paper](https://arxiv.org/abs/xxx) | [Website](https://aigeeksgroup.github.io/JevBot/) | [Models](https://huggingface.co/AIGeeksGroup/JevBot)
+
 JevBot is a robot-use agent built on a decision model that generates no text.
 In each round, it answers eight choice questions about the next keyframe of the arm in one forward pass, and a motion planner moves the arm there.
 It is trained with behavior cloning (BC) on keyframes from demonstrations, and then with reinforcement learning (RL) on its own rollouts in simulation.
